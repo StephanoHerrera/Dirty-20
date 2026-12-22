@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Georgia", "Times New Roman", serif;
+  --color-tinta: #0c0a09;
+  --color-panel: #1c1917;
+  --color-borde: #44403c;
+  --color-oro: #fbbf24;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-tinta);
+  color: #f5f5f4;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+:focus-visible { outline: 3px solid var(--color-oro); outline-offset: 2px; }
+
+@keyframes rodar {
+  0% { transform: rotate(-12deg) scale(0.6); opacity: 0; }
+  60% { transform: rotate(6deg) scale(1.08); opacity: 1; }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes brillo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: 0 0 24px 4px rgba(251, 191, 36, 0.55); }
+}
+@keyframes temblor {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim-rodar { animation: rodar 0.45s ease-out; }
+  .anim-brillo { animation: brillo 1.2s ease-in-out 2; }
+  .anim-temblor { animation: temblor 0.4s ease-in-out 1; }
+}

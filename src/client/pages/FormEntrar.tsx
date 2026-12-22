@@ -1,0 +1,52 @@
+import { useState, type FormEvent } from 'react';
+import { api } from '../api';
+import { AvisoError, Boton, Campo } from '../ui';
+
+export function FormEntrar({
+  campanaId,
+  invitacion,
+  texto,
+  alEntrar,
+}: {
+  campanaId: string;
+  invitacion?: string;
+  texto: string;
+  alEntrar: () => void;
+}) {
+  const [nombre, setNombre] = useState('');
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setEnviando(true);
+    setError(null);
+    try {
+      await api(`/api/campanas/${campanaId}/entrar`, { nombre, pin, invitacion });
+      alEntrar();
+    } catch (err) {
+      setError((err as Error).message);
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-4">
+      <p className="text-stone-300">{texto}</p>
+      <Campo etiqueta="Tu nombre" autoFocus value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={24} />
+      <Campo
+        etiqueta="Tu PIN"
+        ayuda="De 4 a 8 números."
+        inputMode="numeric"
+        type="password"
+        value={pin}
+        onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+      />
+      <AvisoError texto={error} />
+      <Boton type="submit" disabled={enviando || !nombre || pin.length < 4} className="w-full">
+        Entrar a la mesa
+      </Boton>
+    </form>
+  );
+}

@@ -1,0 +1,21 @@
+import { join } from 'node:path';
+import { leerConfig } from './config';
+import { abrirDB } from './db';
+import { crearApp } from './app';
+
+const config = leerConfig();
+const db = abrirDB(join(config.DATA_DIR, 'app.db'));
+const produccion = config.NODE_ENV === 'production';
+
+const { app } = await crearApp({ config, db, cliente: produccion ? 'estatico' : 'vite', logger: produccion });
+
+await app.listen({ port: config.PORT, host: '0.0.0.0' });
+console.log(`\n  Mesa lista en http://localhost:${config.PORT}\n`);
+
+for (const senal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(senal, async () => {
+    await app.close();
+    db.close();
+    process.exit(0);
+  });
+}
