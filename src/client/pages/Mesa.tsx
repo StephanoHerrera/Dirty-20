@@ -113,7 +113,8 @@ function Sala({ campanaId }: { campanaId: string }) {
 
   const esAnfitrion = estado.campana.anfitrionId === estado.yo;
   const miPersonaje = estado.personajes.find((x) => x.jugadorId === estado.yo)?.personaje;
-  const enlace = estado.campana.invitacion ? `${location.origin}/unirse/${estado.campana.invitacion}` : null;
+  // Con URL_PUBLICA el enlace sirve aunque el anfitrión abra la mesa como localhost.
+  const enlace = estado.campana.invitacion ? `${estado.campana.urlPublica ?? location.origin}/unirse/${estado.campana.invitacion}` : null;
   const ultimaNarracion = [...estado.mensajes].reverse().find((m) => m.tipo === 'narracion');
   const anteriormente = estado.campana.resumen || (estado.juego.turnos > 3 ? ultimaNarracion?.texto : '');
 

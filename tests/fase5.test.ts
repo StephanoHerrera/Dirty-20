@@ -215,3 +215,19 @@ describe('exportar y configuración', () => {
     }
   });
 });
+
+describe('enlace fijo', () => {
+  it('con URL_PUBLICA, el anfitrión recibe la dirección pública para invitar', async () => {
+    const { levantar: lev, esperar: esp } = await import('./ayuda');
+    const srv = await lev(undefined, undefined, { URL_PUBLICA: 'https://mi-pc.tailnet.ts.net' });
+    try {
+      const ana = new srv.Cliente();
+      await ana.pedir('/api/acceso', { password: 'secreto' });
+      const { datos } = await ana.pedir('/api/campanas', { nombre: 'Fija', jugador: 'Ana', pin: '1111', rapida: true });
+      const e = await esp<import('../src/shared/types').EstadoSala>(ana.sala(datos.id), 'estado');
+      expect(e.campana.urlPublica).toBe('https://mi-pc.tailnet.ts.net');
+    } finally {
+      await srv.cerrar();
+    }
+  });
+});

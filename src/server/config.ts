@@ -28,6 +28,8 @@ const Env = z.object({
   LLM_SALVAVIDAS_BASE_URL: z.string().optional(),
   LLM_SALVAVIDAS_MODEL: z.string().optional(),
   LLM_SALVAVIDAS_API_KEY: z.string().optional(),
+  /** Dirección fija con la que entran tus amigos (Tailscale Funnel), p. ej. https://mi-pc.tailnet.ts.net */
+  URL_PUBLICA: z.string().url().optional(),
   /** Máximo de jugadores por campaña. */
   MAX_JUGADORES: z.coerce.number().int().min(1).max(20).default(8),
 });

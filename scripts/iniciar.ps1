@@ -131,6 +131,27 @@ if ($Puerto -eq 0) {
   $linea = Select-String -Path $ArchivoEnv -Pattern '^\s*PORT\s*=\s*(\d+)' | Select-Object -First 1
   $Puerto = if ($linea) { [int]$linea.Matches[0].Groups[1].Value } else { 3000 }
 }
+# Enlace fijo guardado (Tailscale Funnel): si existe, la mesa se abre a internet sin preguntar.
+$lineaUrl = Select-String -Path $ArchivoEnv -Pattern '^\s*URL_PUBLICA\s*=\s*"?([^"\s]+)' | Select-Object -First 1
+$urlFija = if ($lineaUrl) { $lineaUrl.Matches[0].Groups[1].Value.TrimEnd('/') } else { $null }
+
+# Acceso directo en el escritorio (se ofrece una sola vez).
+$marcaAcceso = Join-Path $raiz '.mesacceso-directo'
+if (-not $NoPreguntar -and -not (Test-Path $marcaAcceso)) {
+  New-Item -ItemType File -Force $marcaAcceso | Out-Null
+  if (SiNo '¿Crear un acceso directo «Mesa del DM» en el escritorio?' 'S') {
+    try {
+      $sh = New-Object -ComObject WScript.Shell
+      $acceso = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Mesa del DM.lnk'))
+      $acceso.TargetPath = Join-Path $raiz 'Iniciar Mesa.bat'
+      $acceso.WorkingDirectory = $raiz
+      $acceso.IconLocation = "$env:SystemRoot\System32\imageres.dll,76"
+      $acceso.Description = 'Abrir la Mesa del DM'
+      $acceso.Save()
+      Ok 'Acceso directo creado: la próxima vez, doble clic en «Mesa del DM» del escritorio.'
+    } catch { Aviso 'No pude crear el acceso directo.' }
+  }
+}
 
 # ---------- 4. Servidor ----------
 Titulo 'Abriendo la mesa'
@@ -177,7 +198,7 @@ function Mostrar-Enlace($enlace, $nota) {
 # Con los dos, tus amigos solo abren un enlace https en su navegador: no instalan nada.
 $tunel = $null
 $enlace = $null
-$quiereInternet = -not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus amigos? (gratis)' 'S'))
+$quiereInternet = -not $SinTunel -and ($Tunel -or ($urlFija -match '\.ts\.net') -or (SiNo '¿Abrir la mesa por internet para tus amigos? (gratis)' 'S'))
 $ts = Get-Command tailscale -ErrorAction SilentlyContinue
 if ($quiereInternet -and $ts) {
   & $ts.Source status *> $null
@@ -202,7 +223,15 @@ if ($quiereInternet -and $ts) {
       }
     }
     if ($enlace) {
+      $enlace = $enlace.TrimEnd('/')
       Mostrar-Enlace $enlace 'Este enlace es siempre el mismo.'
+      # Se guarda para que el enlace de invitación de la mesa use esta dirección (desde la próxima vez).
+      if ($urlFija -ne $enlace) {
+        $textoEnv = [IO.File]::ReadAllText((Join-Path $raiz $ArchivoEnv)) -replace '(?m)^\s*URL_PUBLICA\s*=.*?
+?', ''
+        [IO.File]::WriteAllText((Join-Path $raiz $ArchivoEnv), $textoEnv.TrimEnd() + "`r`nURL_PUBLICA=$enlace`r`n", $utf8SinBom)
+        Ok 'Guardé el enlace fijo en la configuración.'
+      }
     } else {
       if (-not $tunel.HasExited) { Stop-Process -Id $tunel.Id -Force -ErrorAction SilentlyContinue }
       $tunel = $null

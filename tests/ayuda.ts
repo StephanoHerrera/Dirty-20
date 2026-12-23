@@ -23,11 +23,11 @@ export const config: Config = {
 };
 
 /** Levanta el servidor real en un puerto libre con base de datos en memoria. */
-export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
+export async function levantar(azar?: Azar, proveedor = new ProveedorMock(), extra: Partial<Config> = {}) {
   const db = abrirDB(':memory:');
   // Las imágenes de prueba van a una carpeta temporal, nunca a data/.
   const dataDir = mkdtempSync(join(tmpdir(), 'mesa-prueba-'));
-  const ctx = await crearApp({ config: { ...config, DATA_DIR: dataDir }, db, cliente: 'ninguno', azar, proveedor });
+  const ctx = await crearApp({ config: { ...config, DATA_DIR: dataDir, ...extra }, db, cliente: 'ninguno', azar, proveedor });
   await ctx.app.listen({ port: 0, host: '127.0.0.1' });
   const url = `http://127.0.0.1:${(ctx.app.server.address() as AddressInfo).port}`;
   const sockets: Socket[] = [];

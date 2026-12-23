@@ -75,7 +75,7 @@ export async function crearApp(op: OpcionesApp) {
     maxHttpBufferSize: 1e6,
   });
   const azar = op.azar ?? azarCrypto;
-  const salas = new Salas(io, db, azar, config.MAX_USD_MES);
+  const salas = new Salas(io, db, azar, config.MAX_USD_MES, config.URL_PUBLICA?.replace(/\/+$/, ''));
   const proveedor = op.proveedor ?? crearProveedor(config);
   const motor = new MotorDM(db, salas, proveedor, {
     maxUsdMes: config.MAX_USD_MES,

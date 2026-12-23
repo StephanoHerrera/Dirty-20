@@ -92,3 +92,7 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Costo por proveedor**: OpenRouter informa el costo real; los `:free`, Gemini (se asume el plan gratuito) y los modelos locales cuentan 0; lo demás se estima con la tabla de DeepSeek o con los precios de `.env`.
 - **Razonamiento**: se apaga en DeepSeek, OpenRouter y Gemini. Si el modelo obliga a razonar, se detecta al primer rechazo y se usa el mínimo.
 - **Gemini exige devolver la «firma» de cada llamada a herramienta** (`extra_content`); se guarda y se reenvía tal cual.
+- **Vista escena** (pedido del dueño): imagen o mapa grande arriba, chat en medio y dados de un clic abajo; tira de miniaturas para hojear la biblioteca (solo uno la ve) y «Mostrar a todos». Se puede volver a la vista anterior con un botón; se recuerda por navegador.
+- **Cualquier jugador pone una imagen en la escena** (antes solo el anfitrión): las imágenes se generan por fuera y cualquiera las sube y las muestra. Mesa entre amigos, igual que las fichas.
+- **`URL_PUBLICA`**: dirección fija (Tailscale Funnel) para el enlace de invitación, que antes usaba la dirección desde la que el anfitrión abría la página (`localhost`, inútil para los amigos). El lanzador la guarda sola y, si existe, abre Funnel sin preguntar.
+- **Acceso directo en el escritorio**: el lanzador lo ofrece una sola vez.

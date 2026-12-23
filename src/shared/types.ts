@@ -46,7 +46,7 @@ export interface JugadorPublico {
 }
 
 export interface EstadoSala {
-  campana: { id: string; nombre: string; tono: Tono; resumen: string; anfitrionId: string; invitacion?: string };
+  campana: { id: string; nombre: string; tono: Tono; resumen: string; anfitrionId: string; invitacion?: string; urlPublica?: string };
   yo: string;
   jugadores: JugadorPublico[];
   personajes: PersonajeEnMesa[];

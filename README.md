@@ -11,7 +11,7 @@ Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amig
 ## Jugar en 15 minutos (Windows)
 
 1. **Descarga la mesa**: copia esta carpeta a tu PC (o `git clone`).
-2. **Doble clic en `Iniciar Mesa.bat`.** La primera vez:
+2. **Doble clic en `Iniciar Mesa.bat`** (la primera vez te ofrece un acceso directo «Mesa del DM» en el escritorio). La primera vez:
    - Si no tienes **Node.js**, te ofrece instalarlo (o descárgalo de <https://nodejs.org>, versión LTS) y vuelves a abrirlo.
    - Instala lo necesario (unos minutos, solo la primera vez).
    - Te pide una **contraseña** para la mesa y **quién será el DM** (ver abajo). Para probar, elige «DM simulado».
@@ -126,6 +126,8 @@ Si tienes Tailscale instalado y con sesión iniciada, el lanzador lo usa primero
 - La primera vez Tailscale pide activar Funnel en tu cuenta: el lanzador abre la página, pulsas «Enable» y regresas. Solo se hace una vez.
 - Tus amigos **no** necesitan Tailscale ni cuenta.
 - A mano: `tailscale funnel 3000` (se cierra con Ctrl+C).
+
+**Enlace fijo dentro de la mesa:** el lanzador guarda la dirección de Funnel en `.env` como `URL_PUBLICA=https://tu-pc.tu-red.ts.net`. Con eso, el enlace de invitación de la mesa ya trae la dirección pública aunque tú abras la mesa como `localhost`, y las siguientes veces Funnel se abre solo, sin preguntar.
 
 **2. Túnel rápido de Cloudflare (sin cuenta).** Si no tienes Tailscale, el lanzador ofrece instalar `cloudflared`. El enlace `https://…trycloudflare.com` cambia cada vez que abres la mesa. A mano:
 

@@ -46,6 +46,8 @@ export class Salas {
     private db: DB,
     private azar: Azar = azarCrypto,
     private maxUsdMes = 3,
+    /** Dirección pública fija (URL_PUBLICA), para que el enlace de invitación sirva fuera de casa. */
+    private urlPublica?: string,
   ) {}
 
   jugadoresPublicos(campanaId: string): JugadorPublico[] {
@@ -70,7 +72,7 @@ export class Salas {
         tono: campana.tono,
         resumen: campana.resumen,
         anfitrionId: campana.anfitrion_id ?? '',
-        ...(campana.anfitrion_id === jugadorId ? { invitacion: campana.invitacion } : {}),
+        ...(campana.anfitrion_id === jugadorId ? { invitacion: campana.invitacion, ...(this.urlPublica ? { urlPublica: this.urlPublica } : {}) } : {}),
       },
       yo: jugadorId,
       jugadores: this.jugadoresPublicos(campanaId),
