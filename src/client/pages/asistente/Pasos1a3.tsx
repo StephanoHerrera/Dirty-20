@@ -269,7 +269,7 @@ export function PasoCaracteristicas({
                       const tachar = !quitado && d === t.descartado;
                       if (tachar) quitado = true;
                       return (
-                        <span key={j} className={tachar ? 'text-stone-500 line-through' : ''}>
+                        <span key={j} className={tachar ? 'text-stone-400 line-through' : ''}>
                           {d}{' '}
                         </span>
                       );

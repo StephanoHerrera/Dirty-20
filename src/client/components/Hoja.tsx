@@ -100,7 +100,7 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
               </div>
               <div className="text-2xl font-bold tabular-nums">{conSigno(h.mods[c])}</div>
               <div className="text-xs text-stone-400 tabular-nums">{h.puntuaciones[c]}</div>
-              <div className={`mt-1 text-xs ${h.salvaciones[c].competente ? 'text-amber-300' : 'text-stone-500'}`} title={`Salvación de ${NOMBRE_CAR[c]}`}>
+              <div className={`mt-1 text-xs ${h.salvaciones[c].competente ? 'text-amber-300' : 'text-stone-400'}`} title={`Salvación de ${NOMBRE_CAR[c]}`}>
                 salv. {conSigno(h.salvaciones[c].bono)}
               </div>
             </div>
@@ -116,7 +116,7 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
               <li key={s.id} className={`flex justify-between ${x.competente ? 'text-stone-100' : 'text-stone-400'}`} title={s.ayuda}>
                 <span>
                   {x.pericia ? '◆ ' : x.competente ? '● ' : '○ '}
-                  {s.nombre} <span className="text-xs text-stone-500">({s.caracteristica})</span>
+                  {s.nombre} <span className="text-xs text-stone-400">({s.caracteristica})</span>
                 </span>
                 <span className="tabular-nums">{conSigno(x.bono)}</span>
               </li>
@@ -193,7 +193,7 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
             <ul className="space-y-2 text-sm">
               {h.rasgos.map((r, i) => (
                 <li key={i}>
-                  <strong className="text-stone-100">{r.nombre}</strong> <span className="text-xs text-stone-500">({r.origen})</span>
+                  <strong className="text-stone-100">{r.nombre}</strong> <span className="text-xs text-stone-400">({r.origen})</span>
                   <p className="text-stone-300">{r.texto}</p>
                 </li>
               ))}

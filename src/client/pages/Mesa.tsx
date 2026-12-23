@@ -15,6 +15,8 @@ import { Anfitrion } from '../components/Anfitrion';
 import { NOMBRE_TONO } from '../../shared/juego';
 import { Escena } from '../components/Escena';
 import { Biblioteca } from '../components/Biblioteca';
+import { Glosario, Tutorial } from '../components/Ayuda';
+import { local } from '../api';
 
 interface InfoCampana {
   id: string;
@@ -70,6 +72,9 @@ function Sala({ campanaId }: { campanaId: string }) {
   const [copiado, setCopiado] = useState(false);
   const [pestana, setPestana] = useState<Pestana>('hoja');
   const [menu, setMenu] = useState(false);
+  const [ayuda, setAyuda] = useState<'tutorial' | 'glosario' | null>(() => (local.leer('tutorial-visto', false) ? null : 'tutorial'));
+  // En el celular se ve un panel a la vez, con pestañas abajo.
+  const [vista, setVista] = useState<'mesa' | 'grupo' | 'panel'>('mesa');
   const [verResumen, setVerResumen] = useState(() => {
     try {
       return sessionStorage.getItem(`resumen-${campanaId}`) !== 'visto';
@@ -111,10 +116,10 @@ function Sala({ campanaId }: { campanaId: string }) {
           🎲
         </button>
         <h1 className="min-w-0 flex-1 truncate font-serif text-xl">
-          {estado.campana.nombre} <span className="text-sm text-stone-500">· {NOMBRE_TONO[estado.campana.tono]}</span>
+          {estado.campana.nombre} <span className="text-sm text-stone-400">· {NOMBRE_TONO[estado.campana.tono]}</span>
         </h1>
         {!conectado && <span className="rounded bg-red-900 px-2 py-0.5 text-sm">Reconectando…</span>}
-        <span className="text-xs text-stone-400" title="Costo estimado de la IA">
+        <span className="hidden text-xs text-stone-400 sm:inline" title="Costo estimado de la IA">
           IA: US${estado.gasto.campana.toFixed(3)} · mes US${estado.gasto.mes.toFixed(2)}/{estado.gasto.tope}
         </span>
         <button
@@ -128,16 +133,31 @@ function Sala({ campanaId }: { campanaId: string }) {
         >
           {conSonido ? '🔊' : '🔇'}
         </button>
+        <button onClick={() => setAyuda('glosario')} className="rounded-md px-2 py-1 text-sm hover:bg-stone-800" aria-label="Abrir glosario">
+          📖<span className="hidden sm:inline"> Glosario</span>
+        </button>
+        <button onClick={() => setAyuda('tutorial')} className="rounded-md px-2 py-1 text-sm hover:bg-stone-800" aria-label="Ver tutorial">
+          ❓<span className="hidden sm:inline"> Tutorial</span>
+        </button>
         {esAnfitrion && (
           <Boton variante="secundario" className="py-1 text-sm" onClick={() => setMenu(true)}>
-            ⚙️ Anfitrión
+            ⚙️<span className="hidden sm:inline"> Anfitrión</span>
           </Boton>
         )}
       </header>
       {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} cerrar={() => setMenu(false)} />}
+      {ayuda === 'tutorial' && (
+        <Tutorial
+          cerrar={() => {
+            local.guardar('tutorial-visto', true);
+            setAyuda(null);
+          }}
+        />
+      )}
+      {ayuda === 'glosario' && <Glosario cerrar={() => setAyuda(null)} />}
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <aside className="max-h-60 overflow-y-auto border-b border-stone-800 p-4 md:max-h-none md:w-64 md:border-r md:border-b-0" aria-label="Grupo">
+        <aside className={`${vista === 'grupo' ? 'flex-1' : 'hidden'} overflow-y-auto p-4 md:block md:w-64 md:flex-none md:border-r md:border-stone-800`} aria-label="Grupo">
           <Grupo estado={estado} />
           {enlace && (
             <div className="mt-4 space-y-2 text-sm">
@@ -162,7 +182,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           )}
         </aside>
 
-        <section className="flex min-h-0 flex-1 flex-col" aria-label="Mesa">
+        <section className={`${vista === 'mesa' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col md:flex`} aria-label="Mesa">
           <Escena estado={estado} moverFicha={sala.moverFicha} />
           {verResumen && anteriormente && (
             <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/30 p-3">
@@ -208,7 +228,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           />
         </section>
 
-        <aside className="flex min-h-0 flex-col border-t border-stone-800 md:w-96 md:border-t-0 md:border-l" aria-label="Panel personal">
+        <aside className={`${vista === 'panel' ? 'flex flex-1' : 'hidden'} min-h-0 flex-col md:flex md:w-96 md:flex-none md:border-l md:border-stone-800`} aria-label="Panel personal">
           <div role="tablist" className="flex overflow-x-auto border-b border-stone-800">
             {PESTANAS.map(([id, t]) => (
               <button
@@ -232,6 +252,32 @@ function Sala({ campanaId }: { campanaId: string }) {
           </div>
         </aside>
       </div>
+
+      <nav className="flex border-t border-stone-800 bg-stone-950 md:hidden" aria-label="Secciones">
+        {(
+          [
+            ['mesa', '🎲', 'Mesa'],
+            ['grupo', '🛡️', 'Grupo'],
+            ['panel', '📜', 'Mi hoja'],
+          ] as const
+        ).map(([id, icono, t]) => {
+          const aviso = id === 'mesa' && vista !== 'mesa' && estado.juego.tiradasPendientes.some((x) => x.jugadorId === estado.yo);
+          return (
+            <button
+              key={id}
+              onClick={() => setVista(id)}
+              aria-current={vista === id ? 'page' : undefined}
+              className={`relative flex-1 py-2 text-sm ${vista === id ? 'text-amber-300' : 'text-stone-400'}`}
+            >
+              <span className="block text-xl" aria-hidden>
+                {icono}
+              </span>
+              {t}
+              {aviso && <span className="absolute top-1 right-1/4 h-3 w-3 rounded-full bg-red-500" aria-label="Te piden una tirada" />}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

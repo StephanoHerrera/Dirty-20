@@ -155,3 +155,32 @@ describe('imágenes en pantalla', async () => {
     expect(sin).not.toContain('<img');
   });
 });
+
+describe('pantallas de la Fase 5', async () => {
+  const { Tutorial, Glosario } = await import('../src/client/components/Ayuda');
+  const { SubirNivel } = await import('../src/client/components/SubirNivel');
+  const { Inicio } = await import('../src/client/pages/Inicio');
+  const limpio = (h: string) => h.replace(/<!-- -->/g, '');
+
+  it('tutorial y glosario', () => {
+    expect(limpio(renderToString(<Tutorial cerrar={() => {}} />))).toContain('Paso 1 de 5');
+    const g = limpio(renderToString(<Glosario cerrar={() => {}} />));
+    expect(g).toContain('Envenenado');
+    expect(g).toContain('Salvación de muerte');
+  });
+
+  it('subir de nivel: muestra vida nueva, rasgos y lo que hay que elegir', () => {
+    const brena = Personaje.parse({ ...pregenerados[0].personaje, xp: 2700, nivel: 3 });
+    const h = limpio(renderToString(<SubirNivel campanaId="c" p={brena} cerrar={() => {}} />));
+    expect(h).toContain('sube a nivel 4');
+    expect(h).toContain('Mejora de característica');
+    const aelith = Personaje.parse({ ...pregenerados.find((x) => x.id === 'aelith')!.personaje, xp: 300 });
+    const m = limpio(renderToString(<SubirNivel campanaId="c" p={aelith} cerrar={() => {}} />));
+    expect(m).toContain('Escuela de Evocación');
+    expect(m).toContain('Conjuros de tu libro');
+  });
+
+  it('inicio con partida rápida', () => {
+    expect(limpio(renderToString(<Inicio />))).toContain('Partida rápida');
+  });
+});

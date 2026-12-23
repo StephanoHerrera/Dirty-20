@@ -182,7 +182,7 @@ function Mapa({ estado, mapa, moverFicha }: { estado: EstadoSala; mapa: Imagen; 
           </button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-stone-500">Arrastra para mover el mapa o las fichas; rueda o pellizca para hacer zoom.</p>
+      <p className="mt-1 text-xs text-stone-400">Arrastra para mover el mapa o las fichas; rueda o pellizca para hacer zoom.</p>
     </div>
   );
 }

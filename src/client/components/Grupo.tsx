@@ -49,10 +49,15 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
                 {pj && hoja && (
                   <div className="mt-1.5">
                     <BarraVida pv={pj.estado?.pv ?? hoja.pvMax} max={hoja.pvMax} temp={pj.estado?.pvTemp} />
-                    {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.join(', ')}</div>}
+                    {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.map((c) => <Termino key={c} id={c}>{c}</Termino>).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ', ', x] : [x]), [])}</div>}
+                    {pj.estado?.pv === 0 && !pj.estado.condiciones.includes('estable') && !pj.estado.condiciones.includes('muerto') && (
+                      <div className="mt-1 text-xs text-stone-300" aria-label={`Salvaciones de muerte: ${pj.estado.salvacionesMuerte.exitos} éxitos, ${pj.estado.salvacionesMuerte.fallos} fallos`}>
+                        <Termino id="salvacion-muerte">💀 Muerte</Termino>: ✔ {'●'.repeat(pj.estado.salvacionesMuerte.exitos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.exitos)} ✘ {'●'.repeat(pj.estado.salvacionesMuerte.fallos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.fallos)}
+                      </div>
+                    )}
                   </div>
                 )}
-                {!pj && <div className="mt-1 text-xs italic text-stone-500">Sin personaje todavía</div>}
+                {!pj && <div className="mt-1 text-xs italic text-stone-400">Sin personaje todavía</div>}
               </li>
             );
           })}

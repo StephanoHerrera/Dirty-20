@@ -33,7 +33,7 @@ export interface OpcionesApp {
   /** 'vite' en desarrollo, 'estatico' en producción, 'ninguno' en pruebas. */
   cliente: 'vite' | 'estatico' | 'ninguno';
   azar?: Azar;
-  logger?: boolean;
+  logger?: boolean | { level: string };
   /** Proveedor de IA (en pruebas, uno simulado). Por defecto, según .env. */
   proveedor?: ProveedorLLM;
 }

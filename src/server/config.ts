@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 try {
-  process.loadEnvFile();
+  // MESA_ENV permite usar otro archivo de configuración (lo usa el lanzador).
+  process.loadEnvFile(process.env.MESA_ENV || '.env');
 } catch {
   // Sin .env: se usan las variables del sistema.
 }

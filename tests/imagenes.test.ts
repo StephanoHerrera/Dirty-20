@@ -156,8 +156,8 @@ describe('biblioteca de imágenes', () => {
     const m = await mesa();
     const mapa = await m.subir(m.ana, '?tipo=mapa');
     const [sa, sb] = [m.ana.sala(m.id), m.beto.sala(m.id)];
-    await esperar<EstadoSala>(sa, 'estado');
-    await esperar<EstadoSala>(sb, 'estado');
+    // Se escucha a los dos desde el principio: si no, el «estado» del segundo puede llegar antes y perderse.
+    await Promise.all([esperar<EstadoSala>(sa, 'estado'), esperar<EstadoSala>(sb, 'estado')]);
     const recibido = esperar<{ id: string; x: number }>(sb, 'ficha');
     expect(await sa.emitWithAck('mover_ficha', { mapa: mapa.id, id: 'pj-1', x: 0.25, y: 0.75 })).toEqual({ ok: true });
     expect(await recibido).toMatchObject({ id: 'pj-1', x: 0.25 });

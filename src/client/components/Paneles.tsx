@@ -39,7 +39,7 @@ export function Inventario({ p }: { p?: Personaje }) {
           );
         })}
       </ul>
-      <p className="text-xs text-stone-500">Para usar algo, díselo al DM en «¿Qué haces?».</p>
+      <p className="text-xs text-stone-400">Para usar algo, díselo al DM en «¿Qué haces?».</p>
     </div>
   );
 }

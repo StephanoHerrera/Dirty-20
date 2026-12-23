@@ -75,7 +75,7 @@ export function Anfitrion({ estado, anfitrion, cerrar }: { estado: EstadoSala; a
               <li key={j.id}>
                 <label className="flex items-center gap-2">
                   <input type="checkbox" className="accent-amber-400" checked={j.ausente} onChange={(e) => hacer({ accion: 'ausente', jugadorId: j.id, valor: e.target.checked }, 'Listo')} />
-                  {j.nombre} {j.conectado ? '' : <span className="text-xs text-stone-500">(desconectado)</span>}
+                  {j.nombre} {j.conectado ? '' : <span className="text-xs text-stone-400">(desconectado)</span>}
                 </label>
               </li>
             ))}

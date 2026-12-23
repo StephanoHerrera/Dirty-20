@@ -173,7 +173,7 @@ export function Asistente({ campanaId }: { campanaId: string }) {
                 disabled={i > alcanzado}
                 aria-current={paso === i ? 'step' : undefined}
                 className={`rounded-full px-3 py-1 text-sm ${
-                  paso === i ? 'bg-amber-400 font-semibold text-stone-950' : i <= alcanzado ? 'bg-stone-800 text-stone-200 hover:bg-stone-700' : 'bg-stone-900 text-stone-500'
+                  paso === i ? 'bg-amber-400 font-semibold text-stone-950' : i <= alcanzado ? 'bg-stone-800 text-stone-200 hover:bg-stone-700' : 'bg-stone-900 text-stone-400'
                 }`}
               >
                 {i + 1}. {nombre}

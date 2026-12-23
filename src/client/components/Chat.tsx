@@ -24,7 +24,7 @@ export function Chat({
 
   return (
     <div className="flex-1 space-y-3 overflow-y-auto p-4" role="log" aria-live="polite" aria-label="Narración y chat">
-      {mensajes.length === 0 && <p className="text-center text-stone-500">Aún no pasa nada.</p>}
+      {mensajes.length === 0 && <p className="text-center text-stone-400">Aún no pasa nada.</p>}
       {mensajes.map((m) => (
         <Burbuja key={m.id} m={m} color={m.autorId ? colores.get(m.autorId) : undefined} nuevo={m.id > nuevosDesde} />
       ))}
@@ -91,8 +91,8 @@ function Burbuja({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo: boole
       <span className="font-semibold" style={{ color: color ?? '#fcd34d' }}>
         {m.accion && m.personaje ? m.personaje : m.autor}
       </span>
-      {m.accion && m.personaje && m.personaje !== m.autor && <span className="ml-1 text-xs text-stone-500">({m.autor})</span>}
-      {m.ooc && <span className="ml-1 text-xs text-stone-500">fuera del juego</span>}
+      {m.accion && m.personaje && m.personaje !== m.autor && <span className="ml-1 text-xs text-stone-400">({m.autor})</span>}
+      {m.ooc && <span className="ml-1 text-xs text-stone-400">fuera del juego</span>}
       <p className={`whitespace-pre-wrap ${m.ooc ? 'italic text-stone-300' : 'text-stone-100'}`}>{m.texto}</p>
     </div>
   );

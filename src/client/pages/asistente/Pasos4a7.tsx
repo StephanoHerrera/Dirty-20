@@ -38,7 +38,7 @@ import { alAzar, equipoRecomendado, generarNombre } from '../../generadores';
 import { Casilla, Contador, TarjetaOpcion, Tarjetas, alternar, type Cambiar } from './comun';
 
 const IDIOMAS = ['común', 'elfo', 'enano', 'gnomo', 'mediano', 'orco', 'goblin', 'gigante', 'dracónico', 'infernal', 'abisal', 'celestial', 'silvano', 'profundo'];
-const ESTILOS = [
+export const ESTILOS = [
   ['defensa', 'Defensa', '+1 a la CA con armadura.'],
   ['duelo', 'Duelo', '+2 al daño con un arma en una mano y nada en la otra.'],
   ['tiro-con-arco', 'Tiro con arco', '+2 al ataque con armas a distancia.'],
@@ -186,7 +186,7 @@ function primeraFrase(s: string) {
   return (m ? m[0] : s).slice(0, 200);
 }
 
-function ListaConjuros({
+export function ListaConjuros({
   titulo,
   conjuros,
   elegidos,
@@ -292,7 +292,7 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
               </button>
             </li>
           ))}
-          {p.equipo.length === 0 && <li className="px-3 py-2 text-sm text-stone-500">Sin equipo.</li>}
+          {p.equipo.length === 0 && <li className="px-3 py-2 text-sm text-stone-400">Sin equipo.</li>}
         </ul>
         <div className="flex gap-2">
           <label htmlFor="agregar-objeto" className="sr-only">

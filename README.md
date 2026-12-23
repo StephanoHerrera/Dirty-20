@@ -1,45 +1,152 @@
-# Mesa del DM
+# 🎲 Mesa del DM
 
-Mesa privada de D&D 5e (simplificado) para 3 amigos, con una IA como Dungeon Master.
+Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amigos, cada quien desde su casa, con una IA como Dungeon Master. Todo en español.
 
-> README completo (Cloudflare Tunnel, Docker) en la Fase 5.
+- **Solo una PC monta la mesa** (la del anfitrión). Los demás entran desde el navegador de su PC o celular, sin instalar nada: aunque su equipo sea modesto.
+- La IA narra; **el servidor lleva las cuentas** (vida, inventario, dados, turnos), así que la IA no puede hacer trampa.
+- Incluye 3 aventuras, 6 personajes listos, creación de personajes paso a paso, mapas con fichas y más.
 
-## Arranque rápido
+---
 
-Requiere Node 22.13 o superior.
+## Jugar en 15 minutos (Windows)
+
+1. **Descarga la mesa**: copia esta carpeta a tu PC (o `git clone`).
+2. **Doble clic en `Iniciar Mesa.bat`.** La primera vez:
+   - Si no tienes **Node.js**, te ofrece instalarlo (o descárgalo de <https://nodejs.org>, versión LTS) y vuelves a abrirlo.
+   - Instala lo necesario (unos minutos, solo la primera vez).
+   - Te pide una **contraseña** para la mesa y **quién será el DM** (ver abajo). Para probar, elige «DM simulado».
+3. Se abre el navegador en `http://localhost:3000`. Entra con tu contraseña y pulsa **⚡ Partida rápida**.
+4. El lanzador pregunta si quieres **abrir la mesa por internet**. Di que sí: te da un enlace `https://…trycloudflare.com` (ya copiado) para pegar en el chat de tus amigos, junto con la contraseña.
+5. Copia el **enlace de invitación** que aparece en la mesa (panel izquierdo) y compártelo. Tus amigos lo abren, escriben su nombre y un PIN, y ya tienen personaje asignado.
+6. Cuando estén todos, pulsa **⚔️ Empezar aventura**.
+
+Para cerrar la mesa, cierra la ventana del lanzador. Todo queda guardado: la próxima vez, doble clic otra vez y siguen donde iban.
+
+> Si están en la misma red Wi-Fi, no necesitan el túnel: el lanzador muestra una dirección tipo `http://192.168.0.10:3000`. La primera vez Windows puede preguntar si Node puede usar la red: acepta en «redes privadas».
+
+### Ubuntu / Linux / macOS
 
 ```bash
-npm install
-cp .env.example .env    # en Windows: copy .env.example .env
-# edita .env y pon tu APP_PASSWORD
-npm run dev
+./iniciar.sh            # pregunta si abrir el túnel
+./iniciar.sh --tunel    # lo abre sin preguntar
 ```
 
-Abre http://localhost:3000, escribe la contraseña y crea una campaña (o una «Partida rápida»).
+Necesitas Node.js 22.13 o más nuevo, y `cloudflared` para jugar por internet (paquete `.deb` de <https://github.com/cloudflare/cloudflared/releases>).
 
-## IA (Dungeon Master)
+---
 
-Por defecto `LLM_PROVIDER=mock`: un DM simulado que no gasta nada (útil para probar). Para jugar en serio con DeepSeek, en `.env`:
+## ¿Quién hace de DM? (IA)
 
-```
+Se configura en el archivo `.env` (el lanzador lo crea; puedes editarlo con el Bloc de notas). Cambiar de IA no requiere tocar el código.
+
+| Opción | Costo | Notas |
+|---|---|---|
+| **DM simulado** (`LLM_PROVIDER=mock`) | Gratis | Respuestas sencillas, para probar la mesa. |
+| **DeepSeek** (recomendado) | ~US$0.20–0.30 por sesión de 3 h | Necesitas una clave de <https://platform.deepseek.com>. |
+| **Modelo local con Ollama** | Gratis | Corre en la PC del anfitrión. Necesita una PC con buena memoria (≈8 GB libres para un modelo de 7–8B) y es lento sin tarjeta gráfica. Los modelos pequeños narran peor y se equivocan más. |
+| **Otro servicio compatible con OpenAI** | Depende | Hay servicios con modelos gratuitos con límites de uso; revisa sus condiciones actuales. Debe soportar *tool calling*. |
+
+Ejemplos de `.env`:
+
+```ini
+# DeepSeek
 LLM_PROVIDER=openai
 LLM_BASE_URL=https://api.deepseek.com
 LLM_MODEL=deepseek-flash
 LLM_API_KEY=tu-clave
-MAX_USD_MES=3
+
+# Ollama (gratis, local): instala https://ollama.com y luego: ollama pull qwen2.5:7b
+LLM_PROVIDER=openai
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_MODEL=qwen2.5:7b
+LLM_API_KEY=
 ```
 
-La clave solo vive en el servidor. El costo estimado se ve arriba en la mesa; al llegar a `MAX_USD_MES` el DM se pausa con aviso. Una sesión de 3 horas cuesta del orden de US$0.20–0.30.
+- **Tope de gasto**: `MAX_USD_MES=3`. Al llegar, el DM se pausa con aviso. El gasto se ve arriba en la mesa.
+- Los modelos locales cuentan como costo 0. Para otros servicios puedes fijar precios (US$ por millón de tokens) con `LLM_PRECIO_ENTRADA`, `LLM_PRECIO_CACHE` y `LLM_PRECIO_SALIDA`.
+- La clave de la IA vive solo en tu PC: nunca llega al navegador de nadie.
+- Si la IA no responde, la partida no se pierde: aparece «Reintentar».
 
-- `npm test` — pruebas
-- `npm run build && npm start` — modo producción
+---
 
-## Contenido
+## Aventuras
 
-El contenido de reglas vive en `content/` (JSON). Conjuros y monstruos se regeneran desde el SRD 5.1 en español:
+Al crear una campaña («Nueva campaña») eliges:
+
+- **📚 Lista para jugar**: El Molino de los Susurros (nivel 1), La Feria de las Máscaras (nivel 1–2) o La Torre del Lobo Gris (nivel 2–3).
+- **🎲 Aventura sorpresa**: escriben una idea y la IA arma la aventura completa.
+- **✍️ Mi propia aventura**: pega tu bosquejo o sube un `.txt`, `.md` o `.json`. La IA lo ordena en escenas, personajes, pistas y combates **respetando lo que escribiste**. Si ya viene en el formato del juego (como los archivos de `content/aventuras/`), se usa tal cual sin gastar IA. Si la IA falla, el DM sigue tu bosquejo como texto.
+
+---
+
+## Otras opciones de `.env`
+
+```ini
+APP_PASSWORD="contraseña-de-la-mesa"   # obligatoria
+PORT=3000
+MAX_JUGADORES=8                         # por campaña (hasta 20)
+DATA_DIR=data                           # dónde se guardan partidas e imágenes
+```
+
+## Respaldos
+
+- Todo vive en la carpeta `data/` (base de datos e imágenes). Copia esa carpeta para respaldar.
+- El anfitrión puede **exportar la campaña completa** (datos e imágenes, en .zip) desde ⚙️ Anfitrión.
+- Los personajes se exportan e importan en JSON desde «Mi hoja».
+
+## Jugar por internet: más detalles
+
+El lanzador usa un **túnel rápido de Cloudflare** (gratis, sin cuenta): el enlace cambia cada vez que abres la mesa. Si quieres hacerlo a mano:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Si quieres un enlace fijo, crea una cuenta gratuita de Cloudflare y un *túnel con nombre* (ver <https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/>).
+
+Seguridad: la mesa pide la contraseña general (`APP_PASSWORD`) y cada jugador entra con su nombre y PIN (los intentos están limitados y los PIN se guardan cifrados). Comparte la contraseña solo con tus amigos.
+
+## Docker (opcional)
+
+```bash
+docker build -t mesa-dm .
+docker run -d -p 3000:3000 -v mesa-datos:/app/data --env-file .env --name mesa mesa-dm
+```
+
+Con Ollama en la misma PC, usa `LLM_BASE_URL=http://host.docker.internal:11434/v1`.
+
+## Problemas comunes
+
+| Problema | Solución |
+|---|---|
+| «El puerto 3000 ya está en uso» | Ya hay una mesa abierta, o cambia `PORT` en `.env`. |
+| Tus amigos no pueden entrar | Revisa que la ventana del lanzador siga abierta y que usen el enlace nuevo del túnel. |
+| «Falta la contraseña del sitio» | Escribe la contraseña de `APP_PASSWORD`. |
+| La IA tarda o falla | Pulsa «Reintentar». Con Ollama, verifica que esté abierto y el modelo descargado. |
+| Se acabó el presupuesto | Sube `MAX_USD_MES` en `.env` y reinicia la mesa. |
+
+---
+
+## Para desarrollar
+
+```bash
+npm install
+cp .env.example .env      # pon una APP_PASSWORD
+npm run dev               # servidor + recarga en caliente, en http://localhost:3000
+npm test                  # pruebas
+npm run typecheck
+```
+
+Estructura: `src/server` (Fastify + Socket.IO + SQLite), `src/client` (React + Vite + Tailwind), `src/shared` (reglas y validación con Zod), `content/` (contenido del SRD y aventuras en JSON). Decisiones de diseño en `DECISIONES.md`.
+
+Conjuros y monstruos se regeneran desde el SRD 5.1 en español:
 
 ```bash
 pdftotext -enc UTF-8 SRD_CC_v5.1_ES.pdf srd.txt
 npx tsx scripts/srd/conjuros.ts srd.txt
 npx tsx scripts/srd/monstruos.ts srd.txt
 ```
+
+## Créditos
+
+Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 ("SRD 5.1") de Wizards of the Coast LLC, disponible en <https://dnd.wizards.com/es/resources/systems-reference-document>, con licencia Creative Commons Atribución 4.0 Internacional (<https://creativecommons.org/licenses/by/4.0/legalcode.es>). Trasfondos, personajes, aventuras y textos de ayuda son originales de este proyecto.

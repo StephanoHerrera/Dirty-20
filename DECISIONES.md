@@ -65,3 +65,19 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Fichas**: cualquiera puede mover cualquier ficha (es una mesa entre amigos). Las posiciones se guardan por mapa, aparte del estado del juego, para que mover fichas no choque con el turno del DM. Con teclado: flechas.
 - **Retrato del personaje**: se sube desde el asistente (paso Identidad) o se elige de la biblioteca. Un retrato de otra campaña (al importar) se descarta.
 - **`dar_objeto` acepta una imagen**, para que una espada subida aparezca como tesoro en el inventario.
+
+## Fase 5 — Combate y pulido
+- **Salvaciones de muerte**: al llegar el turno de alguien a 0 PG, el servidor le pide la tirada (botón «Tira salvación de muerte»). 10+ éxito, 1 natural = dos fallos, 20 natural = se levanta con 1 PG; 3 éxitos = estable, 3 fallos = muerto. Recibir daño a 0 PG suma un fallo (dos si es crítico). Fuera de combate no se tiran: el DM decide con curación o Medicina.
+- **Muerto** solo vuelve con `curar` + `revivir: true` (magia como Revivir).
+- **Subir de nivel**: botón en «Mi hoja» cuando la PX alcanza. Pide solo lo que toca en ese nivel (mejora de característica en 4, estilo de combate de paladín y explorador en 2, habilidades y pericias del bardo en 3, trucos y conjuros nuevos). La vida sube con la media del dado. La PX la lleva el servidor: el jugador no puede cambiarla ni subir de nivel sin ella.
+- **Aventuras prehechas**: 3 originales (El Molino de los Susurros, La Feria de las Máscaras, La Torre del Lobo Gris), validadas con un esquema común.
+- **Aventura sorpresa y bosquejo propio**: misma estructura, validada con Zod. Los monstruos que no estén en el catálogo se descartan. El bosquejo en JSON con el formato del juego se usa sin IA; si la IA falla, se guarda el bosquejo como texto y el DM lo sigue.
+- **Modelos abiertos o gratuitos** (pedido del dueño): cualquier API compatible con OpenAI; con URL local (Ollama, LM Studio) no se pide clave y el costo es 0. Precios configurables para otros servicios. Tiempo de espera de la IA ampliado a 3 minutos para modelos locales lentos.
+- **Jugadores por campaña**: configurable con `MAX_JUGADORES` (8 por defecto, hasta 20), pedido del dueño («n jugadores»).
+- **Lanzador de doble clic** (`Iniciar Mesa.bat` → `scripts/iniciar.ps1`; `iniciar.sh` en Linux), pedido del dueño en vez de un instalador .exe: revisa Node (ofrece instalarlo con winget), instala dependencias solo si cambiaron, construye la página si hay cambios, crea `.env` la primera vez con preguntas, arranca la mesa, abre el navegador, muestra la dirección para la red local y abre el túnel rápido de Cloudflare copiando el enlace.
+- **Túnel rápido** (`trycloudflare.com`): gratis y sin cuenta, pero el enlace cambia cada vez. Para un enlace fijo se documenta el túnel con nombre.
+- **Exportar campaña**: solo el anfitrión; zip con `campana.json` (sin PIN) e `imagenes/`. Incluye las imágenes secretas (es la campaña completa).
+- **Celular**: pestañas abajo (Mesa, Grupo, Mi hoja); un punto rojo avisa si te piden una tirada.
+- **Accesibilidad**: los textos grises tenues pasaron a un tono con contraste AA sobre el fondo oscuro.
+- **Carga ligera**: el asistente de personajes y los créditos se cargan solo cuando se usan. El resto pesa ~215 KB comprimido (casi todo, los conjuros del SRD) y queda en caché del navegador.
+- **Registros**: en producción el servidor solo muestra advertencias y errores, para que la ventana del lanzador sea legible.

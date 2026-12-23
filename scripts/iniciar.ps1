@@ -1,0 +1,210 @@
+﻿<#
+  Mesa del DM: lanzador para Windows.
+  Revisa Node, instala lo necesario, prepara la configuración la primera vez,
+  arranca el servidor, abre el navegador y (si quieres) el túnel de Cloudflare para jugar por internet.
+
+  Uso normal: doble clic en «Iniciar Mesa.bat».
+  Opciones: -Puerto 3000  -SinNavegador  -SinTunel  -Tunel  -NoPreguntar  -ArchivoEnv ruta
+#>
+param(
+  [string]$ArchivoEnv = '.env',
+  [int]$Puerto = 0,
+  [switch]$SinNavegador,
+  [switch]$SinTunel,
+  [switch]$Tunel,
+  [switch]$NoPreguntar
+)
+
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$raiz = Split-Path $PSScriptRoot -Parent
+Set-Location $raiz
+$utf8SinBom = New-Object System.Text.UTF8Encoding $false
+
+function Titulo($t) { Write-Host ''; Write-Host "== $t ==" -ForegroundColor Yellow }
+function Ok($t) { Write-Host "  ✔ $t" -ForegroundColor Green }
+function Aviso($t) { Write-Host "  ! $t" -ForegroundColor DarkYellow }
+function Falla($t) {
+  Write-Host ''
+  Write-Host "  ✘ $t" -ForegroundColor Red
+  if (-not $NoPreguntar) { Read-Host '  Presiona Enter para cerrar' | Out-Null }
+  exit 1
+}
+function Preguntar($texto, $porDefecto = '') {
+  if ($NoPreguntar) { return $porDefecto }
+  $r = Read-Host "  $texto$(if ($porDefecto) { " [$porDefecto]" })"
+  if ([string]::IsNullOrWhiteSpace($r)) { return $porDefecto }
+  return $r.Trim()
+}
+function SiNo($texto, $porDefecto = 'S') {
+  $r = Preguntar "$texto (S/N)" $porDefecto
+  return $r -match '^[sSyY]'
+}
+
+Write-Host ''
+Write-Host '   🎲  Mesa del DM' -ForegroundColor Yellow
+Write-Host '   Deja esta ventana abierta mientras juegan.' -ForegroundColor DarkGray
+
+# ---------- 1. Node ----------
+Titulo 'Revisando Node.js'
+$node = Get-Command node -ErrorAction SilentlyContinue
+if (-not $node) {
+  Aviso 'No encontré Node.js (lo necesita la mesa).'
+  if ((Get-Command winget -ErrorAction SilentlyContinue) -and (SiNo '¿Lo instalo ahora con winget?')) {
+    winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements
+    Falla 'Node.js quedó instalado. Cierra esta ventana y vuelve a abrir «Iniciar Mesa».'
+  }
+  Falla 'Instala Node.js LTS desde https://nodejs.org y vuelve a abrir «Iniciar Mesa».'
+}
+$version = (& node -v).TrimStart('v')
+$partes = $version.Split('.') | ForEach-Object { [int]$_ }
+if ($partes[0] -lt 22 -or ($partes[0] -eq 22 -and $partes[1] -lt 13)) { Falla "Tienes Node $version; se necesita 22.13 o más nuevo. Actualízalo desde https://nodejs.org" }
+Ok "Node $version"
+
+# ---------- 2. Dependencias ----------
+Titulo 'Preparando la mesa'
+New-Item -ItemType Directory -Force -Path '.mesa' | Out-Null
+$huella = (Get-FileHash 'package-lock.json' -Algorithm SHA256).Hash
+$huellaGuardada = if (Test-Path '.mesa\dependencias') { Get-Content '.mesa\dependencias' -Raw } else { '' }
+if (-not (Test-Path 'node_modules') -or $huellaGuardada.Trim() -ne $huella) {
+  Write-Host '  Instalando lo necesario (la primera vez tarda unos minutos)…'
+  & npm install --no-audit --no-fund
+  if ($LASTEXITCODE -ne 0) { Falla 'No se pudo instalar. Revisa tu conexión a internet y vuelve a intentar.' }
+  [IO.File]::WriteAllText((Join-Path $raiz '.mesa\dependencias'), $huella, $utf8SinBom)
+}
+Ok 'Dependencias listas'
+
+$indice = 'dist\client\index.html'
+$cambios = Get-ChildItem 'src', 'content' -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not (Test-Path $indice) -or $cambios.LastWriteTime -gt (Get-Item $indice).LastWriteTime) {
+  Write-Host '  Construyendo la página…'
+  & npm run build --silent
+  if ($LASTEXITCODE -ne 0) { Falla 'No se pudo construir la página.' }
+}
+Ok 'Página lista'
+
+# ---------- 3. Configuración (solo la primera vez) ----------
+if (-not (Test-Path $ArchivoEnv)) {
+  if ($NoPreguntar) { Falla "Falta el archivo de configuración $ArchivoEnv" }
+  Titulo 'Configuración inicial (solo esta vez)'
+  Write-Host '  Esta contraseña la pedirá la página a todos los que entren. Compártela solo con tus amigos.'
+  do { $clave = Preguntar 'Contraseña del sitio' } while ($clave.Length -lt 4 -or $clave.Contains('"'))
+  Write-Host ''
+  Write-Host '  ¿Quién hará de Dungeon Master?'
+  Write-Host '    1) DM simulado: gratis, para probar (respuestas sencillas)'
+  Write-Host '    2) DeepSeek: el recomendado, unos centavos de dólar por sesión (necesitas una clave)'
+  Write-Host '    3) Modelo local con Ollama: gratis, pero necesita una PC con buena memoria'
+  Write-Host '    4) Otro servicio compatible con OpenAI'
+  $op = Preguntar 'Elige 1, 2, 3 o 4' '1'
+  $ia = @{ PROVIDER = 'mock'; URL = 'https://api.deepseek.com'; MODELO = 'deepseek-flash'; KEY = '' }
+  switch ($op) {
+    '2' { $ia.PROVIDER = 'openai'; $ia.KEY = Preguntar 'Pega tu clave de DeepSeek (https://platform.deepseek.com)' }
+    '3' {
+      $ia.PROVIDER = 'openai'; $ia.URL = 'http://localhost:11434/v1'
+      $ia.MODELO = Preguntar 'Nombre del modelo de Ollama' 'qwen2.5:7b'
+      Aviso "Recuerda tener Ollama abierto y el modelo descargado: ollama pull $($ia.MODELO)"
+    }
+    '4' {
+      $ia.PROVIDER = 'openai'
+      $ia.URL = Preguntar 'Dirección de la API (termina en /v1)'
+      $ia.MODELO = Preguntar 'Nombre del modelo'
+      $ia.KEY = Preguntar 'Clave (déjala vacía si no usa)'
+    }
+  }
+  $tope = Preguntar 'Tope de gasto de IA al mes, en dólares' '3'
+  $puertoNuevo = Preguntar 'Puerto' '3000'
+  $texto = @"
+# Configuración de la Mesa del DM (creada por el lanzador). Puedes editarla con el Bloc de notas.
+APP_PASSWORD="$clave"
+PORT=$puertoNuevo
+LLM_PROVIDER=$($ia.PROVIDER)
+LLM_BASE_URL=$($ia.URL)
+LLM_MODEL=$($ia.MODELO)
+LLM_API_KEY=$($ia.KEY)
+MAX_USD_MES=$tope
+MAX_JUGADORES=8
+"@
+  [IO.File]::WriteAllText((Join-Path $raiz $ArchivoEnv), $texto, $utf8SinBom)
+  Ok "Configuración guardada en $ArchivoEnv"
+}
+if ($Puerto -eq 0) {
+  $linea = Select-String -Path $ArchivoEnv -Pattern '^\s*PORT\s*=\s*(\d+)' | Select-Object -First 1
+  $Puerto = if ($linea) { [int]$linea.Matches[0].Groups[1].Value } else { 3000 }
+}
+
+# ---------- 4. Servidor ----------
+Titulo 'Abriendo la mesa'
+$ocupado = Get-NetTCPConnection -LocalPort $Puerto -State Listen -ErrorAction SilentlyContinue
+if ($ocupado) { Falla "El puerto $Puerto ya está en uso (¿ya hay otra mesa abierta?). Ciérrala o cambia PORT en $ArchivoEnv." }
+
+$env:MESA_ENV = $ArchivoEnv
+$env:NODE_ENV = 'production'
+$env:PORT = "$Puerto"
+$servidor = Start-Process -FilePath 'node' -ArgumentList '--import', 'tsx', 'src/server/index.ts' -NoNewWindow -PassThru
+$url = "http://localhost:$Puerto"
+$listo = $false
+# Se espera a que el puerto acepte conexiones (TCP directo: sin proxies ni sorpresas de IPv6).
+for ($i = 0; $i -lt 120 -and -not $servidor.HasExited; $i++) {
+  $tcp = New-Object System.Net.Sockets.TcpClient
+  try {
+    $intento = $tcp.BeginConnect('127.0.0.1', $Puerto, $null, $null)
+    if ($intento.AsyncWaitHandle.WaitOne(500) -and $tcp.Connected) { $listo = $true; break }
+  } catch {
+  } finally { $tcp.Close() }
+  Start-Sleep -Milliseconds 500
+}
+if (-not $listo) { Falla 'El servidor no arrancó. Revisa los mensajes de arriba.' }
+Ok "Mesa abierta en $url"
+
+$ipLocal = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+  Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.PrefixOrigin -in 'Dhcp', 'Manual' } |
+  Select-Object -First 1 -ExpandProperty IPAddress
+if ($ipLocal) { Write-Host "  En tu misma red Wi-Fi también entran con: http://${ipLocal}:$Puerto" -ForegroundColor Cyan }
+
+if (-not $SinNavegador) { Start-Process $url }
+
+# ---------- 5. Túnel de Cloudflare (jugar por internet) ----------
+$tunel = $null
+if (-not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus amigos? (Cloudflare, gratis)' 'S'))) {
+  $cf = Get-Command cloudflared -ErrorAction SilentlyContinue
+  if (-not $cf -and (Get-Command winget -ErrorAction SilentlyContinue) -and (SiNo 'No tienes cloudflared. ¿Lo instalo con winget?')) {
+    winget install --id Cloudflare.cloudflared -e --accept-package-agreements --accept-source-agreements
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+    $cf = Get-Command cloudflared -ErrorAction SilentlyContinue
+  }
+  if (-not $cf) {
+    Aviso 'Sin cloudflared no se puede abrir por internet. Instálalo desde https://github.com/cloudflare/cloudflared/releases'
+  } else {
+    $bitacora = Join-Path $raiz '.mesa\tunel.log'
+    Remove-Item $bitacora -ErrorAction SilentlyContinue
+    $tunel = Start-Process -FilePath $cf.Source -ArgumentList 'tunnel', '--no-autoupdate', '--url', $url -NoNewWindow -PassThru -RedirectStandardError $bitacora
+    $enlace = $null
+    for ($i = 0; $i -lt 60 -and -not $enlace; $i++) {
+      Start-Sleep -Milliseconds 500
+      if (Test-Path $bitacora) {
+        $m = Select-String -Path $bitacora -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
+        if ($m) { $enlace = $m.Matches[0].Value }
+      }
+    }
+    if ($enlace) {
+      Write-Host ''
+      Write-Host '  ┌──────────────────────────────────────────────────────────┐' -ForegroundColor Green
+      Write-Host "     Comparte este enlace con tus amigos:" -ForegroundColor Green
+      Write-Host "     $enlace" -ForegroundColor White
+      Write-Host '  └──────────────────────────────────────────────────────────┘' -ForegroundColor Green
+      try { Set-Clipboard $enlace; Ok 'Ya quedó copiado: pégalo en tu chat.' } catch {}
+      Write-Host '  (El enlace cambia cada vez que abres la mesa. Pásales también la contraseña.)' -ForegroundColor DarkGray
+    } else {
+      Aviso "No obtuve el enlace del túnel. Revisa $bitacora"
+    }
+  }
+}
+
+Write-Host ''
+Write-Host '  Para cerrar la mesa: cierra esta ventana o presiona Ctrl+C.' -ForegroundColor DarkGray
+try {
+  Wait-Process -Id $servidor.Id
+} finally {
+  if ($tunel -and -not $tunel.HasExited) { Stop-Process -Id $tunel.Id -Force -ErrorAction SilentlyContinue }
+  if (-not $servidor.HasExited) { Stop-Process -Id $servidor.Id -Force -ErrorAction SilentlyContinue }
+}

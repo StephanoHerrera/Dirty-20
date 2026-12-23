@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import pregenerados from '../../../content/pregenerados.json';
 import { clasePorId, razaPorId } from '../../shared/contenido';
-import { Personaje } from '../../shared/personaje';
+import { Personaje, XP_POR_NIVEL } from '../../shared/personaje';
+import { SubirNivel } from './SubirNivel';
+import { Termino } from './Termino';
 import { api, navegar } from '../api';
 import { AvisoError, Boton } from '../ui';
 import { Hoja, Retrato } from './Hoja';
@@ -23,6 +25,7 @@ export function MiPersonaje({ campanaId, personaje }: { campanaId: string; perso
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [subir, setSubir] = useState(false);
 
   async function importar(f: File) {
     setError(null);
@@ -46,8 +49,29 @@ export function MiPersonaje({ campanaId, personaje }: { campanaId: string; perso
   );
 
   if (personaje) {
+    const siguiente = XP_POR_NIVEL[personaje.nivel];
+    const puedeSubir = personaje.nivel < 5 && personaje.xp >= siguiente;
     return (
       <div className="space-y-3">
+        {personaje.nivel < 5 && (
+          <div>
+            <div className="mb-1 flex justify-between text-xs text-stone-400">
+              <Termino id="xp">Experiencia</Termino>
+              <span className="tabular-nums">
+                {personaje.xp} / {siguiente} PX
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-stone-700" role="meter" aria-valuemin={0} aria-valuemax={siguiente} aria-valuenow={personaje.xp} aria-label="Experiencia">
+              <div className="h-full bg-amber-400" style={{ width: `${Math.min(100, (personaje.xp / siguiente) * 100)}%` }} />
+            </div>
+          </div>
+        )}
+        {puedeSubir && (
+          <Boton className="anim-brillo w-full" onClick={() => setSubir(true)}>
+            ⭐ ¡Subir a nivel {personaje.nivel + 1}!
+          </Boton>
+        )}
+        {subir && <SubirNivel campanaId={campanaId} p={personaje} cerrar={() => setSubir(false)} />}
         <div className="flex flex-wrap gap-2">
           <Boton variante="secundario" onClick={() => navegar(`/c/${campanaId}/personaje`)}>
             ✏️ Editar
