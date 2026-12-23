@@ -21,6 +21,10 @@ export const CrearCampanaBody = z.object({
   aventura: z.string().max(40).optional(),
   tono: z.enum(['heroico', 'comico', 'oscuro']).default('heroico'),
   rapida: z.boolean().default(false),
+  /** Idea para la "Aventura sorpresa" (la genera la IA). */
+  idea: z.string().trim().min(10, 'Cuenta un poco más de tu idea').max(500).optional(),
+  /** Bosquejo de aventura escrito por el grupo (texto libre o JSON con la estructura del juego). */
+  bosquejo: z.string().trim().min(30, 'El bosquejo es muy corto').max(15000, 'El bosquejo es muy largo (máximo 15 000 caracteres)').optional(),
 });
 
 export const EntrarBody = z.object({

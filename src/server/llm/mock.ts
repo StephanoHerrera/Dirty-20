@@ -42,6 +42,8 @@ const SUGERENCIAS = '\nSUGERENCIAS:\n- Mirar alrededor con cuidado\n- Hablar con
 
 function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const ultimo = p.mensajes.at(-1)!;
+  const sistema = typeof p.mensajes[0].content === 'string' ? p.mensajes[0].content : '';
+  if (p.json && (sistema.startsWith('Diseñas aventuras') || sistema.startsWith('Ordenas bosquejos'))) return { contenido: JSON.stringify(AVENTURA_MOCK) };
   if (p.json)
     return {
       contenido: JSON.stringify({ nombre: 'Imagen misteriosa', descripcion: 'Una escena en tonos oscuros con detalles difíciles de distinguir.', etiquetas: ['misterio', 'fantasía'], tipo: 'lugar' }),
@@ -84,3 +86,28 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const quien = acciones.map((a) => a.personaje).join(', ') || 'el grupo';
   return { contenido: `${quien} actúa y el lugar parece reaccionar: un crujido, un olor a humo y una sombra que se aleja.${SUGERENCIAS}` };
 }
+
+const escena = (n: number) => ({
+  id: `e${n}`,
+  nombre: `Escena ${n}`,
+  tipo: 'exploración',
+  descripcion: 'Un lugar extraño y lleno de niebla.',
+  objetivo: 'Seguir la pista.',
+  pnj: [{ nombre: 'Rosendo', rol: 'Guía', personalidad: 'Nervioso', sabe: 'El camino.' }],
+  pistas: ['Huellas en el barro.'],
+  encuentros: [{ monstruos: [{ id: 'goblin', cantidad: 2 }, { id: 'dragon-inventado', cantidad: 1 }], tactica: 'Atacan desde los arbustos.' }],
+  tesoros: [{ nombre: 'Bolsa con 10 po', cantidad: 1 }],
+  salidas: 'Adelante.',
+});
+
+const AVENTURA_MOCK = {
+  titulo: 'La aventura sorpresa del mock',
+  sinopsis: 'Una aventura de prueba.',
+  duracion: '2 horas',
+  nivel: '1',
+  gancho: 'Alguien pide ayuda.',
+  secreto: 'Todo era un sueño.',
+  escenas: [escena(1), escena(2), escena(3)],
+  finales: [{ nombre: 'Final feliz', condicion: 'Ganan.', resultado: 'Fiesta.' }],
+  consejos: [],
+};

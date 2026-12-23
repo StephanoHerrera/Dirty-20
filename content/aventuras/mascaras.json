@@ -1,0 +1,120 @@
+{
+  "id": "mascaras",
+  "titulo": "La Feria de las Máscaras",
+  "sinopsis": "En plena feria de Puerto Cardo alguien robó la Máscara de Oro que corona a la reina del carnaval. Entre disfraces, ladrones y un diablillo con contrato, el grupo tiene hasta el amanecer para encontrarla.",
+  "duracion": "2 a 3 horas",
+  "nivel": "1 a 2",
+  "jugadores": "3 personajes",
+  "gancho": "El grupo llega a Puerto Cardo la noche de la Feria de las Máscaras: farolitos de papel, música de guitarras y olor a churros y a mar. De pronto, gritos en la tarima: la Máscara de Oro desapareció ante los ojos de todos. El síndico Baltasar Mier ofrece 100 po a quien la recupere antes del amanecer, cuando debe coronarse a la reina.",
+  "secreto": "La noble Isadora Venegas firmó un contrato con un diablillo llamado Pizca: él le consigue la Máscara de Oro (que perteneció a su abuela y el pueblo le quitó por deudas) y a cambio ella le entrega «la primera sonrisa de la reina del carnaval», un pedazo de alma. Pizca, invisible, robó la máscara y se la dio a la banda de los Gaviotas, contrabandistas del muelle, para que la saquen por mar. El capitán de los Gaviotas, Rufino Lances, piensa quedarse la máscara y venderla él mismo. Isadora ya se arrepintió, pero tiene miedo.",
+  "reloj": "Al amanecer zarpa el barco de los Gaviotas. Si no lo detienen, la máscara se pierde y el contrato de Pizca se cumple con la reina del carnaval.",
+  "escenas": [
+    {
+      "id": "tarima",
+      "nombre": "La tarima de la feria",
+      "tipo": "investigación y social",
+      "descripcion": "Una plaza llena de gente con máscaras de cartón y plumas, puestos de dulces, un escenario de madera adornado con flores de papel. La caja de terciopelo donde estaba la máscara está vacía y huele a azufre.",
+      "objetivo": "Descubrir cómo desapareció la máscara.",
+      "pnj": [
+        { "nombre": "Baltasar Mier", "rol": "Síndico del pueblo", "personalidad": "Nervioso, sudoroso, habla en exceso de la «reputación de Puerto Cardo».", "sabe": "La máscara desapareció mientras todos miraban los fuegos artificiales. Sospecha de cualquiera con cara de forastero, incluido el grupo." },
+        { "nombre": "Lupita Arenas", "rol": "Reina del carnaval, 17 años", "personalidad": "Valiente, bromista, harta de que la traten como adorno.", "sabe": "Antes del robo sintió «un aliento caliente en la nuca» y oyó una risita aguda. Quiere ayudar al grupo aunque se lo prohíban." },
+        { "nombre": "Don Chepe", "rol": "Vendedor de churros", "personalidad": "Chismoso y generoso; regala churros a quien lo escuche.", "sabe": "Vio a dos tipos con tatuajes de gaviota cargar una caja pequeña hacia el muelle justo después del robo." }
+      ],
+      "pistas": [
+        "Olor a azufre y una quemadura diminuta con forma de pezuña en el terciopelo (Conocimiento Arcano o Religión CD 12: un diablo pequeño, quizá invisible).",
+        "Los tatuajes de gaviota: la banda de contrabandistas del muelle.",
+        "La Máscara de Oro perteneció a la familia Venegas, que la perdió por deudas hace veinte años (Historia CD 13, o preguntando a los viejos del pueblo)."
+      ],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "maton", "cantidad": 2 }],
+          "tactica": "Dos matones del síndico intentan «detener a los sospechosos» si el grupo es grosero o raro. Se les puede convencer.",
+          "alternativa": "Persuasión CD 12 o un buen chiste los hace reír y retirarse."
+        }
+      ],
+      "tesoros": [{ "nombre": "Churros de Don Chepe", "cantidad": 3 }],
+      "experiencia": 50,
+      "salidas": "Las pistas llevan al muelle (los Gaviotas) y a la casona Venegas."
+    },
+    {
+      "id": "casona",
+      "nombre": "La casona Venegas",
+      "tipo": "social y exploración",
+      "descripcion": "Una casa señorial venida a menos en lo alto de la colina: muebles cubiertos con sábanas, retratos de antepasados con máscaras doradas, velas negras recién apagadas en el sótano.",
+      "objetivo": "Descubrir el trato de Isadora.",
+      "pnj": [
+        { "nombre": "Isadora Venegas", "rol": "Noble arruinada", "personalidad": "Orgullosa, elegante, culpable; habla con frases cortas y mira mucho el reloj.", "sabe": "Hizo un pacto con Pizca. Si el grupo la presiona (Perspicacia CD 13 para notar su miedo, Persuasión o Intimidación CD 14), confiesa y les da el contrato firmado: si se destruye antes del amanecer, Pizca no puede cobrar." },
+        { "nombre": "Pizca", "rol": "Diablillo con contrato", "personalidad": "Burlón, vanidoso, adora los acertijos y odia que lo ignoren.", "sabe": "Todo. Si lo descubren, propone un trato tramposo. Huye si pierde la mitad de sus PV." }
+      ],
+      "pistas": [
+        "El círculo infernal en el sótano y el contrato escrito con tinta roja.",
+        "Una carta de Rufino Lances: «La mercancía zarpa al amanecer en La Coqueta, muelle tres»."
+      ],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "diablillo", "cantidad": 1, "nombre": "Pizca" }],
+          "tactica": "Pizca ataca invisible con su aguijón venenoso y se burla. Si le quitan el contrato, se pone furioso.",
+          "alternativa": "Se le puede engañar con un acertijo (Engaño o Interpretación CD 14) o amenazar con quemar el contrato."
+        }
+      ],
+      "tesoros": [{ "nombre": "Contrato infernal de Pizca", "cantidad": 1 }, { "nombre": "Poción de curación", "cantidad": 1 }],
+      "experiencia": 200,
+      "salidas": "Con la carta o las pistas del churrero, al muelle."
+    },
+    {
+      "id": "almacen",
+      "nombre": "El almacén del muelle",
+      "tipo": "exploración y combate",
+      "descripcion": "Bodega húmeda que huele a pescado y brea. Cajas de contrabando apiladas, redes colgando, gaviotas en las vigas. Al fondo, un cofre demasiado limpio.",
+      "objetivo": "Encontrar dónde guardan la máscara.",
+      "pnj": [],
+      "pistas": ["El cofre limpio es en realidad un mimeto que los Gaviotas usan de guardián (le dan pescado). Percepción CD 13 nota que «respira»."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "mimeto", "cantidad": 1 }],
+          "tactica": "Se queda quieto hasta que alguien lo toca y entonces se pega. Pelea hasta que le den comida.",
+          "alternativa": "Un pescado lanzado (Trato con Animales CD 12) lo calma; dentro hay una llave del barco."
+        },
+        {
+          "monstruos": [{ "id": "bandido", "cantidad": 2 }],
+          "tactica": "Dos Gaviotas vigilan la puerta trasera jugando a los dados. Si oyen pelea, corren a avisar al barco.",
+          "alternativa": "Sigilo CD 12 para pasar, o unirse a su juego de dados para sacarles información."
+        }
+      ],
+      "tesoros": [{ "nombre": "Llave de la bodega de La Coqueta", "cantidad": 1 }, { "nombre": "Saquito con 25 po", "cantidad": 1 }],
+      "experiencia": 150,
+      "salidas": "El muelle tres, donde espera La Coqueta."
+    },
+    {
+      "id": "barco",
+      "nombre": "La Coqueta, muelle tres",
+      "tipo": "combate final",
+      "descripcion": "Una goleta pequeña a punto de zarpar con la primera luz. Cuerdas tensas, linternas que se mecen, el mar golpeando el casco. En cubierta, el capitán Rufino Lances se ajusta la Máscara de Oro y se mira en un espejo.",
+      "objetivo": "Recuperar la máscara antes de que zarpe el barco.",
+      "pnj": [
+        { "nombre": "Rufino Lances", "rol": "Capitán de los Gaviotas", "personalidad": "Galante, teatral, tramposo. Pelea con estilo y le encanta el público.", "sabe": "Si pierde más de la mitad de sus PV, ofrece entregar la máscara a cambio de que lo dejen huir." }
+      ],
+      "pistas": ["Cortar las amarras (Atletismo CD 12) deja el barco a la deriva; las velas y cuerdas permiten maniobras acrobáticas (Acrobacias CD 12 para ventaja en el siguiente ataque)."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "capitan-bandido", "cantidad": 1, "nombre": "Rufino Lances" }, { "id": "bandido", "cantidad": 2 }],
+          "tactica": "Rufino reta a duelo al personaje más llamativo; sus marineros intentan empujar a otros al agua.",
+          "alternativa": "Si Pizca sigue suelto, aparece y ofrece ayuda a cambio de algo: ¡mala idea!"
+        }
+      ],
+      "tesoros": [{ "nombre": "Máscara de Oro de Puerto Cardo", "cantidad": 1 }, { "nombre": "Cofre del capitán con 60 po", "cantidad": 1 }],
+      "experiencia": 300,
+      "salidas": "Fin de la aventura."
+    }
+  ],
+  "finales": [
+    { "nombre": "Coronación al amanecer", "condicion": "Recuperan la máscara y destruyen el contrato.", "resultado": "La reina es coronada, Pizca desaparece entre chispas y el pueblo hace una fiesta en honor del grupo. Isadora pide perdón en público." },
+    { "nombre": "Justicia para los Venegas", "condicion": "El grupo convence al síndico de devolver la máscara a Isadora.", "resultado": "Escándalo en el pueblo, pero Isadora jura usarla para pagar sus deudas honradamente. El síndico guarda rencor al grupo." },
+    { "nombre": "El contrato se cumple", "condicion": "Pizca no es detenido antes del amanecer.", "resultado": "La reina pierde la sonrisa para siempre. Gancho: recuperarla del Infierno." }
+  ],
+  "consejos": [
+    "Es una aventura de investigación con humor: funciona muy bien con tono cómico.",
+    "Pizca debe dar miedo y risa a partes iguales. Úsalo para tentar a los personajes con tratos.",
+    "Si el grupo se atora, Lupita, la reina, puede aparecer con una pista que descubrió por su cuenta."
+  ]
+}

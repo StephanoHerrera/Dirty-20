@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Server } from 'socket.io';
 import { z } from 'zod';
-import { Personaje, prepararPersonaje, validarPersonaje } from '../shared/personaje';
+import { Personaje, nivelPorXp, prepararPersonaje, validarPersonaje } from '../shared/personaje';
 import type { TiradaCaracteristica } from '../shared/types';
 import pregenerados from '../../content/pregenerados.json';
 
@@ -19,11 +19,13 @@ import * as repo from './game/repo';
 import { Salas, azarCrypto } from './game/sala';
 import type { Azar } from '../shared/dice';
 import { MotorDM } from './dm/motor';
-import { AVENTURAS, aventuraPorId } from './dm/aventuras';
+import { AVENTURAS, aventuraDeBosquejo, aventuraPorId, generarAventura, type Aventura } from './dm/aventuras';
 import { crearProveedor, type ProveedorLLM } from './llm';
 import * as img from './imagenes';
 import { EdicionImagen, MAX_BYTES_IMAGEN, TIPOS_IMAGEN, type TipoImagen } from '../shared/imagenes';
 import { createReadStream } from 'node:fs';
+import { readFile as leerArchivo } from 'node:fs/promises';
+import { zipSync, strToU8 } from 'fflate';
 
 export interface OpcionesApp {
   config: Config;
@@ -145,8 +147,16 @@ export async function crearApp(op: OpcionesApp) {
   app.post('/api/campanas', async (req, reply) => {
     const datos = validar(CrearCampanaBody, req.body);
     const aventuraId = datos.rapida ? 'molino' : datos.aventura;
-    const aventura = aventuraId ? aventuraPorId.get(aventuraId) : undefined;
+    let aventura: Aventura | Record<string, string> | undefined = aventuraId ? aventuraPorId.get(aventuraId) : undefined;
     if (aventuraId && !aventura) throw new ErrorHttp(400, 'Esa aventura no existe');
+    if (!datos.rapida && datos.bosquejo) aventura = await aventuraDeBosquejo(proveedor, db, datos.bosquejo, datos.tono, config.MAX_USD_MES);
+    else if (!datos.rapida && datos.idea) {
+      try {
+        aventura = await generarAventura(proveedor, db, datos.idea, datos.tono, config.MAX_USD_MES);
+      } catch (e) {
+        throw new ErrorHttp(502, (e as Error).message);
+      }
+    }
     const { campana, jugador } = repo.crearCampana(db, datos.nombre, datos.jugador, datos.pin, { tono: datos.tono, aventura, rapida: datos.rapida });
     if (datos.rapida) asignarPregenerado(campana.id, jugador.id);
     reply.setCookie(cookieJugador(campana.id), jugador.id, COOKIE);
@@ -198,8 +208,8 @@ export async function crearApp(op: OpcionesApp) {
     if (!datos.invitacion || !compararSeguro(datos.invitacion, c.invitacion)) {
       throw new ErrorHttp(403, 'No hay nadie con ese nombre. Para unirte por primera vez usa el enlace de invitación.');
     }
-    if (repo.listarJugadores(db, id).length >= repo.MAX_JUGADORES) {
-      throw new ErrorHttp(409, `La mesa ya está llena (${repo.MAX_JUGADORES} jugadores)`);
+    if (repo.listarJugadores(db, id).length >= config.MAX_JUGADORES) {
+      throw new ErrorHttp(409, `La mesa ya está llena (${config.MAX_JUGADORES} jugadores)`);
     }
     const j = repo.crearJugador(db, id, datos.nombre, datos.pin);
     reply.setCookie(cookieJugador(id), j.id, COOKIE);
@@ -231,6 +241,10 @@ export async function crearApp(op: OpcionesApp) {
     const retrato = r.data.identidad.imagen;
     if (retrato && img.obtenerImagen(db, retrato)?.campanaId !== campanaId) r.data.identidad.imagen = undefined;
     const anterior = repo.personajeDe(db, campanaId, jugadorId)?.personaje;
+    // La experiencia la lleva el servidor: el jugador no puede cambiarla, y solo sube de nivel si le alcanza.
+    if (anterior) r.data.xp = anterior.xp;
+    const maximo = Math.max(nivelPorXp(r.data.xp), anterior?.nivel ?? 1);
+    if (r.data.nivel > maximo) throw new ErrorHttp(400, `Con ${r.data.xp} PX solo puedes llegar a nivel ${maximo}`);
     // El estado (vida, condiciones, espacios) lo manda el servidor: se ignora el que envía el navegador.
     const fila = repo.guardarPersonaje(db, campanaId, jugadorId, prepararPersonaje({ ...r.data, estado: undefined }, anterior));
     salas.avisarPersonajes(campanaId);
@@ -392,6 +406,39 @@ export async function crearApp(op: OpcionesApp) {
     const mini = (req.query as { mini?: string }).mini === '1';
     reply.header('cache-control', 'private, max-age=3600').type('image/webp');
     return reply.send(createReadStream(img.rutaImagen(config.DATA_DIR, i.campanaId, i.id, mini)));
+  });
+
+  /** Exporta la campaña completa (datos e imágenes) en un zip. Solo el anfitrión. */
+  app.get('/api/campanas/:id/exportar', async (req, reply) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    const c = repo.obtenerCampana(db, campanaId)!;
+    if (c.anfitrion_id !== jugador.id) throw new ErrorHttp(403, 'Solo el anfitrión puede exportar la campaña');
+    const imagenes = img.listarImagenes(db, campanaId);
+    const datos = {
+      formato: 'mesa-dm/1',
+      exportada: new Date().toISOString(),
+      campana: { nombre: c.nombre, tono: c.tono, resumen: c.resumen },
+      aventura: repo.leerAventura(db, campanaId),
+      estado: repo.leerEstado(db, campanaId),
+      fichas: img.leerFichas(db, campanaId),
+      // Sin PIN ni identificadores de sesión.
+      jugadores: repo.listarJugadores(db, campanaId).map((j) => ({ id: j.id, nombre: j.nombre, color: j.color, ausente: !!j.ausente })),
+      personajes: repo.listarPersonajes(db, campanaId),
+      mensajes: repo.ultimosMensajes(db, campanaId, 1_000_000),
+      imagenes,
+    };
+    const archivos: Record<string, Uint8Array | [Uint8Array, { level: 0 }]> = { 'campana.json': strToU8(JSON.stringify(datos, null, 2)) };
+    for (const i of imagenes) {
+      try {
+        archivos[`imagenes/${i.id}.webp`] = [await leerArchivo(img.rutaImagen(config.DATA_DIR, campanaId, i.id)), { level: 0 }];
+      } catch {
+        // Imagen faltante en disco: se exporta el resto.
+      }
+    }
+    const zip = zipSync(archivos, { level: 6 });
+    const nombre = c.nombre.normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'campana';
+    reply.header('content-disposition', `attachment; filename="${nombre}.zip"`).type('application/zip');
+    return reply.send(Buffer.from(zip));
   });
 
   app.post('/api/campanas/:id/salir', async (req, reply) => {

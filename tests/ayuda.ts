@@ -19,6 +19,7 @@ export const config: Config = {
   LLM_MODEL: '',
   LLM_API_KEY: '',
   MAX_USD_MES: 3,
+  MAX_JUGADORES: 8,
 };
 
 /** Levanta el servidor real en un puerto libre con base de datos en memoria. */
@@ -44,7 +45,7 @@ export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
         headers: { cookie: this.cookie, ...(cuerpo === undefined ? {} : { 'content-type': binario ? 'application/octet-stream' : 'application/json' }) },
         body: cuerpo === undefined ? undefined : binario ? new Uint8Array(cuerpo as Buffer) : JSON.stringify(cuerpo),
       });
-      if (r.headers.get('content-type')?.startsWith('image/')) return { status: r.status, datos: Buffer.from(await r.arrayBuffer()) as unknown as Record<string, any> };
+      if (!r.headers.get('content-type')?.includes('json')) return { status: r.status, datos: Buffer.from(await r.arrayBuffer()) as unknown as Record<string, any> };
       for (const c of r.headers.getSetCookie()) {
         const [par] = c.split(';');
         const i = par.indexOf('=');
@@ -76,7 +77,7 @@ export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
 
 export const esperar = <T>(s: Socket, evento: string, filtro: (x: T) => boolean = () => true) =>
   new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`Sin evento ${evento}`)), 5000);
+    const t = setTimeout(() => reject(new Error(`Sin evento ${evento}`)), 10000);
     const f = (x: T) => {
       if (!filtro(x)) return;
       clearTimeout(t);

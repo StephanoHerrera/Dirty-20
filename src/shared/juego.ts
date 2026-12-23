@@ -18,6 +18,8 @@ export const CONDICIONES = [
   'invisible',
   'paralizado',
   'petrificado',
+  'estable',
+  'muerto',
 ] as const;
 export type Condicion = (typeof CONDICIONES)[number];
 
@@ -37,7 +39,7 @@ export const TiradaPendiente = z.object({
   personajeId: z.string(),
   jugadorId: z.string(),
   nombre: z.string(), // nombre del personaje
-  tipo: z.enum(['prueba', 'salvacion', 'ataque', 'ataque_conjuro']),
+  tipo: z.enum(['prueba', 'salvacion', 'ataque', 'ataque_conjuro', 'muerte']),
   habilidad: z.string().optional(),
   caracteristica: z.string().optional(),
   arma: z.string().optional(),

@@ -27,7 +27,8 @@ export class ProveedorOpenAI implements ProveedorLLM {
     if (this.o.sinRazonamiento) cuerpo.thinking = { type: 'disabled' };
 
     const ctrl = new AbortController();
-    const reloj = setTimeout(() => ctrl.abort(), this.o.timeoutMs ?? 90_000);
+    // Los modelos locales en equipos modestos pueden tardar: margen amplio.
+    const reloj = setTimeout(() => ctrl.abort(), this.o.timeoutMs ?? 180_000);
     p.signal?.addEventListener('abort', () => ctrl.abort());
     let r: Response;
     try {

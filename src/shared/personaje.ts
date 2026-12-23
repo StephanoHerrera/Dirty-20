@@ -360,9 +360,22 @@ export function opcionesHabilidades(p: Pick<Personaje, 'clase'>): string[] {
 }
 
 /** Cuántas habilidades elige el jugador: las de su clase + las que da la raza (semielfo). */
-export function habilidadesAElegir(p: Pick<Personaje, 'clase' | 'raza'>): number {
-  return (clasePorId.get(p.clase)?.habilidades.elige ?? 0) + (razaPorId.get(p.raza)?.habilidadesElegibles ?? 0);
+export function habilidadesAElegir(p: Pick<Personaje, 'clase' | 'raza' | 'nivel'>): number {
+  return (clasePorId.get(p.clase)?.habilidades.elige ?? 0) + habilidadesLibres(p);
 }
+
+/** Habilidades a elegir de cualquier lista: semielfo (2) y bardo del Colegio del Conocimiento (3, en nivel 3). */
+export function habilidadesLibres(p: Pick<Personaje, 'clase' | 'raza' | 'nivel'>): number {
+  return (razaPorId.get(p.raza)?.habilidadesElegibles ?? 0) + (p.clase === 'bardo' && (p.nivel ?? 1) >= 3 ? 3 : 0);
+}
+
+export const nivelPorXp = (xp: number) => XP_POR_NIVEL.filter((x) => xp >= x).length;
+
+/** Puntos de mejora de característica disponibles (nivel 4: +2 a una o +1 a dos). */
+export const mejorasDisponibles = (nivel: number) => (nivel >= 4 ? 2 : 0);
+
+/** Nivel en que cada clase elige estilo de combate. */
+export const NIVEL_ESTILO: Record<string, number> = { guerrero: 1, paladin: 2, explorador: 2 };
 
 export function idiomasAElegir(p: Pick<Personaje, 'raza' | 'subraza' | 'trasfondo'>): number {
   const raza = razaPorId.get(p.raza);
@@ -432,8 +445,10 @@ export function validarPersonaje(p: Personaje): string[] {
   if (new Set(p.habilidades).size !== p.habilidades.length) e.push('Habilidad repetida');
   if (elegidas.length > habilidadesAElegir(p)) e.push(`Solo puedes elegir ${habilidadesAElegir(p)} habilidades`);
   const deClase = elegidas.filter((h) => opcionesClase.includes(h));
-  const extraRaza = raza.habilidadesElegibles ?? 0;
+  const extraRaza = habilidadesLibres(p);
   if (elegidas.length - Math.min(deClase.length, clase.habilidades.elige) > extraRaza) e.push('Elegiste habilidades que tu clase no ofrece');
+  if (p.mejoras.length > mejorasDisponibles(p.nivel)) e.push(`Solo tienes ${mejorasDisponibles(p.nivel)} puntos de mejora de característica`);
+  if (p.estiloCombate && !(NIVEL_ESTILO[p.clase] && p.nivel >= NIVEL_ESTILO[p.clase])) e.push('Tu clase aún no tiene estilo de combate');
   const maxPericias = (clase.pericia ?? 0) + (p.clase === 'bardo' && p.nivel >= 3 ? 2 : 0);
   if (p.pericias.length > maxPericias) e.push(`Solo puedes tener ${maxPericias} pericias`);
   const competentes = new Set([...fijas, ...p.habilidades]);
@@ -478,8 +493,10 @@ export function validarPersonaje(p: Personaje): string[] {
 export function prepararPersonaje(entrada: Personaje, anterior?: Personaje): Personaje {
   const hoja = calcular(entrada);
   const previo = entrada.estado ?? anterior?.estado;
+  // Si subió la vida máxima (por ejemplo, al subir de nivel), se suma también a la actual.
+  const ganancia = anterior && previo ? Math.max(0, hoja.pvMax - calcular(anterior).pvMax) : 0;
   const estado: EstadoPersonaje = previo
-    ? { ...previo, pv: Math.min(previo.pv, hoja.pvMax) }
+    ? { ...previo, pv: previo.condiciones.includes('muerto') ? previo.pv : Math.min(previo.pv + ganancia, hoja.pvMax) }
     : EstadoPersonaje.parse({ pv: hoja.pvMax });
   return { ...entrada, estado };
 }

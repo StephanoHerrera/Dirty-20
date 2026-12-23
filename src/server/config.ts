@@ -16,11 +16,18 @@ const Env = z.object({
   LLM_MODEL: z.string().default('deepseek-flash'),
   LLM_API_KEY: z.string().default(''),
   MAX_USD_MES: z.coerce.number().positive().default(3),
+  /** Precios en US$ por millón de tokens, para modelos que no son DeepSeek (vacío = automático). */
+  LLM_PRECIO_ENTRADA: z.coerce.number().min(0).optional(),
+  LLM_PRECIO_CACHE: z.coerce.number().min(0).optional(),
+  LLM_PRECIO_SALIDA: z.coerce.number().min(0).optional(),
+  /** Máximo de jugadores por campaña. */
+  MAX_JUGADORES: z.coerce.number().int().min(1).max(20).default(8),
 });
 export type Config = z.infer<typeof Env>;
 
 export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const r = Env.safeParse(env);
+  const limpio = Object.fromEntries(Object.entries(env).filter(([, v]) => v !== ''));
+  const r = Env.safeParse(limpio);
   if (!r.success) {
     console.error('\nConfiguración inválida:\n' + r.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n') + '\n');
     process.exit(1);

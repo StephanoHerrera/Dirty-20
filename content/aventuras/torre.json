@@ -1,0 +1,105 @@
+{
+  "id": "torre",
+  "titulo": "La Torre del Lobo Gris",
+  "sinopsis": "La torre de vigía del bosque de Encinar dejó de encender su fuego hace tres noches. Algo acecha entre los árboles: una banda de goblins con huargos… y un aullido que no es de ningún lobo.",
+  "duracion": "3 a 4 horas",
+  "nivel": "2 a 3",
+  "jugadores": "3 personajes",
+  "gancho": "En la aldea de Encinar, al pie del bosque, la capitana de la guardia, Ofelia Robles, contrata al grupo: la torre de vigía no ha encendido su fuego en tres noches y su guardián, el viejo Teodoro Valdivia, no responde. Paga 40 po por cabeza por averiguar qué pasa, y 60 po más si la torre vuelve a encenderse.",
+  "secreto": "Teodoro Valdivia fue mordido hace un mes por un hombre lobo y ahora él mismo se transforma por las noches. Avergonzado, apagó el fuego para que nadie se acercara. Mientras tanto, una banda de goblins y hobgoblins dirigida por el osgo Gruñón Mascahuesos aprovechó la oscuridad para instalarse en el bosque con sus huargos: planean asaltar Encinar en la luna llena, dentro de dos noches. Teodoro, en forma de lobo, ha estado atacando a los goblins por instinto, y por eso le temen al «Lobo Gris».",
+  "reloj": "En dos noches es luna llena: Gruñón ataca la aldea y Teodoro pierde el control por completo.",
+  "escenas": [
+    {
+      "id": "encinar",
+      "nombre": "La aldea de Encinar",
+      "tipo": "social",
+      "descripcion": "Cabañas de troncos con techos de musgo, el olor a leña y a pan de bellota, perros nerviosos que ladran hacia el bosque. Los aldeanos cierran las puertas al anochecer.",
+      "objetivo": "Prepararse y obtener información antes de entrar al bosque.",
+      "pnj": [
+        { "nombre": "Ofelia Robles", "rol": "Capitana de la guardia", "personalidad": "Directa, cansada, protectora; tiene solo cuatro guardias para toda la aldea.", "sabe": "Teodoro es su padrino. Los leñadores vieron huellas enormes de lobo y otras de botas pequeñas con clavos (goblins)." },
+        { "nombre": "Abuela Nieves", "rol": "Curandera", "personalidad": "Sabia, de risa fácil, fuma pipa de hierbas.", "sabe": "Hace un mes curó a Teodoro de una mordida «muy rara que no cerraba». Conoce la flor de acónito que crece en el claro del bosque: con ella prepara una infusión que puede aliviar la maldición de un hombre lobo." }
+      ],
+      "pistas": ["Huellas de goblin y de huargo en los campos del norte.", "La mordida de Teodoro y la leyenda del acónito (la Abuela Nieves la cuenta si le preguntan por él)."],
+      "encuentros": [],
+      "tesoros": [{ "nombre": "Poción de curación", "cantidad": 2, "condicion": "Regalo de la Abuela Nieves" }],
+      "experiencia": 0,
+      "salidas": "El sendero del bosque hacia la torre."
+    },
+    {
+      "id": "bosque",
+      "nombre": "El bosque de Encinar",
+      "tipo": "exploración y combate",
+      "descripcion": "Encinos retorcidos, niebla baja, ramas que crujen. Hay telarañas enormes entre los árboles y, en un claro, flores azules de acónito entre los helechos.",
+      "objetivo": "Atravesar el bosque hasta la torre.",
+      "pnj": [],
+      "pistas": ["El acónito crece en el claro: recogerlo (Naturaleza o Supervivencia CD 12) permite preparar la cura para Teodoro.", "Un cadáver de huargo con marcas de garras enormes: algo grande caza a los goblins."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "arana-gigante", "cantidad": 1 }],
+          "tactica": "Acecha desde las copas cerca del claro de acónito; atrapa con telaraña al que vaya solo.",
+          "alternativa": "Percepción CD 13 la detecta; el fuego quema sus telarañas."
+        },
+        {
+          "monstruos": [{ "id": "goblin", "cantidad": 3 }, { "id": "huargo", "cantidad": 1 }],
+          "tactica": "Patrulla de exploradores goblin montados en un huargo. Si ven que pierden, uno huye a avisar al campamento.",
+          "alternativa": "Se les puede emboscar (Sigilo CD 12) o asustar fingiendo ser «el Lobo Gris» (Engaño o Intimidación CD 13)."
+        }
+      ],
+      "tesoros": [{ "nombre": "Acónito", "cantidad": 3 }, { "nombre": "Bolsa goblin con 15 po y un diente de oro", "cantidad": 1 }],
+      "experiencia": 300,
+      "salidas": "La torre al norte; el campamento goblin al este (lo revela un prisionero o seguir el rastro, Supervivencia CD 12)."
+    },
+    {
+      "id": "torre",
+      "nombre": "La torre de vigía",
+      "tipo": "misterio y decisión",
+      "descripcion": "Una torre de piedra de cuatro pisos con la puerta arrancada de sus goznes. Adentro: muebles rotos, marcas de garras, un diario abierto y, arriba, la hoguera de señales apagada. En el sótano, alguien respira con dificultad tras una puerta atrancada desde dentro.",
+      "objetivo": "Encontrar a Teodoro y encender el fuego.",
+      "pnj": [
+        { "nombre": "Teodoro Valdivia", "rol": "Guardián de la torre, hombre lobo", "personalidad": "Viejo explorador, noble, avergonzado. Habla poco y con la voz ronca.", "sabe": "Pide que lo encierren o lo maten antes de la luna llena. Sabe dónde está el campamento de Gruñón y cuántos son. Si le dan la infusión de acónito (o un conjuro como Restablecimiento menor junto con el acónito), recupera el control." }
+      ],
+      "pistas": ["El diario de Teodoro: «La bestia despierta cada noche más fuerte. Apagué el fuego para que nadie suba. Perdóname, Ofelia».", "Encender la hoguera de la azotea es la señal que la aldea espera (y asusta a los huargos)."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "hombre-lobo", "cantidad": 1, "nombre": "Teodoro, el Lobo Gris" }],
+          "tactica": "Solo si llega la noche o el grupo lo ataca: Teodoro se transforma y lucha intentando huir, no matar. Al caer a 10 PV vuelve a su forma humana, inconsciente.",
+          "alternativa": "Hablarle con calma (Persuasión o Trato con Animales CD 14) lo mantiene humano un rato más; la infusión de acónito lo cura."
+        }
+      ],
+      "tesoros": [{ "nombre": "Arco largo de Teodoro, bien cuidado", "cantidad": 1 }, { "nombre": "Mapa del bosque con el campamento marcado", "cantidad": 1 }],
+      "experiencia": 200,
+      "salidas": "Con el mapa o la ayuda de Teodoro, al campamento de Gruñón."
+    },
+    {
+      "id": "campamento",
+      "nombre": "El campamento de Gruñón Mascahuesos",
+      "tipo": "combate final",
+      "descripcion": "Una cantera abandonada convertida en guarida: tiendas de pieles, una fogata con un jabalí asándose, jaulas con gallinas robadas y una empalizada de estacas. Gruñón, un osgo enorme con collar de huesos, grita órdenes desde una roca.",
+      "objetivo": "Detener el asalto a la aldea.",
+      "pnj": [
+        { "nombre": "Gruñón Mascahuesos", "rol": "Osgo, jefe de la banda", "personalidad": "Bruto, supersticioso, le tiene terror al Lobo Gris.", "sabe": "Si ve aparecer al Lobo Gris (o algo que lo parezca) huye y la banda se dispersa." }
+      ],
+      "pistas": ["Las jaulas de gallinas armando escándalo distraen a los guardias (ventaja en Sigilo).", "Si Teodoro está curado y acompaña al grupo, su aullido asusta a los goblins (desventaja en sus ataques la primera ronda)."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "osgo", "cantidad": 1, "nombre": "Gruñón Mascahuesos" }, { "id": "hobgoblin", "cantidad": 2 }, { "id": "goblin", "cantidad": 2 }],
+          "tactica": "Los hobgoblins forman muro de escudos; los goblins disparan desde la empalizada; Gruñón embiste al que parezca más fuerte.",
+          "alternativa": "Atacar de noche con sigilo, asustar con el Lobo Gris o retar a Gruñón a un duelo singular (le encanta la idea)."
+        }
+      ],
+      "tesoros": [{ "nombre": "Cofre de la banda con 80 po y un anillo de plata (20 po)", "cantidad": 1 }, { "nombre": "Collar de huesos de Gruñón", "cantidad": 1 }],
+      "experiencia": 450,
+      "salidas": "Fin de la aventura."
+    }
+  ],
+  "finales": [
+    { "nombre": "La torre vuelve a brillar", "condicion": "Teodoro curado, la banda derrotada y el fuego encendido.", "resultado": "Ofelia abraza a su padrino; la aldea organiza un banquete y nombra al grupo «amigos del bosque». Teodoro les regala su arco." },
+    { "nombre": "Un precio amargo", "condicion": "Teodoro muere o queda encerrado.", "resultado": "La aldea se salva, pero Ofelia guarda luto. Alguien tendrá que cuidar la torre: ¿el grupo?" },
+    { "nombre": "Asalto a Encinar", "condicion": "Gruñón ataca la aldea en luna llena.", "resultado": "Combate desesperado en las calles con los guardias de Ofelia; el Lobo Gris aparece… ¿de qué lado?" }
+  ],
+  "consejos": [
+    "Pensada para 3 personajes de nivel 2–3. Para nivel 1, quita el huargo y un hobgoblin.",
+    "La decisión sobre Teodoro es el corazón de la aventura: dales tiempo para discutirla.",
+    "El campamento se puede resolver sin pelear contra todos: premia los planes ingeniosos."
+  ]
+}

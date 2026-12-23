@@ -84,10 +84,11 @@ const jugadorDe = (ctx: Contexto, pj: FilaPersonaje) => ctx.jugadores.find((j) =
 
 /* ---------- Vida ---------- */
 
-export function danarPJ(pj: FilaPersonaje, cantidad: number): string {
+export function danarPJ(pj: FilaPersonaje, cantidad: number, critico = false): string {
   const p = pj.personaje;
   const e = estadoPJ(p);
   const max = calcular(p).pvMax;
+  if (e.condiciones.includes('muerto')) return `${p.nombre} ya está muerto.`;
   let resto = cantidad;
   const absorbe = Math.min(e.pvTemp, resto);
   e.pvTemp -= absorbe;
@@ -95,27 +96,68 @@ export function danarPJ(pj: FilaPersonaje, cantidad: number): string {
   const antes = e.pv;
   e.pv = Math.max(0, e.pv - resto);
   let extra = '';
-  if (e.pv === 0) {
+  if (e.pv === 0 && resto > 0) {
     if (!e.condiciones.includes('inconsciente')) e.condiciones.push('inconsciente');
-    if (antes === 0 && resto > 0) {
-      e.salvacionesMuerte.fallos = Math.min(3, e.salvacionesMuerte.fallos + 1);
-      extra = ` Ya estaba a 0 PG: suma un fallo de salvación de muerte (${e.salvacionesMuerte.fallos}/3).`;
+    e.condiciones = e.condiciones.filter((c) => c !== 'estable');
+    if (antes === 0) {
+      // Daño estando a 0 PG: un fallo de salvación de muerte (dos si es crítico).
+      e.salvacionesMuerte.fallos = Math.min(3, e.salvacionesMuerte.fallos + (critico ? 2 : 1));
+      extra = ` Ya estaba a 0 PG: ${critico ? 'dos fallos' : 'un fallo'} de salvación de muerte (${e.salvacionesMuerte.fallos}/3).`;
+      if (e.salvacionesMuerte.fallos >= 3) {
+        e.condiciones.push('muerto');
+        extra += ` ${p.nombre} ha muerto.`;
+      }
     } else extra = ' ¡Cae inconsciente a 0 PG!';
   }
   return `${p.nombre} recibe ${cantidad} de daño${absorbe ? ` (${absorbe} absorbidos por PG temporales)` : ''}: PV ${e.pv}/${max}.${extra}`;
 }
 
-export function curarPJ(pj: FilaPersonaje, cantidad: number): string {
+export function curarPJ(pj: FilaPersonaje, cantidad: number, revivir = false): string {
   const p = pj.personaje;
   const e = estadoPJ(p);
   const max = calcular(p).pvMax;
+  if (e.condiciones.includes('muerto')) {
+    if (!revivir) falla(`${p.nombre} está muerto: solo una magia como Revivir puede traerlo de vuelta (usa curar con revivir: true).`);
+    e.condiciones = e.condiciones.filter((c) => c !== 'muerto');
+  }
   e.pv = Math.min(max, e.pv + cantidad);
   if (e.pv > 0) {
-    e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente');
+    e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente' && c !== 'estable');
     e.salvacionesMuerte = { exitos: 0, fallos: 0 };
   }
   return `${p.nombre} recupera ${cantidad} PG: PV ${e.pv}/${max}.`;
 }
+
+/** Salvación de muerte: d20 sin modificadores. */
+export function salvacionMuerte(pj: FilaPersonaje, d20: number): string {
+  const p = pj.personaje;
+  const e = estadoPJ(p);
+  const s = e.salvacionesMuerte;
+  if (d20 === 20) {
+    e.pv = 1;
+    e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente' && c !== 'estable');
+    e.salvacionesMuerte = { exitos: 0, fallos: 0 };
+    return `${p.nombre} — salvación de muerte: ¡20 natural! Recupera 1 PG y despierta.`;
+  }
+  if (d20 === 1) s.fallos = Math.min(3, s.fallos + 2);
+  else if (d20 >= 10) s.exitos = Math.min(3, s.exitos + 1);
+  else s.fallos = Math.min(3, s.fallos + 1);
+  let texto = `${p.nombre} — salvación de muerte: ${d20} → ${d20 >= 10 ? 'éxito' : d20 === 1 ? 'dos fallos (1 natural)' : 'fallo'} (éxitos ${s.exitos}/3, fallos ${s.fallos}/3).`;
+  if (s.fallos >= 3) {
+    e.condiciones.push('muerto');
+    texto += ` ${p.nombre} ha muerto.`;
+  } else if (s.exitos >= 3) {
+    e.condiciones.push('estable');
+    e.salvacionesMuerte = { exitos: 0, fallos: 0 };
+    texto += ` ${p.nombre} queda estable (inconsciente, pero ya no se muere).`;
+  }
+  return texto;
+}
+
+const necesitaSalvarMuerte = (p: Personaje) => {
+  const e = p.estado;
+  return !!e && e.pv === 0 && !e.condiciones.includes('estable') && !e.condiciones.includes('muerto');
+};
 
 function danarMonstruo(m: MonstruoEnJuego, cantidad: number): string {
   m.pv = Math.max(0, m.pv - cantidad);
@@ -125,9 +167,15 @@ function danarMonstruo(m: MonstruoEnJuego, cantidad: number): string {
 
 /* ---------- Tiradas pedidas a jugadores ---------- */
 
-const NOMBRE_TIPO = { prueba: 'Prueba', salvacion: 'Salvación', ataque: 'Ataque', ataque_conjuro: 'Ataque de conjuro' };
+const NOMBRE_TIPO = { prueba: 'Prueba', salvacion: 'Salvación', ataque: 'Ataque', ataque_conjuro: 'Ataque de conjuro', muerte: 'Salvación de muerte' };
 
-function bonoDeTirada(p: Personaje, t: Pick<TiradaPendiente, 'tipo' | 'habilidad' | 'caracteristica' | 'arma' | 'conjuro'>) {
+function bonoDeTirada(p: Personaje, t: Pick<TiradaPendiente, 'tipo' | 'habilidad' | 'caracteristica' | 'arma' | 'conjuro'>): {
+  bono: number;
+  nombre: string;
+  dano?: string;
+  tipoDano?: string;
+} {
+  if (t.tipo === 'muerte') return { bono: 0, nombre: 'salvación de muerte' };
   const h = calcular(p);
   if (t.tipo === 'prueba') {
     if (t.habilidad) return { bono: h.habilidades[t.habilidad].bono, nombre: habilidadPorId.get(t.habilidad)!.nombre };
@@ -153,7 +201,10 @@ export function resolverTirada(ctx: Contexto, t: TiradaPendiente): string {
   const r = tirar({ cantidad: 1, caras: 20, modificador: info.bono, modo: t.modo }, ctx.azar, true);
   let texto: string;
   let exito: boolean | undefined;
-  if (t.tipo === 'ataque' || t.tipo === 'ataque_conjuro') {
+  if (t.tipo === 'muerte') {
+    texto = salvacionMuerte(pj, r.dados[0]);
+    exito = r.dados[0] >= 10;
+  } else if (t.tipo === 'ataque' || t.tipo === 'ataque_conjuro') {
     const m = buscarMonstruo(ctx, t.objetivo!);
     exito = !r.natural1 && (r.natural20 || r.total >= m.ca);
     texto = `${p.nombre} — ${info.nombre} contra ${m.nombre}: ${r.texto} vs CA ${m.ca} → ${r.natural20 ? '¡CRÍTICO!' : exito ? 'impacta' : 'falla'}.`;
@@ -214,6 +265,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
       const pj = buscarPJ(ctx, a.personaje);
       const jugador = jugadorDe(ctx, pj);
       if (jugador?.ausente) falla(`${pj.personaje.nombre} está ausente (en segundo plano): no le pidas tiradas.`);
+      if (pj.personaje.estado?.pv === 0) falla(`${pj.personaje.nombre} está a 0 PG e inconsciente: no puede actuar.`);
       if (ctx.estado.tiradasPendientes.some((t) => t.personajeId === pj.id)) falla(`${pj.personaje.nombre} ya tiene una tirada pendiente.`);
       if ((a.tipo === 'prueba' && !a.habilidad && !a.caracteristica) || (a.tipo === 'salvacion' && !a.caracteristica))
         falla(a.tipo === 'prueba' ? 'Indica habilidad o característica' : 'Indica la característica de la salvación');
@@ -281,7 +333,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         let texto = `${m.nombre} — ${accion!.nombre} contra ${pj.personaje.nombre}: ${r.texto} vs CA ${ca} → ${r.natural20 ? '¡CRÍTICO!' : impacta ? 'impacta' : 'falla'}.`;
         if (impacta) {
           const d = tirarFormula(accion!.ataque!.dano, ctx.azar, r.natural20);
-          texto += ` Daño ${d.texto} ${accion!.ataque!.tipoDano}. ${danarPJ(pj, d.total)}`;
+          texto += ` Daño ${d.texto} ${accion!.ataque!.tipoDano}. ${danarPJ(pj, d.total, r.natural20)}`;
         }
         ctx.publicar({ tipo: 'tirada', autor: m.nombre, texto, tirada: { ...r, etiqueta: `${accion!.nombre} → ${pj.personaje.nombre}`, exito: impacta } });
         return texto;
@@ -350,6 +402,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
       dados: Dados.optional(),
       cantidad: z.number().int().min(1).max(200).optional(),
       temporales: z.boolean().default(false).describe('true si son puntos de golpe temporales'),
+      revivir: z.boolean().default(false).describe('true solo con magia que devuelve la vida (p. ej. Revivir)'),
       motivo: z.string().max(120).default(''),
     }),
     aplicar(ctx, a) {
@@ -372,7 +425,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         const e = estadoPJ(o.pj.personaje);
         e.pvTemp = Math.max(e.pvTemp, total);
         res = `${o.pj.personaje.nombre} tiene ${e.pvTemp} PG temporales.`;
-      } else res = curarPJ(o.pj, total);
+      } else res = curarPJ(o.pj, total, a.revivir);
       ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💚 ${a.motivo ? `${a.motivo}: ` : ''}${a.dados ? `${a.dados} → ` : ''}${res}` });
       return res;
     },
@@ -556,6 +609,27 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         }
       } while (!vivo(c!.orden[c!.turno]));
       const x = c!.orden[c!.turno];
+      if (x.tipo === 'pj') {
+        const pj = ctx.personajes.find((p) => p.id === x.id)!;
+        if (pj.personaje.estado?.condiciones.includes('muerto')) return `Ronda ${c!.ronda}. Turno de ${x.nombre}, que está muerto: usa siguiente_turno otra vez.`;
+        if (necesitaSalvarMuerte(pj.personaje)) {
+          if (!ctx.estado.tiradasPendientes.some((t) => t.personajeId === pj.id))
+            ctx.estado.tiradasPendientes.push({
+              id: `t-${randomUUID().slice(0, 8)}`,
+              personajeId: pj.id,
+              jugadorId: pj.jugadorId,
+              nombre: pj.personaje.nombre,
+              tipo: 'muerte',
+              modo: 'normal',
+              motivo: 'está a 0 PG',
+              etiqueta: 'Tira salvación de muerte',
+              bono: 0,
+            });
+          ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💀 ${x.nombre} está a 0 PG: debe tirar una salvación de muerte.` });
+          return `Ronda ${c!.ronda}. Turno de ${x.nombre}: está a 0 PG y el servidor le pidió una salvación de muerte. Termina tu narración con tensión y espera el resultado.`;
+        }
+        if (pj.personaje.estado?.pv === 0) return `Ronda ${c!.ronda}. Turno de ${x.nombre}, inconsciente pero estable: no puede actuar, usa siguiente_turno.`;
+      }
       const quien = x.tipo === 'pj' ? `${x.nombre} (personaje: espera su acción)` : `${x.nombre} [${x.id}] (monstruo: resuélvelo tú)`;
       return `Ronda ${c!.ronda}. Turno de ${quien}.`;
     },

@@ -4,8 +4,7 @@ import { hashPin, idCorto } from '../auth';
 import { Personaje } from '../../shared/personaje';
 import { EstadoJuego, type Tono } from '../../shared/juego';
 
-export const MAX_JUGADORES = 6;
-const COLORES = ['#f59e0b', '#38bdf8', '#a3e635', '#f472b6', '#c084fc', '#fb923c'];
+const COLORES = ['#f59e0b', '#38bdf8', '#a3e635', '#f472b6', '#c084fc', '#fb923c', '#2dd4bf', '#f87171', '#facc15', '#818cf8', '#4ade80', '#e879f9'];
 
 export interface Campana {
   id: string;

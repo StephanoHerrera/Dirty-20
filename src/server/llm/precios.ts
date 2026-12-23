@@ -10,8 +10,21 @@ const PRECIOS: Record<string, { cacheHit: number; cacheMiss: number; salida: num
   mock: { cacheHit: 0, cacheMiss: 0, salida: 0 },
 };
 
+type Precio = { cacheHit: number; cacheMiss: number; salida: number };
+let preciosPropios: Precio | null = null;
+
+/**
+ * Precios configurados en .env (LLM_PRECIO_*). Un modelo local (Ollama, LM Studio) cuesta 0.
+ * Si no se configuran y el modelo no es conocido, se usa la tarifa de DeepSeek para no quedarse corto.
+ */
+export function configurarPrecios(c: { baseUrl: string; entrada?: number; cache?: number; salida?: number }) {
+  const local = /\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|host\.docker\.internal)/i.test(c.baseUrl);
+  if (c.entrada !== undefined || c.salida !== undefined) preciosPropios = { cacheMiss: c.entrada ?? 0, cacheHit: c.cache ?? c.entrada ?? 0, salida: c.salida ?? 0 };
+  else preciosPropios = local ? { cacheHit: 0, cacheMiss: 0, salida: 0 } : null;
+}
+
 export function costo(modelo: string, uso: Uso): number {
-  const clave = Object.keys(PRECIOS).find((k) => modelo.toLowerCase().startsWith(k)) ?? 'deepseek-flash';
-  const p = PRECIOS[clave];
+  const clave = Object.keys(PRECIOS).find((k) => modelo.toLowerCase().startsWith(k));
+  const p = clave === 'mock' ? PRECIOS.mock : (preciosPropios ?? PRECIOS[clave ?? 'deepseek-flash']);
   return (uso.cacheHit * p.cacheHit + uso.cacheMiss * p.cacheMiss + uso.salida * p.salida) / 1_000_000;
 }
