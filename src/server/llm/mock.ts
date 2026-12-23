@@ -38,7 +38,26 @@ export class ProveedorMock implements ProveedorLLM {
 let contador = 0;
 const llamada = (nombre: string, args: object): LlamadaHerramienta => ({ id: `mock-${++contador}`, nombre, argumentos: JSON.stringify(args) });
 
-const SUGERENCIAS = '\nSUGERENCIAS:\n- Mirar alrededor con cuidado\n- Hablar con quien esté cerca\n- Seguir adelante';
+const IDEAS = ['Mirar alrededor con cuidado', 'Hablar con quien esté cerca', 'Seguir adelante', 'Buscar pistas en el suelo', 'Preparar el arma por si acaso', 'Descansar un momento', 'Gritar para ver quién responde', 'Revisar la mochila'];
+const REACCIONES = [
+  'un crujido, un olor a humo y una sombra que se aleja.',
+  'a lo lejos ladra un perro y una ventana se cierra de golpe.',
+  'el viento trae un murmullo que nadie sabe de dónde viene.',
+  'una figura encapuchada los observa desde la esquina y desaparece.',
+  'el suelo cruje bajo sus pies; algo se movió allá abajo.',
+  'un cuervo se posa cerca y los mira como si entendiera.',
+  'se oyen pasos apresurados que se pierden en la niebla.',
+  'una luz parpadea en la distancia, como una señal.',
+];
+let vuelta = 0;
+const sugerencias = () => {
+  const i = vuelta++;
+  return `\nSUGERENCIAS:\n- ${IDEAS[i % IDEAS.length]}\n- ${IDEAS[(i + 3) % IDEAS.length]}\n- ${IDEAS[(i + 5) % IDEAS.length]}`;
+};
+const SUGERENCIAS = { toString: sugerencias };
+/** Al empezar, el DM simulado avisa que no es una IA de verdad. */
+const AVISO =
+  '\n\n(Aviso: este es el DM simulado, solo sirve para probar la mesa y repite frases de prueba. Para un DM de verdad configura DeepSeek u Ollama en el archivo .env; ver README.)';
 
 function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const ultimo = p.mensajes.at(-1)!;
@@ -63,7 +82,7 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const entrada = texto.slice(texto.indexOf('## ENTRADA'));
   if (/COMIENZA LA AVENTURA/.test(entrada)) {
     return {
-      contenido: 'Una brisa fría recorre el camino. La aventura comienza y todos los ojos se posan en ustedes.' + SUGERENCIAS,
+      contenido: 'Una brisa fría recorre el camino. La aventura comienza y todos los ojos se posan en ustedes.' + AVISO + SUGERENCIAS,
       llamadas: [llamada('cambiar_escena', { lugar: 'El comienzo del camino', objetivo: 'Descubrir qué está pasando' })],
     };
   }
@@ -84,7 +103,8 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
     if (/descans/i.test(a.texto)) return { contenido: '', llamadas: [llamada('descansar', { tipo: 'corto' })] };
   }
   const quien = acciones.map((a) => a.personaje).join(', ') || 'el grupo';
-  return { contenido: `${quien} actúa y el lugar parece reaccionar: un crujido, un olor a humo y una sombra que se aleja.${SUGERENCIAS}` };
+  const hecho = acciones[0]?.texto.trim().slice(0, 80);
+  return { contenido: `${hecho ? `«${hecho}». ` : ''}${quien} actúa y ${REACCIONES[vuelta++ % REACCIONES.length]}${SUGERENCIAS}` };
 }
 
 const escena = (n: number) => ({

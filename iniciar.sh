@@ -70,7 +70,22 @@ ip="$(hostname -I 2>/dev/null | awk '{print $1}')"; [ -n "$ip" ] && echo "  En t
 
 abrir="n"
 if [ "${1:-}" = "--tunel" ]; then abrir="s"; else read -rp "  ¿Abrir la mesa por internet para tus amigos? (Cloudflare, gratis) [S/n]: " abrir; abrir="${abrir:-s}"; fi
-if [[ "$abrir" =~ ^[sSyY] ]]; then
+enlace=""
+if [[ "$abrir" =~ ^[sSyY] ]] && command -v tailscale >/dev/null && tailscale status >/dev/null 2>&1; then
+  echo "  Abriendo la mesa con Tailscale Funnel…"
+  tailscale funnel "$PUERTO" > .mesa/funnel.log 2>&1 &
+  TUNEL=$!
+  avisado=""
+  for _ in $(seq 1 600); do
+    enlace="$(grep -oE 'https://[a-z0-9.-]+\.ts\.net' .mesa/funnel.log | head -1 || true)"; [ -n "$enlace" ] && break
+    kill -0 $TUNEL 2>/dev/null || break
+    act="$(grep -oE 'https://login\.tailscale\.com/f/funnel[^ ]*' .mesa/funnel.log | head -1 || true)"
+    if [ -n "$act" ] && [ -z "$avisado" ]; then avisado=1; amarillo "  Activa Funnel en tu cuenta (solo una vez) y regresa: $act"; fi
+    sleep 0.5
+  done
+  if [ -n "$enlace" ]; then amarillo "  Comparte este enlace fijo (y la contraseña) con tus amigos: $enlace"; else kill $TUNEL 2>/dev/null || true; TUNEL=""; echo "  Tailscale Funnel no respondió; intento con Cloudflare."; fi
+fi
+if [[ "$abrir" =~ ^[sSyY] ]] && [ -z "$enlace" ]; then
   if ! command -v cloudflared >/dev/null; then
     echo "  Falta cloudflared. Instálalo: https://github.com/cloudflare/cloudflared/releases (en Ubuntu, el paquete .deb)."
   else

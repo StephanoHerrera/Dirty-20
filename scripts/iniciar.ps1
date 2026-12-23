@@ -163,9 +163,55 @@ if ($ipLocal) { Write-Host "  En tu misma red Wi-Fi también entran con: http://
 
 if (-not $SinNavegador) { Start-Process $url }
 
-# ---------- 5. Túnel de Cloudflare (jugar por internet) ----------
+function Mostrar-Enlace($enlace, $nota) {
+  Write-Host ''
+  Write-Host '  ┌──────────────────────────────────────────────────────────┐' -ForegroundColor Green
+  Write-Host "     Comparte este enlace con tus amigos:" -ForegroundColor Green
+  Write-Host "     $enlace" -ForegroundColor White
+  Write-Host '  └──────────────────────────────────────────────────────────┘' -ForegroundColor Green
+  try { Set-Clipboard $enlace; Ok 'Ya quedó copiado: pégalo en tu chat.' } catch {}
+  Write-Host "  ($nota Pásales también la contraseña.)" -ForegroundColor DarkGray
+}
+
+# ---------- 5. Jugar por internet: Tailscale Funnel (enlace fijo) o túnel de Cloudflare ----------
+# Con los dos, tus amigos solo abren un enlace https en su navegador: no instalan nada.
 $tunel = $null
-if (-not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus amigos? (Cloudflare, gratis)' 'S'))) {
+$enlace = $null
+$quiereInternet = -not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus amigos? (gratis)' 'S'))
+$ts = Get-Command tailscale -ErrorAction SilentlyContinue
+if ($quiereInternet -and $ts) {
+  & $ts.Source status *> $null
+  if ($LASTEXITCODE -ne 0) {
+    Aviso 'Tienes Tailscale pero no está conectado (ábrelo e inicia sesión). Uso Cloudflare.'
+  } else {
+    Write-Host '  Abriendo la mesa con Tailscale Funnel…'
+    $salidaTs = Join-Path $raiz '.mesa\funnel.log'
+    Remove-Item $salidaTs -ErrorAction SilentlyContinue
+    # En primer plano: el enlace se cierra solo cuando se cierra esta ventana.
+    $tunel = Start-Process -FilePath $ts.Source -ArgumentList 'funnel', "$Puerto" -NoNewWindow -PassThru -RedirectStandardOutput $salidaTs -RedirectStandardError "$salidaTs.err"
+    $avisado = $false
+    for ($i = 0; $i -lt 600 -and -not $enlace -and -not $tunel.HasExited; $i++) {
+      Start-Sleep -Milliseconds 500
+      $texto = (Get-Content $salidaTs, "$salidaTs.err" -Raw -ErrorAction SilentlyContinue) -join "`n"
+      if ($texto -match '(https://[a-z0-9.-]+\.ts\.net)') { $enlace = $Matches[1] }
+      elseif (-not $avisado -and $texto -match '(https://login\.tailscale\.com/f/funnel\S*)') {
+        $avisado = $true
+        Aviso 'Falta activar Funnel en tu cuenta de Tailscale (solo una vez).'
+        Write-Host "    Se abrirá esta página; pulsa «Enable» y regresa aquí: $($Matches[1])" -ForegroundColor Cyan
+        Start-Process $Matches[1]
+      }
+    }
+    if ($enlace) {
+      Mostrar-Enlace $enlace 'Este enlace es siempre el mismo.'
+    } else {
+      if (-not $tunel.HasExited) { Stop-Process -Id $tunel.Id -Force -ErrorAction SilentlyContinue }
+      $tunel = $null
+      Aviso "Tailscale Funnel no respondió (revisa $salidaTs). Intento con Cloudflare."
+    }
+  }
+}
+
+if ($quiereInternet -and -not $enlace) {
   $cf = Get-Command cloudflared -ErrorAction SilentlyContinue
   if (-not $cf -and (Get-Command winget -ErrorAction SilentlyContinue) -and (SiNo 'No tienes cloudflared. ¿Lo instalo con winget?')) {
     winget install --id Cloudflare.cloudflared -e --accept-package-agreements --accept-source-agreements
@@ -178,7 +224,6 @@ if (-not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus
     $bitacora = Join-Path $raiz '.mesa\tunel.log'
     Remove-Item $bitacora -ErrorAction SilentlyContinue
     $tunel = Start-Process -FilePath $cf.Source -ArgumentList 'tunnel', '--no-autoupdate', '--url', $url -NoNewWindow -PassThru -RedirectStandardError $bitacora
-    $enlace = $null
     for ($i = 0; $i -lt 60 -and -not $enlace; $i++) {
       Start-Sleep -Milliseconds 500
       if (Test-Path $bitacora) {
@@ -187,13 +232,7 @@ if (-not $SinTunel -and ($Tunel -or (SiNo '¿Abrir la mesa por internet para tus
       }
     }
     if ($enlace) {
-      Write-Host ''
-      Write-Host '  ┌──────────────────────────────────────────────────────────┐' -ForegroundColor Green
-      Write-Host "     Comparte este enlace con tus amigos:" -ForegroundColor Green
-      Write-Host "     $enlace" -ForegroundColor White
-      Write-Host '  └──────────────────────────────────────────────────────────┘' -ForegroundColor Green
-      try { Set-Clipboard $enlace; Ok 'Ya quedó copiado: pégalo en tu chat.' } catch {}
-      Write-Host '  (El enlace cambia cada vez que abres la mesa. Pásales también la contraseña.)' -ForegroundColor DarkGray
+      Mostrar-Enlace $enlace 'El enlace cambia cada vez que abres la mesa.'
     } else {
       Aviso "No obtuve el enlace del túnel. Revisa $bitacora"
     }

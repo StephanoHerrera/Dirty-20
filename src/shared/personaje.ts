@@ -526,10 +526,11 @@ export const NOMBRE_RECURSO: Record<string, string> = {
   'forma-salvaje': 'Forma salvaje',
   'imponer-manos': 'Imponer las manos (PG)',
   'puntos-hechiceria': 'Puntos de hechicería',
+  artilugios: 'Artilugios',
 };
 
 /** Recursos que se recuperan con descanso corto (el resto, con largo). */
-export const RECURSOS_DESCANSO_CORTO = ['ki', 'tomar-aliento', 'accion-subita', 'canalizar-divinidad', 'forma-salvaje'];
+export const RECURSOS_DESCANSO_CORTO = ['ki', 'artilugios', 'tomar-aliento', 'accion-subita', 'canalizar-divinidad', 'forma-salvaje'];
 
 export function recursosMaximos(p: Personaje): Record<string, number> {
   const h = calcular(p);
@@ -547,6 +548,7 @@ export function recursosMaximos(p: Personaje): Record<string, number> {
   if (p.clase === 'druida' && n >= 2) r['forma-salvaje'] = 2;
   if (p.clase === 'paladin') r['imponer-manos'] = 5 * n;
   if (p.clase === 'hechicero' && n >= 2) r['puntos-hechiceria'] = n;
+  if (p.clase === 'inventor') r.artilugios = Math.max(2, 1 + h.mods.int);
   return r;
 }
 

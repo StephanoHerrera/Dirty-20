@@ -81,3 +81,9 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Accesibilidad**: los textos grises tenues pasaron a un tono con contraste AA sobre el fondo oscuro.
 - **Carga ligera**: el asistente de personajes y los créditos se cargan solo cuando se usan. El resto pesa ~215 KB comprimido (casi todo, los conjuros del SRD) y queda en caché del navegador.
 - **Registros**: en producción el servidor solo muestra advertencias y errores, para que la ventana del lanzador sea legible.
+
+## Después de la Fase 5 — Primera prueba del dueño
+- **Clase Inventor (original)**, pedida por el dueño («no hay artificiero»). El artificiero no está en el SRD 5.1 (es de un manual comercial), así que no se copia: el Inventor es una clase diseñada para esta mesa con rasgos y textos propios. Mitad lanzador de Inteligencia desde nivel 1 (lista de mago, prepara Int + mitad del nivel, 2 trucos), d8, armadura ligera y media, armas sencillas. Rasgo propio: **Artilugios** (bomba de humo, gancho, chispazo, remiendo), 1 + Int usos (mínimo 2) por descanso corto. Subclase Mecanista en nivel 3. Los créditos del SRD no aplican a esta clase.
+- **El DM simulado «se ciclaba»** porque no es una IA: respondía siempre la misma frase. Ahora varía la reacción, repite lo que hizo el jugador, rota las sugerencias y, al empezar, avisa que es de prueba y cómo poner una IA de verdad.
+- **Tailscale Funnel en el lanzador**, pedido del dueño (amigos en otras casas). Se usa primero si Tailscale está instalado y conectado: da un enlace `https://….ts.net` **fijo** y los amigos no instalan nada. Corre en primer plano, así que se cierra junto con la ventana. La primera vez abre la página para activar Funnel en la cuenta. Si falla, se usa Cloudflare como antes.
+- **MQTT descartado** para esto: un broker solo mueve mensajes; los amigos seguirían sin poder abrir la página de la mesa, y el broker también necesitaría estar expuesto a internet. Socket.IO ya hace ese trabajo; lo que faltaba era el enlace público.

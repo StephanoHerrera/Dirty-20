@@ -4,7 +4,7 @@ Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amig
 
 - **Solo una PC monta la mesa** (la del anfitrión). Los demás entran desde el navegador de su PC o celular, sin instalar nada: aunque su equipo sea modesto.
 - La IA narra; **el servidor lleva las cuentas** (vida, inventario, dados, turnos), así que la IA no puede hacer trampa.
-- Incluye 3 aventuras, 6 personajes listos, creación de personajes paso a paso, mapas con fichas y más.
+- Incluye 3 aventuras, 6 personajes listos, las 12 clases del SRD más el **Inventor** (clase original), creación de personajes paso a paso, mapas con fichas y más.
 
 ---
 
@@ -16,7 +16,7 @@ Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amig
    - Instala lo necesario (unos minutos, solo la primera vez).
    - Te pide una **contraseña** para la mesa y **quién será el DM** (ver abajo). Para probar, elige «DM simulado».
 3. Se abre el navegador en `http://localhost:3000`. Entra con tu contraseña y pulsa **⚡ Partida rápida**.
-4. El lanzador pregunta si quieres **abrir la mesa por internet**. Di que sí: te da un enlace `https://…trycloudflare.com` (ya copiado) para pegar en el chat de tus amigos, junto con la contraseña.
+4. El lanzador pregunta si quieres **abrir la mesa por internet**. Di que sí: te da un enlace `https://…` (ya copiado) para pegar en el chat de tus amigos, junto con la contraseña. Si tienes Tailscale, el enlace es fijo (ver «Jugar por internet»).
 5. Copia el **enlace de invitación** que aparece en la mesa (panel izquierdo) y compártelo. Tus amigos lo abren, escriben su nombre y un PIN, y ya tienen personaje asignado.
 6. Cuando estén todos, pulsa **⚔️ Empezar aventura**.
 
@@ -41,7 +41,7 @@ Se configura en el archivo `.env` (el lanzador lo crea; puedes editarlo con el B
 
 | Opción | Costo | Notas |
 |---|---|---|
-| **DM simulado** (`LLM_PROVIDER=mock`) | Gratis | Respuestas sencillas, para probar la mesa. |
+| **DM simulado** (`LLM_PROVIDER=mock`) | Gratis | **No es una IA**: frases de prueba que se repiten, solo para probar que la mesa funciona. Para jugar de verdad usa otra opción. |
 | **DeepSeek** (recomendado) | ~US$0.20–0.30 por sesión de 3 h | Necesitas una clave de <https://platform.deepseek.com>. |
 | **Modelo local con Ollama** | Gratis | Corre en la PC del anfitrión. Necesita una PC con buena memoria (≈8 GB libres para un modelo de 7–8B) y es lento sin tarjeta gráfica. Los modelos pequeños narran peor y se equivocan más. |
 | **Otro servicio compatible con OpenAI** | Depende | Hay servicios con modelos gratuitos con límites de uso; revisa sus condiciones actuales. Debe soportar *tool calling*. |
@@ -96,13 +96,21 @@ DATA_DIR=data                           # dónde se guardan partidas e imágenes
 
 ## Jugar por internet: más detalles
 
-El lanzador usa un **túnel rápido de Cloudflare** (gratis, sin cuenta): el enlace cambia cada vez que abres la mesa. Si quieres hacerlo a mano:
+Tus amigos **no instalan nada**: solo abren un enlace `https://…` en su navegador. El lanzador abre ese enlace de una de dos formas:
+
+**1. Tailscale Funnel (recomendado si ya usas Tailscale): enlace fijo.**
+Si tienes Tailscale instalado y con sesión iniciada, el lanzador lo usa primero. El enlace se ve como `https://tu-pc.tu-red.ts.net` y **es siempre el mismo**, así que se lo pasas a tus amigos una vez.
+- La primera vez Tailscale pide activar Funnel en tu cuenta: el lanzador abre la página, pulsas «Enable» y regresas. Solo se hace una vez.
+- Tus amigos **no** necesitan Tailscale ni cuenta.
+- A mano: `tailscale funnel 3000` (se cierra con Ctrl+C).
+
+**2. Túnel rápido de Cloudflare (sin cuenta).** Si no tienes Tailscale, el lanzador ofrece instalar `cloudflared`. El enlace `https://…trycloudflare.com` cambia cada vez que abres la mesa. A mano:
 
 ```bash
 cloudflared tunnel --url http://localhost:3000
 ```
 
-Si quieres un enlace fijo, crea una cuenta gratuita de Cloudflare y un *túnel con nombre* (ver <https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/>).
+En los dos casos el enlace solo funciona mientras la ventana del lanzador está abierta.
 
 Seguridad: la mesa pide la contraseña general (`APP_PASSWORD`) y cada jugador entra con su nombre y PIN (los intentos están limitados y los PIN se guardan cifrados). Comparte la contraseña solo con tus amigos.
 

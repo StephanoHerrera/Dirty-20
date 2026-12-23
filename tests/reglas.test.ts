@@ -147,7 +147,7 @@ describe('validación', () => {
 describe('contenido', () => {
   it('tiene el alcance pedido', () => {
     expect(RAZAS).toHaveLength(9);
-    expect(CLASES).toHaveLength(12);
+    expect(CLASES).toHaveLength(13); // 12 del SRD + el inventor (original)
     expect(TRASFONDOS).toHaveLength(6);
     expect(MONSTRUOS.length).toBeGreaterThanOrEqual(30);
     expect(Math.max(...CONJUROS.map((c) => c.nivel))).toBe(3);
@@ -164,5 +164,18 @@ describe('contenido', () => {
       expect(m.caracteristicas).toBeTruthy();
       expect(m.acciones.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('inventor (clase original)', () => {
+  it('es mitad lanzador de Inteligencia desde nivel 1 y tiene artilugios', async () => {
+    const { recursosMaximos } = await import('../src/shared/personaje');
+    const inv = pj({ clase: 'inventor', base: { fue: 8, des: 14, con: 13, int: 15, sab: 12, car: 10 } });
+    const h = calcular(inv);
+    expect(h.magia).toMatchObject({ caracteristica: 'int', espacios: [2], trucos: 2, preparables: 3 }); // humano: Int 16 (+3)
+    expect(h.pvMax).toBe(8 + 2);
+    expect(recursosMaximos(inv)).toMatchObject({ 'espacio-1': 2, artilugios: 4 });
+    expect(validarPersonaje(pj({ clase: 'inventor', habilidades: ['conocimiento-arcano', 'investigacion'], trucos: ['luz', 'mano-de-mago'] }))).toEqual([]);
+    expect(calcular(pj({ clase: 'inventor', nivel: 3 })).rasgos.some((r) => r.nombre === 'Guantelete de engranes')).toBe(true);
   });
 });
