@@ -136,7 +136,7 @@ $lineaUrl = Select-String -Path $ArchivoEnv -Pattern '^\s*URL_PUBLICA\s*=\s*"?([
 $urlFija = if ($lineaUrl) { $lineaUrl.Matches[0].Groups[1].Value.TrimEnd('/') } else { $null }
 
 # Acceso directo en el escritorio (se ofrece una sola vez).
-$marcaAcceso = Join-Path $raiz '.mesacceso-directo'
+$marcaAcceso = Join-Path $raiz '.mesa\acceso-directo'
 if (-not $NoPreguntar -and -not (Test-Path $marcaAcceso)) {
   New-Item -ItemType File -Force $marcaAcceso | Out-Null
   if (SiNo '¿Crear un acceso directo «Mesa del DM» en el escritorio?' 'S') {
@@ -196,7 +196,7 @@ function Mostrar-Enlace($enlace, $nota) {
 
 # ---------- 5. Jugar por internet: Tailscale Funnel (enlace fijo) o túnel de Cloudflare ----------
 # Con los dos, tus amigos solo abren un enlace https en su navegador: no instalan nada.
-$tunel = $null
+$procTunel = $null
 $enlace = $null
 $quiereInternet = -not $SinTunel -and ($Tunel -or ($urlFija -match '\.ts\.net') -or (SiNo '¿Abrir la mesa por internet para tus amigos? (gratis)' 'S'))
 $ts = Get-Command tailscale -ErrorAction SilentlyContinue
@@ -209,9 +209,9 @@ if ($quiereInternet -and $ts) {
     $salidaTs = Join-Path $raiz '.mesa\funnel.log'
     Remove-Item $salidaTs -ErrorAction SilentlyContinue
     # En primer plano: el enlace se cierra solo cuando se cierra esta ventana.
-    $tunel = Start-Process -FilePath $ts.Source -ArgumentList 'funnel', "$Puerto" -NoNewWindow -PassThru -RedirectStandardOutput $salidaTs -RedirectStandardError "$salidaTs.err"
+    $procTunel = Start-Process -FilePath $ts.Source -ArgumentList 'funnel', "$Puerto" -NoNewWindow -PassThru -RedirectStandardOutput $salidaTs -RedirectStandardError "$salidaTs.err"
     $avisado = $false
-    for ($i = 0; $i -lt 600 -and -not $enlace -and -not $tunel.HasExited; $i++) {
+    for ($i = 0; $i -lt 600 -and -not $enlace -and -not $procTunel.HasExited; $i++) {
       Start-Sleep -Milliseconds 500
       $texto = (Get-Content $salidaTs, "$salidaTs.err" -Raw -ErrorAction SilentlyContinue) -join "`n"
       if ($texto -match '(https://[a-z0-9.-]+\.ts\.net)') { $enlace = $Matches[1] }
@@ -227,14 +227,13 @@ if ($quiereInternet -and $ts) {
       Mostrar-Enlace $enlace 'Este enlace es siempre el mismo.'
       # Se guarda para que el enlace de invitación de la mesa use esta dirección (desde la próxima vez).
       if ($urlFija -ne $enlace) {
-        $textoEnv = [IO.File]::ReadAllText((Join-Path $raiz $ArchivoEnv)) -replace '(?m)^\s*URL_PUBLICA\s*=.*?
-?', ''
+        $textoEnv = [IO.File]::ReadAllText((Join-Path $raiz $ArchivoEnv)) -replace '(?m)^\s*URL_PUBLICA\s*=.*\r?\n?', ''
         [IO.File]::WriteAllText((Join-Path $raiz $ArchivoEnv), $textoEnv.TrimEnd() + "`r`nURL_PUBLICA=$enlace`r`n", $utf8SinBom)
         Ok 'Guardé el enlace fijo en la configuración.'
       }
     } else {
-      if (-not $tunel.HasExited) { Stop-Process -Id $tunel.Id -Force -ErrorAction SilentlyContinue }
-      $tunel = $null
+      if (-not $procTunel.HasExited) { Stop-Process -Id $procTunel.Id -Force -ErrorAction SilentlyContinue }
+      $procTunel = $null
       Aviso "Tailscale Funnel no respondió (revisa $salidaTs). Intento con Cloudflare."
     }
   }
@@ -252,7 +251,7 @@ if ($quiereInternet -and -not $enlace) {
   } else {
     $bitacora = Join-Path $raiz '.mesa\tunel.log'
     Remove-Item $bitacora -ErrorAction SilentlyContinue
-    $tunel = Start-Process -FilePath $cf.Source -ArgumentList 'tunnel', '--no-autoupdate', '--url', $url -NoNewWindow -PassThru -RedirectStandardError $bitacora
+    $procTunel = Start-Process -FilePath $cf.Source -ArgumentList 'tunnel', '--no-autoupdate', '--url', $url -NoNewWindow -PassThru -RedirectStandardError $bitacora
     for ($i = 0; $i -lt 60 -and -not $enlace; $i++) {
       Start-Sleep -Milliseconds 500
       if (Test-Path $bitacora) {
@@ -273,6 +272,6 @@ Write-Host '  Para cerrar la mesa: cierra esta ventana o presiona Ctrl+C.' -Fore
 try {
   Wait-Process -Id $servidor.Id
 } finally {
-  if ($tunel -and -not $tunel.HasExited) { Stop-Process -Id $tunel.Id -Force -ErrorAction SilentlyContinue }
+  if ($procTunel -and -not $procTunel.HasExited) { Stop-Process -Id $procTunel.Id -Force -ErrorAction SilentlyContinue }
   if (-not $servidor.HasExited) { Stop-Process -Id $servidor.Id -Force -ErrorAction SilentlyContinue }
 }
