@@ -41,6 +41,43 @@ function SiNo($texto, $porDefecto = 'S') {
   return $r -match '^[sSyY]'
 }
 
+# Amarra el servidor y el túnel a esta ventana (un «Job Object» de Windows): si la ventana se cierra
+# como sea (la X, Ctrl+C, apagar), Windows los cierra también y el puerto queda libre.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class TrabajoMesa {
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr a, string n);
+  [DllImport("kernel32.dll")] static extern bool SetInformationJobObject(IntPtr j, int clase, IntPtr info, uint largo);
+  [DllImport("kernel32.dll")] static extern bool AssignProcessToJobObject(IntPtr j, IntPtr proceso);
+  [StructLayout(LayoutKind.Sequential)] struct Basica {
+    public long a; public long b; public uint Banderas; public UIntPtr c; public UIntPtr d; public uint e; public UIntPtr f; public uint g; public uint h;
+  }
+  [StructLayout(LayoutKind.Sequential)] struct Contadores { public ulong a, b, c, d, e, f; }
+  [StructLayout(LayoutKind.Sequential)] struct Extendida { public Basica B; public Contadores C; public UIntPtr m1, m2, m3, m4; }
+  static IntPtr trabajo = IntPtr.Zero;
+  public static bool Amarrar(IntPtr proceso) {
+    if (trabajo == IntPtr.Zero) {
+      IntPtr j = CreateJobObject(IntPtr.Zero, null);
+      if (j == IntPtr.Zero) return false;
+      Extendida info = new Extendida();
+      info.B.Banderas = 0x2000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+      int n = Marshal.SizeOf(typeof(Extendida));
+      IntPtr p = Marshal.AllocHGlobal(n);
+      try {
+        Marshal.StructureToPtr(info, p, false);
+        if (!SetInformationJobObject(j, 9, p, (uint)n)) return false;
+      } finally { Marshal.FreeHGlobal(p); }
+      trabajo = j;
+    }
+    return AssignProcessToJobObject(trabajo, proceso);
+  }
+}
+'@
+function Amarrar($proceso) {
+  try { if (-not [TrabajoMesa]::Amarrar($proceso.Handle)) { Aviso 'Al cerrar la ventana quizá tengas que cerrar la mesa a mano.' } } catch {}
+}
+
 Write-Host ''
 Write-Host '   🎲  Mesa del DM' -ForegroundColor Yellow
 Write-Host '   Deja esta ventana abierta mientras juegan.' -ForegroundColor DarkGray
@@ -155,13 +192,24 @@ if (-not $NoPreguntar -and -not (Test-Path $marcaAcceso)) {
 
 # ---------- 4. Servidor ----------
 Titulo 'Abriendo la mesa'
+# Una mesa anterior que se quedó abierta (o su túnel) se cierra sola; otro programa en el puerto, no se toca.
+$huerfanos = Get-CimInstance Win32_Process -Filter "Name='node.exe' OR Name='tailscale.exe' OR Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -match 'src[\\/]server[\\/]index\.ts' -or $_.CommandLine -match "funnel\s+$Puerto\b" -or $_.CommandLine -match "tunnel .*localhost:$Puerto\b" } |
+  # Solo las huérfanas: si su ventana sigue abierta, es una mesa en uso y no se toca.
+  Where-Object { -not (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue) }
+if ($huerfanos) {
+  $huerfanos | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Start-Sleep -Seconds 1
+  Ok 'Cerré una mesa anterior que se había quedado abierta.'
+}
 $ocupado = Get-NetTCPConnection -LocalPort $Puerto -State Listen -ErrorAction SilentlyContinue
-if ($ocupado) { Falla "El puerto $Puerto ya está en uso (¿ya hay otra mesa abierta?). Ciérrala o cambia PORT en $ArchivoEnv." }
+if ($ocupado) { Falla "El puerto $Puerto ya está en uso: ¿ya tienes la mesa abierta en otra ventana? Si no, cierra el programa que lo usa o cambia PORT en $ArchivoEnv." }
 
 $env:MESA_ENV = $ArchivoEnv
 $env:NODE_ENV = 'production'
 $env:PORT = "$Puerto"
 $servidor = Start-Process -FilePath 'node' -ArgumentList '--import', 'tsx', 'src/server/index.ts' -NoNewWindow -PassThru
+Amarrar $servidor
 $url = "http://localhost:$Puerto"
 $listo = $false
 # Se espera a que el puerto acepte conexiones (TCP directo: sin proxies ni sorpresas de IPv6).
@@ -210,6 +258,7 @@ if ($quiereInternet -and $ts) {
     Remove-Item $salidaTs -ErrorAction SilentlyContinue
     # En primer plano: el enlace se cierra solo cuando se cierra esta ventana.
     $procTunel = Start-Process -FilePath $ts.Source -ArgumentList 'funnel', "$Puerto" -NoNewWindow -PassThru -RedirectStandardOutput $salidaTs -RedirectStandardError "$salidaTs.err"
+    Amarrar $procTunel
     $avisado = $false
     for ($i = 0; $i -lt 600 -and -not $enlace -and -not $procTunel.HasExited; $i++) {
       Start-Sleep -Milliseconds 500
@@ -252,6 +301,7 @@ if ($quiereInternet -and -not $enlace) {
     $bitacora = Join-Path $raiz '.mesa\tunel.log'
     Remove-Item $bitacora -ErrorAction SilentlyContinue
     $procTunel = Start-Process -FilePath $cf.Source -ArgumentList 'tunnel', '--no-autoupdate', '--url', $url -NoNewWindow -PassThru -RedirectStandardError $bitacora
+    Amarrar $procTunel
     for ($i = 0; $i -lt 60 -and -not $enlace; $i++) {
       Start-Sleep -Milliseconds 500
       if (Test-Path $bitacora) {
