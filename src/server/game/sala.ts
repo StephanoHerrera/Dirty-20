@@ -63,6 +63,23 @@ export class Salas {
     }));
   }
 
+  /**
+   * Mesas con alguien conectado ahora mismo. Se muestran en el inicio para que quien abra el enlace
+   * fijo llegue a la mesa de sus amigos en vez de crear otra. Las partidas viejas no aparecen.
+   */
+  mesasAbiertas(): { nombre: string; invitacion: string; conectados: string[] }[] {
+    const mesas = [];
+    for (const [id, online] of this.conectados) {
+      const campana = repo.obtenerCampana(this.db, id);
+      const conectados = repo
+        .listarJugadores(this.db, id)
+        .filter((j) => (online.get(j.id) ?? 0) > 0)
+        .map((j) => j.nombre);
+      if (campana && conectados.length) mesas.push({ nombre: campana.nombre, invitacion: campana.invitacion, conectados });
+    }
+    return mesas;
+  }
+
   estadoPara(campanaId: string, jugadorId: string): EstadoSala {
     const campana = repo.obtenerCampana(this.db, campanaId)!;
     return {

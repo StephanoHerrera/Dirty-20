@@ -10,6 +10,12 @@ interface AventuraResumen {
   duracion: string;
 }
 
+interface MesaAbierta {
+  nombre: string;
+  invitacion: string;
+  conectados: string[];
+}
+
 const AYUDA_TONO: Record<Tono, string> = {
   heroico: 'Aventura clásica y emocionante.',
   comico: 'Absurdo, chistes y PNJ exagerados.',
@@ -47,6 +53,18 @@ export function Inicio() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const recientes = local.leer<CampanaReciente[]>('campanas', []);
+  const [mesas, setMesas] = useState<MesaAbierta[]>([]);
+
+  useEffect(() => {
+    // Las mesas en juego se revisan seguido: si el anfitrión abre la suya, aparece sola.
+    const revisar = () =>
+      api<{ mesas: MesaAbierta[] }>('/api/mesas')
+        .then((r) => setMesas(r.mesas))
+        .catch(() => {});
+    revisar();
+    const t = setInterval(revisar, 5000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     api<{ aventuras: AventuraResumen[] }>('/api/aventuras')
@@ -87,6 +105,22 @@ export function Inicio() {
 
   return (
     <Pantalla>
+      {mesas.length > 0 && (
+        <Tarjeta titulo="🎲 Mesas en juego ahora">
+          <ul className="space-y-2">
+            {mesas.map((m) => (
+              <li key={m.invitacion} className="flex items-center gap-3 rounded-lg border border-amber-400/60 p-3">
+                <div className="min-w-0 flex-1">
+                  <strong className="block truncate">{m.nombre}</strong>
+                  <span className="text-sm text-stone-300">Juegan: {m.conectados.join(', ')}</span>
+                </div>
+                <Boton onClick={() => navegar(`/unirse/${m.invitacion}`)}>Unirme</Boton>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-stone-400">¿Te invitaron? Elige la mesa de tus amigos. Abajo puedes crear una nueva.</p>
+        </Tarjeta>
+      )}
       {recientes.length > 0 && (
         <Tarjeta titulo="Tus campañas">
           <ul className="space-y-2">

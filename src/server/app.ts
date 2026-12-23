@@ -163,6 +163,9 @@ export async function crearApp(op: OpcionesApp) {
     return { id: campana.id, nombre: campana.nombre, invitacion: campana.invitacion };
   });
 
+  // Quien ya pasó la contraseña del sitio es de confianza: ve las mesas en juego y puede unirse.
+  app.get('/api/mesas', async () => ({ mesas: salas.mesasAbiertas() }));
+
   app.get('/api/invitacion/:token', async (req) => {
     const { token } = req.params as { token: string };
     const c = repo.campanaPorInvitacion(db, token);

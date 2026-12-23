@@ -231,3 +231,33 @@ describe('enlace fijo', () => {
     }
   });
 });
+
+describe('mesas en juego', () => {
+  it('quien abre el enlace fijo ve la mesa con gente conectada y puede unirse; las vacías no aparecen', async () => {
+    const { levantar: lev, esperar: esp } = await import('./ayuda');
+    const srv = await lev();
+    try {
+      const ana = new srv.Cliente();
+      await ana.pedir('/api/acceso', { password: 'secreto' });
+      const { datos } = await ana.pedir('/api/campanas', { nombre: 'La de Ana', jugador: 'Ana', pin: '1111', rapida: true });
+      await ana.pedir('/api/campanas', { nombre: 'Vieja', jugador: 'Ana', pin: '1111', rapida: true });
+      const beto = new srv.Cliente();
+      expect((await beto.pedir('/api/mesas')).status).toBe(401); // sin la contraseña del sitio, nada
+      await beto.pedir('/api/acceso', { password: 'secreto' });
+      expect((await beto.pedir('/api/mesas')).datos.mesas).toEqual([]);
+
+      const s = ana.sala(datos.id);
+      await esp(s, 'estado');
+      const { mesas } = (await beto.pedir('/api/mesas')).datos;
+      expect(mesas).toEqual([{ nombre: 'La de Ana', invitacion: datos.invitacion, conectados: ['Ana'] }]);
+      const r = await beto.pedir(`/api/campanas/${datos.id}/entrar`, { nombre: 'Beto', pin: '2222', invitacion: mesas[0].invitacion });
+      expect(r.datos.nuevo).toBe(true);
+
+      s.disconnect();
+      for (let i = 0; i < 50 && (await beto.pedir('/api/mesas')).datos.mesas.length; i++) await new Promise((f) => setTimeout(f, 20));
+      expect((await beto.pedir('/api/mesas')).datos.mesas).toEqual([]);
+    } finally {
+      await srv.cerrar();
+    }
+  });
+});

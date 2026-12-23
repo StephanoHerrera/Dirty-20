@@ -96,3 +96,4 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Cualquier jugador pone una imagen en la escena** (antes solo el anfitrión): las imágenes se generan por fuera y cualquiera las sube y las muestra. Mesa entre amigos, igual que las fichas.
 - **`URL_PUBLICA`**: dirección fija (Tailscale Funnel) para el enlace de invitación, que antes usaba la dirección desde la que el anfitrión abría la página (`localhost`, inútil para los amigos). El lanzador la guarda sola y, si existe, abre Funnel sin preguntar.
 - **Acceso directo en el escritorio**: el lanzador lo ofrece una sola vez.
+- **Mesas en juego en el inicio.** Con el enlace fijo, los amigos caían en el inicio y creaban su propia partida. Ahora el inicio muestra las mesas con alguien conectado y un botón «Unirme» (usa la invitación de esa mesa). Solo lo ve quien ya pasó la contraseña del sitio, que es el candado real; las partidas sin nadie conectado no aparecen.
