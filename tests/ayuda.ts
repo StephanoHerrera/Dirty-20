@@ -4,6 +4,7 @@ import { abrirDB } from '../src/server/db';
 import { crearApp } from '../src/server/app';
 import type { Config } from '../src/server/config';
 import type { Azar } from '../src/shared/dice';
+import { ProveedorMock } from '../src/server/llm';
 
 export const config: Config = {
   APP_PASSWORD: 'secreto',
@@ -18,9 +19,9 @@ export const config: Config = {
 };
 
 /** Levanta el servidor real en un puerto libre con base de datos en memoria. */
-export async function levantar(azar?: Azar) {
+export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
   const db = abrirDB(':memory:');
-  const ctx = await crearApp({ config, db, cliente: 'ninguno', azar });
+  const ctx = await crearApp({ config, db, cliente: 'ninguno', azar, proveedor });
   await ctx.app.listen({ port: 0, host: '127.0.0.1' });
   const url = `http://127.0.0.1:${(ctx.app.server.address() as AddressInfo).port}`;
   const sockets: Socket[] = [];
@@ -54,6 +55,7 @@ export async function levantar(azar?: Azar) {
   return {
     ...ctx,
     db,
+    proveedor,
     url,
     Cliente,
     cerrar: async () => {

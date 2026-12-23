@@ -45,3 +45,31 @@ export function tirar(p: PeticionTirada, azar: Azar, pedidaPorDm = false): Resul
     pedidaPorDm,
   };
 }
+
+/** Tira una fórmula como "2d6+3" o "1d8+1d4-1". En crítico se duplican los dados (no el modificador). */
+export function tirarFormula(formula: string, azar: Azar, critico = false): { total: number; dados: number[]; texto: string } {
+  const limpia = formula.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase();
+  if (!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(limpia)) throw new Error(`Fórmula de dados inválida: ${formula}`);
+  const terminos = limpia.match(/[+-]?(\d*d\d+|\d+)/g) ?? [];
+  let total = 0;
+  const dados: number[] = [];
+  const partes: string[] = [];
+  for (const t of terminos) {
+    const signo = t.startsWith('-') ? -1 : 1;
+    const cuerpo = t.replace(/^[+-]/, '');
+    const m = cuerpo.match(/^(\d*)d(\d+)$/);
+    if (m) {
+      const cantidad = (Number(m[1] || 1)) * (critico ? 2 : 1);
+      const caras = Number(m[2]);
+      if (cantidad > 40 || ![2, 3, 4, 6, 8, 10, 12, 20, 100].includes(caras)) throw new Error(`Dados fuera de rango: ${t}`);
+      const xs = Array.from({ length: cantidad }, () => azar(caras));
+      dados.push(...xs);
+      total += signo * xs.reduce((s, x) => s + x, 0);
+      partes.push(`${signo < 0 ? '− ' : partes.length ? '+ ' : ''}(${xs.join(' + ')})`);
+    } else {
+      total += signo * Number(cuerpo);
+      partes.push(`${signo < 0 ? '−' : '+'} ${cuerpo}`);
+    }
+  }
+  return { total: Math.max(0, total), dados, texto: `${partes.join(' ')} = ${Math.max(0, total)}` };
+}

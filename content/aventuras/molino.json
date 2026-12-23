@@ -1,0 +1,135 @@
+{
+  "id": "molino",
+  "titulo": "El Molino de los Susurros",
+  "sinopsis": "En el pueblo de Trigal Alto, el molino abandonado vuelve a girar de noche y tres niños han desaparecido. ¿Fantasmas, goblins… o algo que se esconde bajo la piedra?",
+  "duracion": "2 a 3 horas",
+  "nivel": "1 (sube a 2 a mitad de la aventura)",
+  "jugadores": "3 personajes",
+  "gancho": "El grupo llega a Trigal Alto al atardecer, buscando posada. La campana del pueblo repica sin parar: acaba de desaparecer el tercer niño en una semana. La alcaldesa ofrece 30 po a cada aventurero que traiga a los niños de vuelta, y 20 po más si descubren al culpable.",
+  "secreto": "Ismael Ceniza, el viejo molinero al que el pueblo echó hace diez años acusado de robar grano, volvió con sed de venganza. Se unió a un culto que adora a la Sombra Hambrienta, un espíritu que promete cosechas eternas a quien le ofrezca «tres corazones sin miedo». Pagó a una banda de goblins con quesos y grano para raptar a los niños. Usa la rueda del molino para mover el mecanismo que abre la cripta bajo el edificio, donde prepara el ritual para la próxima luna nueva: mañana a medianoche. Los niños están vivos, encerrados y asustados.",
+  "reloj": "Si el grupo se entretiene demasiado (más de un día de juego), el ritual se completa en la escena 5 con una Sombra ya invocada.",
+  "escenas": [
+    {
+      "id": "trigal",
+      "nombre": "Trigal Alto",
+      "tipo": "social e investigación",
+      "descripcion": "Pueblo de casas de adobe y techos de paja entre campos de trigo dorado. Huele a pan y a lluvia que viene. La gente está asustada: puertas atrancadas, madres en la plaza y una campana que nadie se atreve a callar.",
+      "objetivo": "Averiguar qué pasa con los niños y por qué el molino vuelve a moler de noche.",
+      "pnj": [
+        { "nombre": "Remedios Cardo", "rol": "Alcaldesa", "personalidad": "Práctica, cansada, voz firme; esconde que su sobrina Lucía es una de las desaparecidas.", "sabe": "Los niños desaparecieron de noche, uno cada dos días. Ofrece la recompensa. Recuerda vagamente que su difunto padre echó del pueblo al molinero Ismael." },
+        { "nombre": "Chela Ruiz", "rol": "Tabernera de La Espiga Feliz", "personalidad": "Chismosa y generosa, invita la primera ronda.", "sabe": "Los borrachos dicen haber oído la rueda del molino girar a medianoche y «susurros en la harina». Vio pisadas pequeñas, demasiado pequeñas para adultos, junto al granero." },
+        { "nombre": "Fermín", "rol": "Niño de 9 años, testigo", "personalidad": "Nervioso, habla muy rápido, quiere ser aventurero.", "sabe": "Vio a «enanitos verdes con orejas de murciélago» llevarse a su amigo Tito en un saco hacia el río. Uno se tropezó y perdió una sandalia de cuero tosco (prueba de goblin)." },
+        { "nombre": "Padre Anselmo", "rol": "Sacerdote del templo de la Cosecha", "personalidad": "Anciano y sabio, algo sordo.", "sabe": "Si le preguntan por cultos: la Sombra Hambrienta es una vieja leyenda campesina; pide «tres corazones sin miedo» en luna nueva. Mañana es luna nueva. Puede dar 2 pociones de curación si el grupo promete traer a los niños." }
+      ],
+      "pistas": [
+        "Huellas pequeñas y una sandalia de goblin en el camino del río.",
+        "La rueda del molino gira de noche aunque el canal está seco desde hace años: alguien abrió la vieja compuerta.",
+        "El molinero Ismael Ceniza fue expulsado hace diez años acusado de robar grano; juró que «la tierra le daría la razón».",
+        "La leyenda de la Sombra Hambrienta y la luna nueva de mañana."
+      ],
+      "encuentros": [],
+      "tesoros": [{ "nombre": "Poción de curación", "cantidad": 2, "condicion": "Regalo del padre Anselmo" }],
+      "salidas": "Cualquier pista lleva al camino del río y al molino. Si el grupo duda, la campana vuelve a sonar: la madre de Tito encontró su gorro junto al río."
+    },
+    {
+      "id": "camino",
+      "nombre": "El camino del río",
+      "tipo": "combate o negociación",
+      "descripcion": "Un sendero de tierra entre sauces llorones y carrizos. El agua corre rápida y fría. A lo lejos se ve la silueta del molino contra el cielo morado.",
+      "objetivo": "Llegar al molino.",
+      "pnj": [
+        { "nombre": "Ñic", "rol": "Goblin cobarde de la banda", "personalidad": "Llorón, glotón, traiciona a quien sea por comida.", "sabe": "El «hombre gris» les paga con quesos. Hay una entrada secreta detrás de la rueda de agua. Los niños están «abajo, donde huele a muerto». Los goblins le tienen miedo al hombre gris." }
+      ],
+      "pistas": ["Ñic, si sobrevive y lo convencen o sobornan con comida, revela la entrada secreta tras la rueda (evita la trampa de la escalera del molino)."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "goblin", "cantidad": 3 }],
+          "tactica": "Emboscada desde los carrizos: disparan arcos cortos desde lejos y huyen si dos caen. Ñic es uno de ellos y se rinde al primer golpe fuerte.",
+          "alternativa": "Una prueba de Percepción (CD 12) detecta la emboscada y evita la sorpresa. Con Persuasión o Intimidación (CD 13) o comida, se puede negociar."
+        }
+      ],
+      "tesoros": [{ "nombre": "Bolsa con 12 po y un queso mordido", "cantidad": 1 }],
+      "experiencia": 150,
+      "salidas": "El molino está a pocos minutos río arriba."
+    },
+    {
+      "id": "molino",
+      "nombre": "El molino abandonado",
+      "tipo": "exploración",
+      "descripcion": "Un edificio de piedra de tres pisos con la enorme rueda de madera girando y chirriando. Dentro todo está cubierto de harina vieja, telarañas y sacos rotos. La piedra de moler gira sola, haciendo un susurro constante.",
+      "objetivo": "Encontrar la entrada a la cripta.",
+      "pnj": [],
+      "pistas": [
+        "Huellas de botas de adulto y de pies descalzos pequeños en la harina, que terminan en la gran piedra de moler.",
+        "El diario de Ismael en el piso de arriba: «Tres corazones sin miedo. La rueda abre la puerta. Mañana, luna nueva, la tierra me dará la razón.»",
+        "Un mecanismo de engranes junto a la rueda: si se frena la rueda (Atletismo CD 14 o atascarla con una viga), la puerta de la cripta se queda abierta pero el ritual de abajo se debilita."
+      ],
+      "trampas": [{ "nombre": "Escalera podrida", "deteccion": "Percepción CD 12", "efecto": "Caída de 3 m: 1d6 contundente (salvación de Destreza CD 12 para la mitad)." }],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "rata-gigante", "cantidad": 3 }],
+          "tactica": "Salen de los sacos de grano cuando alguien hace ruido en el granero. Huyen si el grupo usa fuego.",
+          "alternativa": "Lanzarles comida las distrae (Trato con Animales CD 10)."
+        }
+      ],
+      "tesoros": [{ "nombre": "Diario de Ismael", "cantidad": 1 }, { "nombre": "Llave de hierro oxidada", "cantidad": 1, "condicion": "Abre la jaula de los niños" }],
+      "experiencia": 75,
+      "salidas": "La piedra de moler se desliza (Investigación CD 12 para encontrar la palanca, o Fuerza CD 13) y revela una escalera de caracol que baja a la cripta."
+    },
+    {
+      "id": "cripta",
+      "nombre": "La cripta bajo el molino",
+      "tipo": "combate y rescate",
+      "descripcion": "Una antigua cripta familiar de piedra húmeda. Huele a tierra mojada y a algo dulzón y podrido. Antorchas de llama morada iluminan nichos con huesos. Al fondo, tras una reja, se oye llorar a un niño.",
+      "objetivo": "Liberar a los niños.",
+      "pnj": [
+        { "nombre": "Lucía, Tito y Mariana", "rol": "Los niños raptados (7, 9 y 10 años)", "personalidad": "Asustados pero valientes; Mariana protege a los otros dos.", "sabe": "El hombre gris baja cada noche a «cantarle al círculo». Dijo que mañana sería «la gran cosecha». Hay otra puerta, más abajo, de donde sale frío." }
+      ],
+      "pistas": ["Las tres urnas del nicho central: si se apagan sus velas, los esqueletos se desmoronan (Religión o Conocimiento Arcano CD 13 para deducirlo)."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "esqueleto", "cantidad": 2 }, { "id": "zombi", "cantidad": 1 }],
+          "tactica": "Los esqueletos se levantan de los nichos cuando alguien toca la reja. El zombi es el antiguo guardián de la cripta: lento, pero duro.",
+          "alternativa": "Apagar las velas de las urnas (una acción cada una) debilita a los esqueletos."
+        }
+      ],
+      "tesoros": [
+        { "nombre": "Cáliz de plata de la familia Ceniza (25 po)", "cantidad": 1 },
+        { "nombre": "Poción de curación", "cantidad": 1 }
+      ],
+      "experiencia": 200,
+      "salidas": "Liberar a los niños (la llave del molino o herramientas de ladrón CD 12). Una escalera baja al círculo del ritual. Sacar a los niños primero es buena idea, pero el reloj corre."
+    },
+    {
+      "id": "ritual",
+      "nombre": "El círculo de la Sombra",
+      "tipo": "combate final",
+      "descripcion": "Una caverna natural con un círculo de sal negra en el suelo y un pozo del que sube un frío que entume los dedos. Ismael Ceniza, flaco y gris como la harina, canta mientras la rueda de arriba hace vibrar las paredes. La oscuridad del pozo se mueve como si respirara.",
+      "objetivo": "Detener el ritual y a Ismael.",
+      "pnj": [
+        { "nombre": "Ismael Ceniza", "rol": "Antiguo molinero, líder del culto", "personalidad": "Amargado, dolido, cree sinceramente que fue tratado injustamente (y en parte es verdad: el robo de grano lo hizo otro).", "sabe": "Si el grupo le demuestra que el pueblo puede reconocer su injusticia (Persuasión CD 15, o mostrarle que su hija sigue viva en el pueblo y lo extraña), puede rendirse." }
+      ],
+      "pistas": ["Romper el círculo de sal (una acción, cuerpo a cuerpo) o haber frenado la rueda arriba impone desventaja a los conjuros de Ismael."],
+      "encuentros": [
+        {
+          "monstruos": [{ "id": "sectario-fanatico", "cantidad": 1, "nombre": "Ismael Ceniza" }, { "id": "sectario", "cantidad": 2 }],
+          "tactica": "Los sectarios protegen el círculo; Ismael lanza conjuros desde atrás. Si al empezar la ronda 4 el círculo sigue intacto, surge una Sombra del pozo (añádela con iniciar_combate: sombra).",
+          "alternativa": "Si los niños ya están a salvo y el grupo habla en lugar de pelear, Ismael puede dudar."
+        }
+      ],
+      "tesoros": [{ "nombre": "Símbolo de la Sombra Hambrienta (obsidiana, 15 po)", "cantidad": 1 }, { "nombre": "Bolsa de Ismael con 40 po", "cantidad": 1 }],
+      "experiencia": 450,
+      "salidas": "Fin de la aventura."
+    }
+  ],
+  "finales": [
+    { "nombre": "Rescate completo", "condicion": "Los tres niños vuelven y el ritual se detiene.", "resultado": "Fiesta en Trigal Alto, la recompensa completa y la gratitud eterna de la alcaldesa (alojamiento gratis para siempre en La Espiga Feliz)." },
+    { "nombre": "Redención", "condicion": "Ismael se rinde.", "resultado": "El pueblo lo juzga con justicia; se descubre al verdadero ladrón de hace diez años. Ismael queda en deuda con el grupo." },
+    { "nombre": "La Sombra suelta", "condicion": "El ritual se completa o el grupo huye.", "resultado": "Una Sombra Hambrienta escapa al campo: los cultivos se marchitan. Gancho para una próxima aventura." }
+  ],
+  "consejos": [
+    "Está pensada para 3 personajes de nivel 1. Si solo juegan 2, quita un enemigo de cada encuentro.",
+    "Tras la escena 4 el grupo debería tener PX para nivel 2: si piden un descanso corto, permítelo.",
+    "Premia las ideas: frenar la rueda, negociar con Ñic o usar fuego contra las ratas deben dar ventaja real."
+  ]
+}

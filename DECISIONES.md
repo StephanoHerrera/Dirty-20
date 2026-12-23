@@ -33,3 +33,21 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Imagen del personaje**: por ahora retrato con iniciales; la subida de imágenes llega en la Fase 4.
 - **Créditos**: página `/creditos` con la atribución exacta que pide el SRD 5.1.
 - **Monstruos fuera del paquete del cliente**: solo los usa el servidor.
+
+## Fase 3 — DM
+- **Dos herramientas extra además de las 17**: `usar_recurso` (gastar espacios de conjuro, furia, ki…) y `descansar` (descanso corto o largo). Sin ellas la IA tendría que llevar esas cuentas «de palabra», lo que rompe la regla de oro.
+- **Cuándo responde el DM**: fuera de combate, cuando todos los jugadores presentes (no ausentes) enviaron su acción, o cuando alguien pulsa «Que el DM responda ya». En combate, en cuanto actúa el personaje en turno.
+- **Ataques resueltos enteros por el servidor**: cuando un jugador tira un ataque pedido por el DM, el servidor compara con la CA del monstruo y, si impacta, tira y aplica el daño del arma (dados dobles en crítico). Los ataques de monstruos (`tirar_dm` tipo ataque) funcionan igual contra la CA real del personaje. La IA solo narra.
+- **La iniciativa de los jugadores también la tira el servidor** al empezar el combate, para no frenar la partida.
+- **Sugerencias**: la IA termina cada turno con un bloque `SUGERENCIAS:` que el servidor separa de la narración.
+- **Charla fuera del juego**: casilla «Fuera del juego»; esos mensajes no se mandan a la IA. Los tiros libres sí aparecen en el historial, marcados como «no pedidos».
+- **Lo que llega mientras el DM piensa** (acciones, tiradas) se aplica al terminar su turno, para no pisar el estado.
+- **Si la API falla**, se restaura el estado previo al turno (vida, mensajes, acciones) y aparece «Reintentar».
+- **Llamadas inválidas**: el error vuelve a la IA; tras 2 reintentos se le quitan las herramientas y narra sin ellas.
+- **Resumen** cada 15 turnos con una llamada sin herramientas; en cada turno se manda el resumen + los últimos 20 mensajes.
+- **Costo**: se calcula con la tarifa de **hora pico** de DeepSeek (la más cara), para que la estimación nunca se quede corta. Se muestra el gasto de la campaña y el del mes (todas las campañas) contra el tope.
+- **Razonamiento apagado** (`thinking: disabled`) solo cuando `LLM_BASE_URL` es de DeepSeek; otros proveedores podrían rechazar ese parámetro.
+- **Deshacer**: se guardan los últimos 20 turnos; deshacer devuelve las acciones a «pendientes» para poder rehacer.
+- **Partida rápida**: usa «El Molino de los Susurros» y reparte pregenerados distintos a quien entra, hasta 6.
+- **«Anteriormente…»**: muestra el resumen de la historia (o la última narración si aún no hay resumen) al abrir la campaña, una vez por sesión del navegador.
+- **Salvaciones de muerte**: por ahora, el daño a un personaje que ya está a 0 PG suma un fallo; el flujo completo (tirar al empezar el turno) llega en la Fase 5.

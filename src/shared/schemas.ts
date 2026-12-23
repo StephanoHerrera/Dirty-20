@@ -18,6 +18,9 @@ export const CrearCampanaBody = z.object({
   nombre: z.string().trim().min(1, 'Ponle nombre a la campaña').max(60),
   jugador: NombreJugador,
   pin: PIN,
+  aventura: z.string().max(40).optional(),
+  tono: z.enum(['heroico', 'comico', 'oscuro']).default('heroico'),
+  rapida: z.boolean().default(false),
 });
 
 export const EntrarBody = z.object({

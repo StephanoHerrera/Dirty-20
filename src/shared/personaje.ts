@@ -492,3 +492,50 @@ export function armasCompetentes(p: Pick<Personaje, 'clase' | 'raza' | 'subraza'
 }
 
 export { conjuroPorId };
+
+/* ---------- Recursos que se gastan (espacios, furia, ki…) ---------- */
+
+export const NOMBRE_RECURSO: Record<string, string> = {
+  'espacio-1': 'Espacio de nivel 1',
+  'espacio-2': 'Espacio de nivel 2',
+  'espacio-3': 'Espacio de nivel 3',
+  furia: 'Furia',
+  ki: 'Ki',
+  inspiracion: 'Inspiración bárdica',
+  'tomar-aliento': 'Tomar aliento',
+  'accion-subita': 'Acción súbita',
+  'canalizar-divinidad': 'Canalizar divinidad',
+  'forma-salvaje': 'Forma salvaje',
+  'imponer-manos': 'Imponer las manos (PG)',
+  'puntos-hechiceria': 'Puntos de hechicería',
+};
+
+/** Recursos que se recuperan con descanso corto (el resto, con largo). */
+export const RECURSOS_DESCANSO_CORTO = ['ki', 'tomar-aliento', 'accion-subita', 'canalizar-divinidad', 'forma-salvaje'];
+
+export function recursosMaximos(p: Personaje): Record<string, number> {
+  const h = calcular(p);
+  const n = p.nivel;
+  const r: Record<string, number> = {};
+  h.magia?.espacios.forEach((x, i) => x > 0 && (r[`espacio-${i + 1}`] = x));
+  if (p.clase === 'barbaro') r.furia = n < 3 ? 2 : 3;
+  if (p.clase === 'monje' && n >= 2) r.ki = n;
+  if (p.clase === 'bardo') r.inspiracion = Math.max(1, h.mods.car);
+  if (p.clase === 'guerrero') {
+    r['tomar-aliento'] = 1;
+    if (n >= 2) r['accion-subita'] = 1;
+  }
+  if ((p.clase === 'clerigo' && n >= 2) || (p.clase === 'paladin' && n >= 3)) r['canalizar-divinidad'] = 1;
+  if (p.clase === 'druida' && n >= 2) r['forma-salvaje'] = 2;
+  if (p.clase === 'paladin') r['imponer-manos'] = 5 * n;
+  if (p.clase === 'hechicero' && n >= 2) r['puntos-hechiceria'] = n;
+  return r;
+}
+
+/** Usos gastados de un recurso según el estado guardado. */
+export function recursoUsado(p: Personaje, recurso: string): number {
+  const e = p.estado;
+  if (!e) return 0;
+  const m = recurso.match(/^espacio-(\d)$/);
+  return m ? (e.espaciosUsados[Number(m[1]) - 1] ?? 0) : (e.recursos[recurso] ?? 0);
+}

@@ -18,6 +18,9 @@ import { AccesoBody, CrearCampanaBody, EntrarBody } from '../shared/schemas';
 import * as repo from './game/repo';
 import { Salas, azarCrypto } from './game/sala';
 import type { Azar } from '../shared/dice';
+import { MotorDM } from './dm/motor';
+import { AVENTURAS, aventuraPorId } from './dm/aventuras';
+import { crearProveedor, type ProveedorLLM } from './llm';
 
 export interface OpcionesApp {
   config: Config;
@@ -26,6 +29,8 @@ export interface OpcionesApp {
   cliente: 'vite' | 'estatico' | 'ninguno';
   azar?: Azar;
   logger?: boolean;
+  /** Proveedor de IA (en pruebas, uno simulado). Por defecto, según .env. */
+  proveedor?: ProveedorLLM;
 }
 
 const UN_ANO = 60 * 60 * 24 * 365;
@@ -64,7 +69,10 @@ export async function crearApp(op: OpcionesApp) {
     destroyUpgrade: false,
     maxHttpBufferSize: 1e6,
   });
-  const salas = new Salas(io, db, op.azar ?? azarCrypto);
+  const azar = op.azar ?? azarCrypto;
+  const salas = new Salas(io, db, azar, config.MAX_USD_MES);
+  const motor = new MotorDM(db, salas, op.proveedor ?? crearProveedor(config), { maxUsdMes: config.MAX_USD_MES, azar });
+  salas.motor = motor;
   const limite = new LimiteIntentos(5, 15 * 60_000);
   const limiteAcceso = new LimiteIntentos(10, 15 * 60_000);
 
@@ -108,9 +116,25 @@ export async function crearApp(op: OpcionesApp) {
     return { ok: true };
   });
 
+  app.get('/api/aventuras', async () => ({
+    aventuras: AVENTURAS.map((a) => ({ id: a.id, titulo: a.titulo, sinopsis: a.sinopsis, duracion: a.duracion })),
+  }));
+
+  /** En una partida rápida, cada jugador recibe un pregenerado libre. */
+  const asignarPregenerado = (campanaId: string, jugadorId: string) => {
+    const usados = new Set(repo.listarPersonajes(db, campanaId).map((p) => p.personaje.nombre));
+    const libres = PREGENERADOS.filter((p) => !usados.has(p.personaje.nombre as string));
+    const pre = libres[Math.floor(Math.random() * libres.length)];
+    if (pre) repo.guardarPersonaje(db, campanaId, jugadorId, prepararPersonaje(Personaje.parse({ ...pre.personaje, estado: undefined })));
+  };
+
   app.post('/api/campanas', async (req, reply) => {
     const datos = validar(CrearCampanaBody, req.body);
-    const { campana, jugador } = repo.crearCampana(db, datos.nombre, datos.jugador, datos.pin);
+    const aventuraId = datos.rapida ? 'molino' : datos.aventura;
+    const aventura = aventuraId ? aventuraPorId.get(aventuraId) : undefined;
+    if (aventuraId && !aventura) throw new ErrorHttp(400, 'Esa aventura no existe');
+    const { campana, jugador } = repo.crearCampana(db, datos.nombre, datos.jugador, datos.pin, { tono: datos.tono, aventura, rapida: datos.rapida });
+    if (datos.rapida) asignarPregenerado(campana.id, jugador.id);
     reply.setCookie(cookieJugador(campana.id), jugador.id, COOKIE);
     return { id: campana.id, nombre: campana.nombre, invitacion: campana.invitacion };
   });
@@ -166,6 +190,10 @@ export async function crearApp(op: OpcionesApp) {
     const j = repo.crearJugador(db, id, datos.nombre, datos.pin);
     reply.setCookie(cookieJugador(id), j.id, COOKIE);
     salas.sistema(id, `${j.nombre} se unió a la mesa.`);
+    if (repo.leerEstado(db, id).rapida) {
+      asignarPregenerado(id, j.id);
+      salas.avisarPersonajes(id);
+    }
     salas.avisarJugadores(id);
     return { jugadorId: j.id, nuevo: true };
   });
@@ -255,7 +283,7 @@ export async function crearApp(op: OpcionesApp) {
   app.addHook('onClose', async () => {
     io.close();
   });
-  return { app, io, salas };
+  return { app, io, salas, motor };
 }
 
 async function montarCliente(app: ReturnType<typeof Fastify>, modo: OpcionesApp['cliente']) {

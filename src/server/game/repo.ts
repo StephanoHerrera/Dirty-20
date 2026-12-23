@@ -2,6 +2,7 @@ import type { DB } from '../db';
 import type { Mensaje, ResultadoTirada, TipoMensaje } from '../../shared/types';
 import { hashPin, idCorto } from '../auth';
 import { Personaje } from '../../shared/personaje';
+import { EstadoJuego, type Tono } from '../../shared/juego';
 
 export const MAX_JUGADORES = 6;
 const COLORES = ['#f59e0b', '#38bdf8', '#a3e635', '#f472b6', '#c084fc', '#fb923c'];
@@ -11,6 +12,9 @@ export interface Campana {
   nombre: string;
   anfitrion_id: string | null;
   invitacion: string;
+  tono: Tono;
+  pausada: number;
+  resumen: string;
 }
 
 export interface Jugador {
@@ -25,12 +29,26 @@ export interface Jugador {
 export const normalizar = (s: string) =>
   s.trim().toLocaleLowerCase('es-MX').normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
 
-export function crearCampana(db: DB, nombre: string, jugador: string, pin: string) {
+export function crearCampana(
+  db: DB,
+  nombre: string,
+  jugador: string,
+  pin: string,
+  extra: { tono?: Tono; aventura?: unknown; rapida?: boolean } = {},
+) {
   const id = idCorto();
   const invitacion = idCorto(12);
+  const estado = EstadoJuego.parse({ rapida: !!extra.rapida });
   db.exec('BEGIN');
   try {
-    db.prepare('INSERT INTO campaigns (id, nombre, invitacion) VALUES (?, ?, ?)').run(id, nombre, invitacion);
+    db.prepare('INSERT INTO campaigns (id, nombre, invitacion, tono, aventura_json, estado_json) VALUES (?, ?, ?, ?, ?, ?)').run(
+      id,
+      nombre,
+      invitacion,
+      extra.tono ?? 'heroico',
+      extra.aventura ? JSON.stringify(extra.aventura) : null,
+      JSON.stringify(estado),
+    );
     const j = crearJugador(db, id, jugador, pin);
     db.prepare('UPDATE campaigns SET anfitrion_id = ? WHERE id = ?').run(j.id, id);
     db.exec('COMMIT');
@@ -42,11 +60,11 @@ export function crearCampana(db: DB, nombre: string, jugador: string, pin: strin
 }
 
 export function obtenerCampana(db: DB, id: string): Campana | undefined {
-  return db.prepare('SELECT id, nombre, anfitrion_id, invitacion FROM campaigns WHERE id = ?').get(id) as unknown as Campana | undefined;
+  return db.prepare('SELECT id, nombre, anfitrion_id, invitacion, tono, pausada, resumen FROM campaigns WHERE id = ?').get(id) as unknown as Campana | undefined;
 }
 
 export function campanaPorInvitacion(db: DB, invitacion: string): Campana | undefined {
-  return db.prepare('SELECT id, nombre, anfitrion_id, invitacion FROM campaigns WHERE invitacion = ?').get(invitacion) as unknown as
+  return db.prepare('SELECT id, nombre, anfitrion_id, invitacion, tono, pausada, resumen FROM campaigns WHERE invitacion = ?').get(invitacion) as unknown as
     | Campana
     | undefined;
 }
@@ -103,9 +121,10 @@ const aMensaje = (f: FilaMensaje): Mensaje => ({
 export function agregarMensaje(
   db: DB,
   campanaId: string,
-  m: { tipo: TipoMensaje; autorId: string | null; autor: string; texto: string; tirada?: ResultadoTirada },
+  m: { tipo: TipoMensaje; autorId: string | null; autor: string; texto: string; tirada?: ResultadoTirada; extra?: Record<string, unknown> },
 ): Mensaje {
-  const datos = m.tirada ? JSON.stringify({ tirada: m.tirada }) : null;
+  const obj = { ...(m.tirada ? { tirada: m.tirada } : {}), ...(m.extra ?? {}) };
+  const datos = Object.keys(obj).length ? JSON.stringify(obj) : null;
   const r = db
     .prepare('INSERT INTO messages (campana_id, tipo, autor_id, autor, texto, datos_json) VALUES (?, ?, ?, ?, ?, ?)')
     .run(campanaId, m.tipo, m.autorId, m.autor, m.texto, datos);
@@ -157,4 +176,107 @@ export function guardarPersonaje(db: DB, campanaId: string, jugadorId: string, p
      ON CONFLICT (campana_id, jugador_id) DO UPDATE SET datos_json = excluded.datos_json, actualizado = datetime('now')`,
   ).run(id, campanaId, jugadorId, JSON.stringify(p));
   return { id, jugadorId, personaje: p };
+}
+
+/* ---------- Estado de juego ---------- */
+
+export function leerEstado(db: DB, campanaId: string): EstadoJuego {
+  const f = db.prepare('SELECT estado_json FROM campaigns WHERE id = ?').get(campanaId) as { estado_json: string } | undefined;
+  return EstadoJuego.parse(JSON.parse(f?.estado_json ?? '{}'));
+}
+
+export function guardarEstado(db: DB, campanaId: string, e: EstadoJuego) {
+  db.prepare('UPDATE campaigns SET estado_json = ? WHERE id = ?').run(JSON.stringify(e), campanaId);
+}
+
+export function leerAventura(db: DB, campanaId: string): unknown {
+  const f = db.prepare('SELECT aventura_json FROM campaigns WHERE id = ?').get(campanaId) as { aventura_json: string | null } | undefined;
+  return f?.aventura_json ? JSON.parse(f.aventura_json) : null;
+}
+
+export function guardarResumen(db: DB, campanaId: string, resumen: string) {
+  db.prepare('UPDATE campaigns SET resumen = ? WHERE id = ?').run(resumen, campanaId);
+}
+
+export function ponerPausa(db: DB, campanaId: string, pausada: boolean) {
+  db.prepare('UPDATE campaigns SET pausada = ? WHERE id = ?').run(pausada ? 1 : 0, campanaId);
+}
+
+export function marcarAusente(db: DB, jugadorId: string, ausente: boolean) {
+  db.prepare('UPDATE players SET ausente = ? WHERE id = ?').run(ausente ? 1 : 0, jugadorId);
+}
+
+export function mensajesDesde(db: DB, campanaId: string, desdeId: number): Mensaje[] {
+  const filas = db.prepare('SELECT * FROM messages WHERE campana_id = ? AND id > ? ORDER BY id').all(campanaId, desdeId) as unknown as FilaMensaje[];
+  return filas.map(aMensaje);
+}
+
+export function ultimoMensajeId(db: DB, campanaId: string): number {
+  return (db.prepare('SELECT COALESCE(MAX(id), 0) AS n FROM messages WHERE campana_id = ?').get(campanaId) as { n: number }).n;
+}
+
+/* ---------- Turnos (para deshacer) ---------- */
+
+export interface Instantanea {
+  estado: EstadoJuego;
+  personajes: FilaPersonaje[];
+  resumen: string;
+}
+
+export function guardarTurno(db: DB, campanaId: string, entrada: unknown, snap: Instantanea, mensajeDesde: number) {
+  db.prepare('INSERT INTO turns (campana_id, entrada_json, snapshot_json, mensaje_desde) VALUES (?, ?, ?, ?)').run(
+    campanaId,
+    JSON.stringify(entrada),
+    JSON.stringify(snap),
+    mensajeDesde,
+  );
+  // Solo se guardan los últimos 20 turnos.
+  db.prepare('DELETE FROM turns WHERE campana_id = ? AND id NOT IN (SELECT id FROM turns WHERE campana_id = ? ORDER BY id DESC LIMIT 20)').run(campanaId, campanaId);
+}
+
+export function ultimoTurno(db: DB, campanaId: string) {
+  const f = db.prepare('SELECT * FROM turns WHERE campana_id = ? ORDER BY id DESC LIMIT 1').get(campanaId) as
+    | { id: number; entrada_json: string; snapshot_json: string; mensaje_desde: number }
+    | undefined;
+  return f ? { id: f.id, entrada: JSON.parse(f.entrada_json), snap: JSON.parse(f.snapshot_json) as Instantanea, mensajeDesde: f.mensaje_desde } : undefined;
+}
+
+export function restaurarTurno(db: DB, campanaId: string, t: NonNullable<ReturnType<typeof ultimoTurno>>) {
+  db.exec('BEGIN');
+  try {
+    guardarEstado(db, campanaId, t.snap.estado);
+    guardarResumen(db, campanaId, t.snap.resumen);
+    db.prepare('DELETE FROM characters WHERE campana_id = ?').run(campanaId);
+    for (const p of t.snap.personajes) {
+      db.prepare('INSERT INTO characters (id, campana_id, jugador_id, datos_json) VALUES (?, ?, ?, ?)').run(p.id, campanaId, p.jugadorId, JSON.stringify(p.personaje));
+    }
+    db.prepare('DELETE FROM messages WHERE campana_id = ? AND id > ?').run(campanaId, t.mensajeDesde);
+    db.prepare('DELETE FROM turns WHERE id = ?').run(t.id);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+/* ---------- Gasto de IA ---------- */
+
+export function registrarUso(db: DB, campanaId: string | null, tipo: string, modelo: string, u: { cacheHit: number; cacheMiss: number; salida: number }, usd: number) {
+  db.prepare('INSERT INTO llm_usage (campana_id, tipo, modelo, cache_hit, cache_miss, salida, usd) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+    campanaId,
+    tipo,
+    modelo,
+    u.cacheHit,
+    u.cacheMiss,
+    u.salida,
+    usd,
+  );
+}
+
+export function gastoMes(db: DB): number {
+  return (db.prepare("SELECT COALESCE(SUM(usd), 0) AS s FROM llm_usage WHERE strftime('%Y-%m', creado) = strftime('%Y-%m', 'now')").get() as { s: number }).s;
+}
+
+export function gastoCampana(db: DB, campanaId: string): number {
+  return (db.prepare('SELECT COALESCE(SUM(usd), 0) AS s FROM llm_usage WHERE campana_id = ?').get(campanaId) as { s: number }).s;
 }

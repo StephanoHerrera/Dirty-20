@@ -1,5 +1,6 @@
 import type { Caras } from './schemas';
 import type { Personaje } from './personaje';
+import type { EstadoJuego, Gasto, Tono } from './juego';
 
 export interface ResultadoTirada {
   formula: string; // "1d20+3 con ventaja"
@@ -13,6 +14,8 @@ export interface ResultadoTirada {
   texto: string; // "14 + 3 = 17"
   etiqueta?: string;
   pedidaPorDm: boolean;
+  cd?: number;
+  exito?: boolean;
 }
 
 export type TipoMensaje = 'jugador' | 'narracion' | 'tirada' | 'sistema';
@@ -24,6 +27,11 @@ export interface Mensaje {
   autor: string;
   texto: string;
   tirada?: ResultadoTirada;
+  /** Acción dirigida al DM (no charla fuera del juego). */
+  accion?: boolean;
+  /** Charla fuera del juego: la IA no la ve. */
+  ooc?: boolean;
+  personaje?: string;
   creado: string;
 }
 
@@ -37,12 +45,17 @@ export interface JugadorPublico {
 }
 
 export interface EstadoSala {
-  campana: { id: string; nombre: string; invitacion?: string };
+  campana: { id: string; nombre: string; tono: Tono; resumen: string; anfitrionId: string; invitacion?: string };
   yo: string;
   jugadores: JugadorPublico[];
   personajes: PersonajeEnMesa[];
   mensajes: Mensaje[];
+  juego: EstadoJuego;
+  pausada: boolean;
+  gasto: Gasto;
 }
+
+export type JuegoPublico = Pick<EstadoSala, 'juego' | 'pausada' | 'gasto'>;
 
 export interface PersonajeEnMesa {
   id: string;

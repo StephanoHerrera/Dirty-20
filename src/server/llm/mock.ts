@@ -1,0 +1,83 @@
+import type { LlamadaHerramienta, PeticionLLM, ProveedorLLM, RespuestaLLM } from './tipos';
+
+type Guion = (p: PeticionLLM, n: number) => Partial<RespuestaLLM> | Promise<Partial<RespuestaLLM>>;
+
+/**
+ * Proveedor simulado: no gasta nada. Lee el contexto que arma el servidor y responde con
+ * narraciones sencillas y herramientas razonables, suficiente para desarrollar y probar.
+ * En pruebas se le puede dar un `guion` para controlar cada respuesta.
+ */
+export class ProveedorMock implements ProveedorLLM {
+  nombre = 'mock';
+  llamadas = 0;
+  peticiones: PeticionLLM[] = [];
+  constructor(
+    public guion?: Guion,
+    private pausaMs = 0,
+  ) {}
+
+  async completar(p: PeticionLLM): Promise<RespuestaLLM> {
+    this.llamadas++;
+    this.peticiones.push(p);
+    const r = this.guion ? await this.guion(p, this.llamadas) : responder(p);
+    const contenido = r.contenido ?? '';
+    // Simula el streaming en trozos.
+    for (const trozo of contenido.match(/.{1,24}/gs) ?? []) {
+      if (this.pausaMs) await new Promise((res) => setTimeout(res, this.pausaMs));
+      p.alTexto?.(trozo);
+    }
+    return {
+      contenido,
+      llamadas: r.llamadas ?? [],
+      modelo: 'mock',
+      uso: r.uso ?? { cacheHit: 0, cacheMiss: Math.ceil(JSON.stringify(p.mensajes).length / 4), salida: Math.ceil(contenido.length / 4) },
+    };
+  }
+}
+
+let contador = 0;
+const llamada = (nombre: string, args: object): LlamadaHerramienta => ({ id: `mock-${++contador}`, nombre, argumentos: JSON.stringify(args) });
+
+const SUGERENCIAS = '\nSUGERENCIAS:\n- Mirar alrededor con cuidado\n- Hablar con quien esté cerca\n- Seguir adelante';
+
+function responder(p: PeticionLLM): Partial<RespuestaLLM> {
+  const ultimo = p.mensajes.at(-1)!;
+  if (p.json) return { contenido: JSON.stringify({ resumen: 'El grupo sigue su aventura.' }) };
+  if (!p.herramientas) return { contenido: 'Resumen: el grupo avanza en su aventura, con heridas y alguna pista nueva.' };
+
+  // Tras ejecutar herramientas: narra lo que pasó.
+  if (ultimo.role === 'tool') {
+    const resultados = p.mensajes
+      .slice(p.mensajes.findLastIndex((m) => m.role === 'assistant') + 1)
+      .map((m) => (m.role === 'tool' ? m.content : ''))
+      .join(' ');
+    return { contenido: `El mundo responde a sus actos. ${resultados.slice(0, 300)}${SUGERENCIAS}` };
+  }
+
+  const texto = typeof ultimo.content === 'string' ? ultimo.content : '';
+  const entrada = texto.slice(texto.indexOf('## ENTRADA'));
+  if (/COMIENZA LA AVENTURA/.test(entrada)) {
+    return {
+      contenido: 'Una brisa fría recorre el camino. La aventura comienza y todos los ojos se posan en ustedes.' + SUGERENCIAS,
+      llamadas: [llamada('cambiar_escena', { lugar: 'El comienzo del camino', objetivo: 'Descubrir qué está pasando' })],
+    };
+  }
+  if (/RESULTADOS DE TIRADAS/.test(entrada)) {
+    return { contenido: `Los dados han hablado. ${entrada.split('\n').slice(1, 4).join(' ')}${SUGERENCIAS}` };
+  }
+
+  const acciones = [...entrada.matchAll(/<accion personaje="([^"]+)"[^>]*>([\s\S]*?)<\/accion>/g)].map((m) => ({ personaje: m[1], texto: m[2] }));
+  const enCombate = !/COMBATE: ninguno/.test(texto);
+  const monstruo = texto.match(/\[(m\d+)\] [^·\n]+· PV ([1-9]\d*)/)?.[1];
+  for (const a of acciones) {
+    if (/atac|golpe|disparo/i.test(a.texto)) {
+      if (!enCombate) return { contenido: '', llamadas: [llamada('iniciar_combate', { monstruos: [{ id: 'goblin', cantidad: 2 }] })] };
+      if (monstruo) return { contenido: '', llamadas: [llamada('pedir_tirada', { personaje: a.personaje, tipo: 'ataque', objetivo: monstruo, motivo: 'ataque' })] };
+    }
+    if (/busc|investig|examin|revis/i.test(a.texto))
+      return { contenido: '', llamadas: [llamada('pedir_tirada', { personaje: a.personaje, tipo: 'prueba', habilidad: 'investigacion', cd: 12, motivo: 'buscar pistas' })] };
+    if (/descans/i.test(a.texto)) return { contenido: '', llamadas: [llamada('descansar', { tipo: 'corto' })] };
+  }
+  const quien = acciones.map((a) => a.personaje).join(', ') || 'el grupo';
+  return { contenido: `${quien} actúa y el lugar parece reaccionar: un crujido, un olor a humo y una sombra que se aleja.${SUGERENCIAS}` };
+}

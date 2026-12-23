@@ -66,6 +66,28 @@ const MIGRACIONES: string[] = [
     UNIQUE (campana_id, jugador_id)
   );
   `,
+  `
+  CREATE TABLE turns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    campana_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    entrada_json TEXT NOT NULL,
+    snapshot_json TEXT NOT NULL,
+    mensaje_desde INTEGER NOT NULL,
+    creado TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE llm_usage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    campana_id TEXT,
+    tipo TEXT NOT NULL,
+    modelo TEXT NOT NULL,
+    cache_hit INTEGER NOT NULL,
+    cache_miss INTEGER NOT NULL,
+    salida INTEGER NOT NULL,
+    usd REAL NOT NULL,
+    creado TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX llm_usage_fecha ON llm_usage (creado);
+  `,
 ];
 
 export function abrirDB(ruta: string): DB {

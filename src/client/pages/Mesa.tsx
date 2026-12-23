@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, navegar, recordarCampana } from '../api';
 import { useSala } from '../useSala';
 import { Chat } from '../components/Chat';
@@ -8,10 +8,11 @@ import { AvisoError, Boton, Pantalla, Tarjeta } from '../ui';
 import { FormEntrar } from './FormEntrar';
 import type { Mensaje } from '../../shared/types';
 import { MiPersonaje } from '../components/MiPersonaje';
-import { BarraVida, Retrato } from '../components/Hoja';
-import { Termino } from '../components/Termino';
-import { calcular } from '../../shared/personaje';
-import { clasePorId } from '../../shared/contenido';
+import { Grupo } from '../components/Grupo';
+import { BarraAcciones } from '../components/BarraAcciones';
+import { Conjuros, Diario, Inventario } from '../components/Paneles';
+import { Anfitrion } from '../components/Anfitrion';
+import { NOMBRE_TONO } from '../../shared/juego';
 
 interface InfoCampana {
   id: string;
@@ -61,47 +62,59 @@ function Sala({ campanaId }: { campanaId: string }) {
   const alMensaje = (m: Mensaje) => {
     if (m.tipo === 'tirada' && m.tirada) sonido.dados(m.tirada.natural20 ? 'veinte' : m.tirada.natural1 ? 'uno' : 'normal');
   };
-  const { estado, conectado, error, chat, tirar } = useSala(campanaId, alMensaje);
-  const [texto, setTexto] = useState('');
-  const [errorChat, setErrorChat] = useState<string | null>(null);
+  const sala = useSala(campanaId, alMensaje);
+  const { estado, conectado, error, parcial } = sala;
   const [conSonido, setConSonido] = useState(sonido.activo());
   const [copiado, setCopiado] = useState(false);
-  const [pestana, setPestana] = useState<'hoja' | 'dados'>('hoja');
+  const [pestana, setPestana] = useState<Pestana>('hoja');
+  const [menu, setMenu] = useState(false);
+  const [verResumen, setVerResumen] = useState(() => {
+    try {
+      return sessionStorage.getItem(`resumen-${campanaId}`) !== 'visto';
+    } catch {
+      return true;
+    }
+  });
   // Solo se animan los mensajes que llegan después de cargar (no el historial).
   const nuevosDesde = useRef<number | null>(null);
   if (estado && nuevosDesde.current === null) nuevosDesde.current = estado.mensajes.at(-1)?.id ?? 0;
+
+  useEffect(() => {
+    // Si el DM pide una tirada, se muestra la barra de acciones (en el celular, por si estaba en otra pestaña).
+    if (estado?.juego.tiradasPendientes.some((t) => t.jugadorId === estado.yo)) document.getElementById('que-haces')?.scrollIntoView({ block: 'nearest' });
+  }, [estado?.juego.tiradasPendientes.length]);
 
   if (error) {
     return (
       <Pantalla>
         <AvisoError texto={error} />
-        <Boton variante="secundario" onClick={() => navegar('/')}>Volver al inicio</Boton>
+        <Boton variante="secundario" onClick={() => navegar('/')}>
+          Volver al inicio
+        </Boton>
       </Pantalla>
     );
   }
   if (!estado) return <Pantalla><p className="text-center text-stone-400">Conectando con la mesa…</p></Pantalla>;
 
+  const esAnfitrion = estado.campana.anfitrionId === estado.yo;
   const miPersonaje = estado.personajes.find((x) => x.jugadorId === estado.yo)?.personaje;
   const enlace = estado.campana.invitacion ? `${location.origin}/unirse/${estado.campana.invitacion}` : null;
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
-    if (!texto.trim()) return;
-    const r = await chat(texto);
-    if (r.ok) {
-      setTexto('');
-      setErrorChat(null);
-    } else setErrorChat(r.error);
-  }
+  const ultimaNarracion = [...estado.mensajes].reverse().find((m) => m.tipo === 'narracion');
+  const anteriormente = estado.campana.resumen || (estado.juego.turnos > 3 ? ultimaNarracion?.texto : '');
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-3 border-b border-stone-800 px-4 py-2">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 px-4 py-2">
         <button onClick={() => navegar('/')} className="font-serif text-xl text-amber-300" aria-label="Ir al inicio">
           🎲
         </button>
-        <h1 className="flex-1 truncate font-serif text-xl">{estado.campana.nombre}</h1>
+        <h1 className="min-w-0 flex-1 truncate font-serif text-xl">
+          {estado.campana.nombre} <span className="text-sm text-stone-500">· {NOMBRE_TONO[estado.campana.tono]}</span>
+        </h1>
         {!conectado && <span className="rounded bg-red-900 px-2 py-0.5 text-sm">Reconectando…</span>}
+        <span className="text-xs text-stone-400" title="Costo estimado de la IA">
+          IA: US${estado.gasto.campana.toFixed(3)} · mes US${estado.gasto.mes.toFixed(2)}/{estado.gasto.tope}
+        </span>
         <button
           onClick={() => {
             sonido.alternar();
@@ -113,54 +126,17 @@ function Sala({ campanaId }: { campanaId: string }) {
         >
           {conSonido ? '🔊' : '🔇'}
         </button>
+        {esAnfitrion && (
+          <Boton variante="secundario" className="py-1 text-sm" onClick={() => setMenu(true)}>
+            ⚙️ Anfitrión
+          </Boton>
+        )}
       </header>
+      {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} cerrar={() => setMenu(false)} />}
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <aside className="border-b border-stone-800 p-4 md:w-64 md:border-r md:border-b-0" aria-label="Grupo">
-          <h2 className="mb-2 font-serif text-lg text-amber-200">El grupo</h2>
-          <ul className="flex flex-wrap gap-2 md:flex-col">
-            {estado.jugadores.map((j) => {
-              const pj = estado.personajes.find((x) => x.jugadorId === j.id)?.personaje;
-              const hoja = pj ? calcular(pj) : null;
-              return (
-                <li key={j.id} className="min-w-52 flex-1 rounded-lg bg-stone-900 px-3 py-2 md:flex-none">
-                  <div className="flex items-center gap-2">
-                    <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${j.conectado ? 'bg-green-400' : 'bg-stone-600'}`}
-                          title={j.conectado ? 'conectado' : 'desconectado'}
-                        />
-                        <span className="truncate font-semibold" style={{ color: j.color }}>
-                          {pj?.nombre ?? j.nombre}
-                        </span>
-                      </div>
-                      <div className="truncate text-xs text-stone-400">
-                        {pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}
-                        {j.nombre}
-                        {j.anfitrion ? ' · anfitrión' : ''}
-                        {j.id === estado.yo ? ' (tú)' : ''}
-                      </div>
-                    </div>
-                    {hoja && (
-                      <span className="rounded border border-stone-600 px-1.5 text-center text-xs" title="Clase de Armadura">
-                        <Termino id="ca">CA</Termino>
-                        <span className="block text-base font-bold">{hoja.ca}</span>
-                      </span>
-                    )}
-                  </div>
-                  {pj && hoja && (
-                    <div className="mt-1.5">
-                      <BarraVida pv={pj.estado?.pv ?? hoja.pvMax} max={hoja.pvMax} temp={pj.estado?.pvTemp} />
-                      {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.join(', ')}</div>}
-                    </div>
-                  )}
-                  {!pj && <div className="mt-1 text-xs italic text-stone-500">Sin personaje todavía</div>}
-                </li>
-              );
-            })}
-          </ul>
+        <aside className="max-h-60 overflow-y-auto border-b border-stone-800 p-4 md:max-h-none md:w-64 md:border-r md:border-b-0" aria-label="Grupo">
+          <Grupo estado={estado} />
           {enlace && (
             <div className="mt-4 space-y-2 text-sm">
               <p className="text-stone-300">Invita a tus amigos con este enlace:</p>
@@ -185,6 +161,32 @@ function Sala({ campanaId }: { campanaId: string }) {
         </aside>
 
         <section className="flex min-h-0 flex-1 flex-col" aria-label="Mesa">
+          <div className="border-b border-stone-800 bg-stone-900/50 px-4 py-2">
+            <p className="font-serif text-lg text-amber-100">📍 {estado.juego.escena.lugar}</p>
+            {estado.juego.escena.objetivo && <p className="text-sm text-stone-300">🎯 {estado.juego.escena.objetivo}</p>}
+          </div>
+          {verResumen && anteriormente && (
+            <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/30 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-serif text-lg text-amber-200">Anteriormente en su aventura…</h2>
+                <button
+                  className="text-stone-400 hover:text-stone-100"
+                  aria-label="Cerrar resumen"
+                  onClick={() => {
+                    setVerResumen(false);
+                    try {
+                      sessionStorage.setItem(`resumen-${campanaId}`, 'visto');
+                    } catch {
+                      /* sin almacenamiento */
+                    }
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="whitespace-pre-wrap font-serif text-stone-100">{anteriormente}</p>
+            </div>
+          )}
           {!miPersonaje && (
             <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/40 p-3 text-sm">
               Aún no tienes personaje.{' '}
@@ -194,46 +196,51 @@ function Sala({ campanaId }: { campanaId: string }) {
               .
             </div>
           )}
-          <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} />
-          <form onSubmit={enviar} className="flex gap-2 border-t border-stone-800 p-3">
-            <label htmlFor="que-haces" className="sr-only">¿Qué haces?</label>
-            <input
-              id="que-haces"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              maxLength={1000}
-              placeholder="¿Qué haces?"
-              className="flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
-            />
-            <Boton type="submit" disabled={!texto.trim()}>Enviar</Boton>
-          </form>
-          {errorChat && <p role="alert" className="px-3 pb-2 text-sm text-red-300">{errorChat}</p>}
+          <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} parcial={parcial} />
+          <BarraAcciones
+            estado={estado}
+            esAnfitrion={esAnfitrion}
+            tengoPersonaje={!!miPersonaje}
+            accion={sala.accion}
+            tirarPendiente={sala.tirarPendiente}
+            forzar={sala.forzar}
+            reintentar={sala.reintentar}
+            iniciar={() => sala.anfitrion({ accion: 'iniciar' })}
+          />
         </section>
 
         <aside className="flex min-h-0 flex-col border-t border-stone-800 md:w-96 md:border-t-0 md:border-l" aria-label="Panel personal">
-          <div role="tablist" className="flex border-b border-stone-800">
-            {(
-              [
-                ['hoja', 'Mi hoja'],
-                ['dados', 'Dados'],
-              ] as const
-            ).map(([id, t]) => (
+          <div role="tablist" className="flex overflow-x-auto border-b border-stone-800">
+            {PESTANAS.map(([id, t]) => (
               <button
                 key={id}
                 role="tab"
                 aria-selected={pestana === id}
                 onClick={() => setPestana(id)}
-                className={`flex-1 px-3 py-2 font-serif ${pestana === id ? 'border-b-2 border-amber-400 text-amber-200' : 'text-stone-400 hover:text-stone-200'}`}
+                className={`flex-1 px-2 py-2 text-sm whitespace-nowrap ${pestana === id ? 'border-b-2 border-amber-400 text-amber-200' : 'text-stone-400 hover:text-stone-200'}`}
               >
                 {t}
               </button>
             ))}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {pestana === 'hoja' ? <MiPersonaje campanaId={campanaId} personaje={miPersonaje} /> : <Dados tirar={tirar} />}
+            {pestana === 'hoja' && <MiPersonaje campanaId={campanaId} personaje={miPersonaje} />}
+            {pestana === 'inventario' && <Inventario p={miPersonaje} />}
+            {pestana === 'conjuros' && <Conjuros p={miPersonaje} />}
+            {pestana === 'diario' && <Diario juego={estado.juego} />}
+            {pestana === 'dados' && <Dados tirar={sala.tirar} />}
           </div>
         </aside>
       </div>
     </div>
   );
 }
+
+type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'dados';
+const PESTANAS: [Pestana, string][] = [
+  ['hoja', 'Mi hoja'],
+  ['inventario', 'Inventario'],
+  ['conjuros', 'Conjuros'],
+  ['diario', 'Diario'],
+  ['dados', 'Dados'],
+];

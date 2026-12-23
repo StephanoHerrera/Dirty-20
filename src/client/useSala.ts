@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { EstadoSala, JugadorPublico, Mensaje, PersonajeEnMesa } from '../shared/types';
+import type { EstadoSala, JugadorPublico, JuegoPublico, Mensaje, PersonajeEnMesa } from '../shared/types';
 import type { PeticionTirada } from '../shared/schemas';
 
-type Respuesta = { ok: true } | { ok: false; error: string };
+export type Respuesta = { ok: true } | { ok: false; error: string };
 
 /** Conexión en tiempo real a la sala. Al reconectar, el servidor reenvía el estado completo. */
 export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
   const [estado, setEstado] = useState<EstadoSala | null>(null);
+  const [parcial, setParcial] = useState<string | null>(null);
   const [conectado, setConectado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<Socket | null>(null);
@@ -25,6 +26,8 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     });
     s.on('jugadores', (jugadores: JugadorPublico[]) => setEstado((e) => (e ? { ...e, jugadores } : e)));
     s.on('personajes', (personajes: PersonajeEnMesa[]) => setEstado((e) => (e ? { ...e, personajes } : e)));
+    s.on('juego', (j: JuegoPublico) => setEstado((e) => (e ? { ...e, ...j } : e)));
+    s.on('narracion_parcial', (t: string | null) => setParcial(t));
     s.on('mensaje', (m: Mensaje) => {
       setEstado((e) => (e ? { ...e, mensajes: [...e.mensajes, m].slice(-300) } : e));
       alMensajeRef.current?.(m);
@@ -35,20 +38,24 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     };
   }, [campanaId]);
 
-  const emitir = (evento: string, datos: unknown) =>
+  const emitir = (evento: string, datos: unknown = {}) =>
     new Promise<Respuesta>((resolve) => {
       const s = socketRef.current;
       if (!s?.connected) return resolve({ ok: false, error: 'Sin conexión. Reintentando…' });
-      s.timeout(8000).emit(evento, datos, (err: Error | null, r: Respuesta) =>
-        resolve(err ? { ok: false, error: 'El servidor no respondió' } : r),
-      );
+      s.timeout(10000).emit(evento, datos, (err: Error | null, r: Respuesta) => resolve(err ? { ok: false, error: 'El servidor no respondió' } : r));
     });
 
   return {
     estado,
+    parcial,
     conectado,
     error,
-    chat: (texto: string) => emitir('chat', { texto }),
+    emitir,
+    accion: (texto: string, ooc = false) => emitir('accion', { texto, ooc }),
     tirar: (p: PeticionTirada) => emitir('tirar', p),
+    tirarPendiente: (id: string) => emitir('tirar_pendiente', { id }),
+    forzar: () => emitir('forzar'),
+    reintentar: () => emitir('reintentar'),
+    anfitrion: (datos: Record<string, unknown>) => emitir('anfitrion', datos),
   };
 }

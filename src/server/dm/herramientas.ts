@@ -1,0 +1,703 @@
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { tirar, tirarFormula, type Azar } from '../../shared/dice';
+import { CARS, HABILIDADES, NOMBRE_CAR, conjuroPorId, habilidadPorId, nombreObjeto, armaPorId, armaduraPorId, objetoPorId, type Car } from '../../shared/contenido';
+import { monstruoPorId } from '../../shared/monstruos';
+import { CONDICIONES, type EstadoJuego, type MonstruoEnJuego, type TiradaPendiente } from '../../shared/juego';
+import {
+  NOMBRE_RECURSO,
+  RECURSOS_DESCANSO_CORTO,
+  XP_POR_NIVEL,
+  calcular,
+  modificador,
+  recursoUsado,
+  recursosMaximos,
+  conSigno,
+  type Personaje,
+} from '../../shared/personaje';
+import type { ResultadoTirada, TipoMensaje } from '../../shared/types';
+import type { FilaPersonaje, Jugador } from '../game/repo';
+import { normalizar } from '../game/repo';
+import type { DefinicionHerramienta } from '../llm';
+
+/* ---------- Contexto ---------- */
+
+export interface ImagenParaDM {
+  id: string;
+  nombre: string;
+  tipo: string;
+  descripcion: string;
+}
+
+export interface Contexto {
+  estado: EstadoJuego;
+  personajes: FilaPersonaje[];
+  jugadores: Jugador[];
+  imagenes: ImagenParaDM[];
+  azar: Azar;
+  publicar: (m: { tipo: TipoMensaje; autor: string; autorId?: string | null; texto: string; tirada?: ResultadoTirada }) => void;
+}
+
+/** Error que se devuelve a la IA para que corrija su llamada. */
+export class ErrorHerramienta extends Error {}
+
+const falla = (m: string): never => {
+  throw new ErrorHerramienta(m);
+};
+
+/* ---------- Búsquedas ---------- */
+
+function buscarPJ(ctx: Contexto, nombre: string): FilaPersonaje {
+  const n = normalizar(nombre);
+  const pj =
+    ctx.personajes.find((p) => p.id === nombre || normalizar(p.personaje.nombre) === n) ??
+    ctx.personajes.find((p) => normalizar(p.personaje.nombre).split(/[\s«»"]+/).includes(n)) ??
+    ctx.personajes.find((p) => normalizar(ctx.jugadores.find((j) => j.id === p.jugadorId)?.nombre ?? '') === n);
+  if (!pj) falla(`No hay ningún personaje llamado «${nombre}». Personajes: ${ctx.personajes.map((p) => p.personaje.nombre).join(', ')}`);
+  return pj!;
+}
+
+function buscarMonstruo(ctx: Contexto, idONombre: string): MonstruoEnJuego {
+  const n = normalizar(idONombre);
+  const m = ctx.estado.monstruos.find((x) => x.id === idONombre || normalizar(x.nombre) === n);
+  if (!m) falla(`No hay ningún monstruo «${idONombre}» en juego. Monstruos: ${ctx.estado.monstruos.map((x) => `${x.id} (${x.nombre})`).join(', ') || 'ninguno'}`);
+  return m!;
+}
+
+type Objetivo = { tipo: 'pj'; pj: FilaPersonaje } | { tipo: 'monstruo'; m: MonstruoEnJuego };
+
+function buscarObjetivo(ctx: Contexto, nombre: string): Objetivo {
+  const n = normalizar(nombre);
+  const m = ctx.estado.monstruos.find((x) => x.id === nombre || normalizar(x.nombre) === n);
+  if (m) return { tipo: 'monstruo', m };
+  return { tipo: 'pj', pj: buscarPJ(ctx, nombre) };
+}
+
+const estadoPJ = (p: Personaje) => {
+  p.estado ??= { pv: calcular(p).pvMax, pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {} };
+  return p.estado;
+};
+
+const jugadorDe = (ctx: Contexto, pj: FilaPersonaje) => ctx.jugadores.find((j) => j.id === pj.jugadorId);
+
+/* ---------- Vida ---------- */
+
+export function danarPJ(pj: FilaPersonaje, cantidad: number): string {
+  const p = pj.personaje;
+  const e = estadoPJ(p);
+  const max = calcular(p).pvMax;
+  let resto = cantidad;
+  const absorbe = Math.min(e.pvTemp, resto);
+  e.pvTemp -= absorbe;
+  resto -= absorbe;
+  const antes = e.pv;
+  e.pv = Math.max(0, e.pv - resto);
+  let extra = '';
+  if (e.pv === 0) {
+    if (!e.condiciones.includes('inconsciente')) e.condiciones.push('inconsciente');
+    if (antes === 0 && resto > 0) {
+      e.salvacionesMuerte.fallos = Math.min(3, e.salvacionesMuerte.fallos + 1);
+      extra = ` Ya estaba a 0 PG: suma un fallo de salvación de muerte (${e.salvacionesMuerte.fallos}/3).`;
+    } else extra = ' ¡Cae inconsciente a 0 PG!';
+  }
+  return `${p.nombre} recibe ${cantidad} de daño${absorbe ? ` (${absorbe} absorbidos por PG temporales)` : ''}: PV ${e.pv}/${max}.${extra}`;
+}
+
+export function curarPJ(pj: FilaPersonaje, cantidad: number): string {
+  const p = pj.personaje;
+  const e = estadoPJ(p);
+  const max = calcular(p).pvMax;
+  e.pv = Math.min(max, e.pv + cantidad);
+  if (e.pv > 0) {
+    e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente');
+    e.salvacionesMuerte = { exitos: 0, fallos: 0 };
+  }
+  return `${p.nombre} recupera ${cantidad} PG: PV ${e.pv}/${max}.`;
+}
+
+function danarMonstruo(m: MonstruoEnJuego, cantidad: number): string {
+  m.pv = Math.max(0, m.pv - cantidad);
+  if (m.pv === 0 && !m.condiciones.includes('muerto')) m.condiciones.push('muerto');
+  return `${m.nombre} recibe ${cantidad} de daño: PV ${m.pv}/${m.pvMax}.${m.pv === 0 ? ' ¡Queda fuera de combate!' : ''}`;
+}
+
+/* ---------- Tiradas pedidas a jugadores ---------- */
+
+const NOMBRE_TIPO = { prueba: 'Prueba', salvacion: 'Salvación', ataque: 'Ataque', ataque_conjuro: 'Ataque de conjuro' };
+
+function bonoDeTirada(p: Personaje, t: Pick<TiradaPendiente, 'tipo' | 'habilidad' | 'caracteristica' | 'arma' | 'conjuro'>) {
+  const h = calcular(p);
+  if (t.tipo === 'prueba') {
+    if (t.habilidad) return { bono: h.habilidades[t.habilidad].bono, nombre: habilidadPorId.get(t.habilidad)!.nombre };
+    return { bono: h.mods[t.caracteristica as Car], nombre: NOMBRE_CAR[t.caracteristica as Car] };
+  }
+  if (t.tipo === 'salvacion') return { bono: h.salvaciones[t.caracteristica as Car].bono, nombre: `salvación de ${NOMBRE_CAR[t.caracteristica as Car]}` };
+  if (t.tipo === 'ataque') {
+    const a = (t.arma ? h.ataques.find((x) => x.id === t.arma) : h.ataques[0]) ?? falla(`${p.nombre} no tiene esa arma. Armas: ${h.ataques.map((x) => x.id).join(', ') || 'ninguna'}`);
+    return { bono: a!.bono, nombre: `ataque con ${a!.nombre.toLowerCase()}`, dano: a!.dano, tipoDano: a!.tipoDano };
+  }
+  const c = conjuroPorId.get(t.conjuro!)!;
+  const m = h.magia ?? falla(`${p.nombre} no lanza conjuros`);
+  let dano = c.mecanica.dano;
+  if (dano && c.nivel === 0 && p.nivel >= 5) dano = dano.replace(/^(\d+)d/, (_, n) => `${Number(n) * 2}d`);
+  return { bono: m!.ataque, nombre: c.nombre, dano, tipoDano: c.mecanica.tipoDano };
+}
+
+/** Resuelve la tirada que pidió el DM cuando el jugador pulsa el botón. Devuelve el texto para la IA. */
+export function resolverTirada(ctx: Contexto, t: TiradaPendiente): string {
+  const pj = buscarPJ(ctx, t.personajeId);
+  const p = pj.personaje;
+  const info = bonoDeTirada(p, t);
+  const r = tirar({ cantidad: 1, caras: 20, modificador: info.bono, modo: t.modo }, ctx.azar, true);
+  let texto: string;
+  let exito: boolean | undefined;
+  if (t.tipo === 'ataque' || t.tipo === 'ataque_conjuro') {
+    const m = buscarMonstruo(ctx, t.objetivo!);
+    exito = !r.natural1 && (r.natural20 || r.total >= m.ca);
+    texto = `${p.nombre} — ${info.nombre} contra ${m.nombre}: ${r.texto} vs CA ${m.ca} → ${r.natural20 ? '¡CRÍTICO!' : exito ? 'impacta' : 'falla'}.`;
+    if (exito && info.dano) {
+      const d = tirarFormula(info.dano, ctx.azar, r.natural20);
+      texto += ` Daño ${info.dano}${r.natural20 ? ' (dados dobles)' : ''}: ${d.texto} ${info.tipoDano ?? ''}. ${danarMonstruo(m, d.total)}`;
+    } else if (exito) texto += ' (sin daño automático: describe el efecto)';
+  } else {
+    exito = r.total >= (t.cd ?? 10);
+    texto = `${p.nombre} — ${info.nombre} (CD ${t.cd}): ${r.texto} → ${exito ? 'ÉXITO' : 'FALLO'}${r.natural20 ? ' (20 natural)' : r.natural1 ? ' (1 natural)' : ''}.`;
+  }
+  ctx.publicar({
+    tipo: 'tirada',
+    autor: p.nombre,
+    autorId: pj.jugadorId,
+    texto,
+    tirada: { ...r, etiqueta: t.etiqueta.replace(/^Tira /, ''), cd: t.cd, exito },
+  });
+  ctx.estado.tiradasPendientes = ctx.estado.tiradasPendientes.filter((x) => x.id !== t.id);
+  ctx.estado.resultados.push(texto);
+  return texto;
+}
+
+/* ---------- Definición de herramientas ---------- */
+
+const Nombre = z.string().trim().min(1).max(60);
+const CarZ = z.enum(CARS as [Car, ...Car[]]);
+const Modo = z.enum(['normal', 'ventaja', 'desventaja']).default('normal');
+const Dados = z.string().max(30).regex(/^[\dd+\-−\s]+$/i, 'Usa una fórmula como 2d6+3');
+
+interface Herramienta<T extends z.ZodType> {
+  nombre: string;
+  descripcion: string;
+  esquema: T;
+  aplicar: (ctx: Contexto, a: z.infer<T>) => string;
+}
+const h = <T extends z.ZodType>(x: Herramienta<T>) => x as unknown as Herramienta<z.ZodType>;
+
+
+export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
+  h({
+    nombre: 'pedir_tirada',
+    descripcion:
+      'Pide a UN jugador que tire (prueba de habilidad o característica, salvación, ataque con arma o ataque de conjuro). El servidor calcula el bono y el resultado. Después de pedirla, termina tu narración sin contar el desenlace: recibirás el resultado real.',
+    esquema: z.object({
+      personaje: Nombre,
+      tipo: z.enum(['prueba', 'salvacion', 'ataque', 'ataque_conjuro']),
+      habilidad: z.enum(HABILIDADES.map((x) => x.id) as [string, ...string[]]).optional().describe('Para pruebas de habilidad'),
+      caracteristica: CarZ.optional().describe('Para salvaciones o pruebas sin habilidad'),
+      arma: z.string().max(40).optional().describe('id del arma del personaje (opcional; por defecto la primera)'),
+      conjuro: z.string().max(60).optional().describe('id del conjuro para ataque_conjuro'),
+      objetivo: z.string().max(40).optional().describe('id del monstruo atacado (m1, m2…)'),
+      cd: z.number().int().min(1).max(30).optional().describe('Dificultad: 10 fácil, 15 media, 20 difícil'),
+      modo: Modo,
+      motivo: z.string().trim().min(1).max(120),
+    }),
+    aplicar(ctx, a) {
+      const pj = buscarPJ(ctx, a.personaje);
+      const jugador = jugadorDe(ctx, pj);
+      if (jugador?.ausente) falla(`${pj.personaje.nombre} está ausente (en segundo plano): no le pidas tiradas.`);
+      if (ctx.estado.tiradasPendientes.some((t) => t.personajeId === pj.id)) falla(`${pj.personaje.nombre} ya tiene una tirada pendiente.`);
+      if ((a.tipo === 'prueba' && !a.habilidad && !a.caracteristica) || (a.tipo === 'salvacion' && !a.caracteristica))
+        falla(a.tipo === 'prueba' ? 'Indica habilidad o característica' : 'Indica la característica de la salvación');
+      if ((a.tipo === 'prueba' || a.tipo === 'salvacion') && !a.cd) falla('Indica la CD');
+      if (a.tipo === 'ataque' || a.tipo === 'ataque_conjuro') {
+        if (!a.objetivo) falla('Indica el objetivo (id del monstruo)');
+        const m = buscarMonstruo(ctx, a.objetivo!);
+        if (m.pv <= 0) falla(`${m.nombre} ya está fuera de combate`);
+        a.objetivo = m.id;
+      }
+      if (a.tipo === 'ataque_conjuro') {
+        const p = pj.personaje;
+        if (!a.conjuro || ![...p.trucos, ...p.conjuros].includes(a.conjuro)) falla(`${p.nombre} no conoce ese conjuro. Conoce: ${[...p.trucos, ...p.conjuros].join(', ')}`);
+      }
+      const base = { tipo: a.tipo, habilidad: a.habilidad, caracteristica: a.caracteristica, arma: a.arma, conjuro: a.conjuro };
+      const info = bonoDeTirada(pj.personaje, base);
+      const etiqueta = `Tira ${info.nombre.charAt(0).toUpperCase()}${info.nombre.slice(1)}`;
+      const t: TiradaPendiente = {
+        id: `t-${randomUUID().slice(0, 8)}`,
+        personajeId: pj.id,
+        jugadorId: pj.jugadorId,
+        nombre: pj.personaje.nombre,
+        ...base,
+        objetivo: a.objetivo,
+        cd: a.cd,
+        modo: a.modo,
+        motivo: a.motivo,
+        etiqueta,
+        bono: info.bono,
+      };
+      ctx.estado.tiradasPendientes.push(t);
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🎲 El DM pide a ${pj.personaje.nombre}: ${info.nombre} (${conSigno(info.bono)})${a.cd ? `, CD ${a.cd}` : ''}${a.modo !== 'normal' ? `, con ${a.modo}` : ''}.` });
+      return `Tirada pedida a ${pj.personaje.nombre} (${NOMBRE_TIPO[a.tipo]}: ${info.nombre}). Termina tu narración sin contar el resultado: el servidor te lo dará.`;
+    },
+  }),
+
+  h({
+    nombre: 'tirar_dm',
+    descripcion:
+      'Tirada del DM hecha por el servidor. tipo "ataque": un monstruo ataca a un personaje con una de sus acciones (el servidor tira ataque y daño y aplica el daño). tipo "salvacion": un monstruo hace una salvación. tipo "libre": cualquier tirada (puede ser secreta).',
+    esquema: z.object({
+      tipo: z.enum(['ataque', 'salvacion', 'libre']),
+      monstruo: z.string().max(40).optional().describe('id del monstruo (m1…)'),
+      accion: z.string().max(60).optional().describe('Nombre de la acción de ataque del monstruo, p. ej. "Cimitarra"'),
+      objetivo: z.string().max(60).optional().describe('Personaje atacado'),
+      caracteristica: CarZ.optional(),
+      cd: z.number().int().min(1).max(30).optional(),
+      dados: Dados.optional().describe('Para tirada libre, p. ej. "1d20+2"'),
+      modo: Modo,
+      motivo: z.string().max(120).default(''),
+      secreta: z.boolean().default(false),
+    }),
+    aplicar(ctx, a) {
+      if (a.tipo === 'ataque') {
+        if (!a.monstruo || !a.accion || !a.objetivo) falla('Para un ataque indica monstruo, accion y objetivo');
+        const m = buscarMonstruo(ctx, a.monstruo!);
+        if (m.pv <= 0) falla(`${m.nombre} está fuera de combate`);
+        const ficha = monstruoPorId.get(m.monstruoId)!;
+        const accion = ficha.acciones.find((x) => normalizar(x.nombre).startsWith(normalizar(a.accion!)));
+        if (!accion?.ataque) falla(`${m.nombre} no tiene un ataque «${a.accion}». Ataques: ${ficha.acciones.filter((x) => x.ataque).map((x) => x.nombre).join(', ')}`);
+        const pj = buscarPJ(ctx, a.objetivo!);
+        const ca = calcular(pj.personaje).ca;
+        const r = tirar({ cantidad: 1, caras: 20, modificador: accion!.ataque!.bono, modo: a.modo }, ctx.azar, true);
+        const impacta = !r.natural1 && (r.natural20 || r.total >= ca);
+        let texto = `${m.nombre} — ${accion!.nombre} contra ${pj.personaje.nombre}: ${r.texto} vs CA ${ca} → ${r.natural20 ? '¡CRÍTICO!' : impacta ? 'impacta' : 'falla'}.`;
+        if (impacta) {
+          const d = tirarFormula(accion!.ataque!.dano, ctx.azar, r.natural20);
+          texto += ` Daño ${d.texto} ${accion!.ataque!.tipoDano}. ${danarPJ(pj, d.total)}`;
+        }
+        ctx.publicar({ tipo: 'tirada', autor: m.nombre, texto, tirada: { ...r, etiqueta: `${accion!.nombre} → ${pj.personaje.nombre}`, exito: impacta } });
+        return texto;
+      }
+      if (a.tipo === 'salvacion') {
+        if (!a.monstruo || !a.caracteristica || !a.cd) falla('Para una salvación indica monstruo, caracteristica y cd');
+        const m = buscarMonstruo(ctx, a.monstruo!);
+        const ficha = monstruoPorId.get(m.monstruoId)!;
+        const bono = modificador(ficha.caracteristicas[a.caracteristica!]);
+        const r = tirar({ cantidad: 1, caras: 20, modificador: bono, modo: a.modo }, ctx.azar, true);
+        const exito = r.total >= a.cd!;
+        const texto = `${m.nombre} — salvación de ${NOMBRE_CAR[a.caracteristica!]} (CD ${a.cd}): ${r.texto} → ${exito ? 'ÉXITO' : 'FALLO'}.`;
+        ctx.publicar({ tipo: 'tirada', autor: m.nombre, texto, tirada: { ...r, etiqueta: `Salvación de ${NOMBRE_CAR[a.caracteristica!]}`, cd: a.cd, exito } });
+        return texto;
+      }
+      if (!a.dados) falla('Para una tirada libre indica dados, p. ej. "1d20+3"');
+      let r: { total: number; texto: string };
+      try {
+        r = tirarFormula(a.dados!, ctx.azar);
+      } catch (e) {
+        return falla((e as Error).message);
+      }
+      const texto = `${a.motivo || 'Tirada del DM'}: ${a.dados} → ${r.texto}`;
+      if (!a.secreta) ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🎲 ${texto}` });
+      return `${texto}${a.secreta ? ' (secreta: los jugadores no la ven)' : ''}`;
+    },
+  }),
+
+  h({
+    nombre: 'aplicar_dano',
+    descripcion: 'Aplica daño a un personaje o monstruo. Usa "dados" para que el servidor tire el daño (trampas, conjuros, caídas). "cantidad" solo para cantidades fijas que no dependen de dados.',
+    esquema: z.object({
+      objetivo: Nombre,
+      dados: Dados.optional(),
+      cantidad: z.number().int().min(1).max(200).optional(),
+      mitad: z.boolean().default(false).describe('true si superó una salvación que reduce el daño a la mitad'),
+      tipoDano: z.string().max(20).default(''),
+      motivo: z.string().max(120).default(''),
+    }),
+    aplicar(ctx, a) {
+      if ((a.dados ? 1 : 0) + (a.cantidad ? 1 : 0) !== 1) falla('Indica dados o cantidad (solo uno)');
+      let total = a.cantidad ?? 0;
+      let detalle = `${total}`;
+      if (a.dados) {
+        try {
+          const r = tirarFormula(a.dados, ctx.azar);
+          total = r.total;
+          detalle = `${a.dados}: ${r.texto}`;
+        } catch (e) {
+          falla((e as Error).message);
+        }
+      }
+      if (a.mitad) total = Math.floor(total / 2);
+      const o = buscarObjetivo(ctx, a.objetivo);
+      const res = o.tipo === 'pj' ? danarPJ(o.pj, total) : danarMonstruo(o.m, total);
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💥 ${a.motivo ? `${a.motivo}: ` : ''}${detalle}${a.mitad ? ' (mitad)' : ''} ${a.tipoDano}. ${res}` });
+      return res;
+    },
+  }),
+
+  h({
+    nombre: 'curar',
+    descripcion: 'Cura a un personaje o monstruo. Usa "dados" para curaciones con dados (conjuros, pociones: p. ej. "1d8+3"). "cantidad" para curaciones fijas.',
+    esquema: z.object({
+      objetivo: Nombre,
+      dados: Dados.optional(),
+      cantidad: z.number().int().min(1).max(200).optional(),
+      temporales: z.boolean().default(false).describe('true si son puntos de golpe temporales'),
+      motivo: z.string().max(120).default(''),
+    }),
+    aplicar(ctx, a) {
+      if ((a.dados ? 1 : 0) + (a.cantidad ? 1 : 0) !== 1) falla('Indica dados o cantidad (solo uno)');
+      let total = a.cantidad ?? 0;
+      if (a.dados) {
+        try {
+          total = tirarFormula(a.dados, ctx.azar).total;
+        } catch (e) {
+          falla((e as Error).message);
+        }
+      }
+      const o = buscarObjetivo(ctx, a.objetivo);
+      let res: string;
+      if (o.tipo === 'monstruo') {
+        o.m.pv = Math.min(o.m.pvMax, o.m.pv + total);
+        o.m.condiciones = o.m.condiciones.filter((c) => c !== 'muerto');
+        res = `${o.m.nombre} recupera ${total} PG: PV ${o.m.pv}/${o.m.pvMax}.`;
+      } else if (a.temporales) {
+        const e = estadoPJ(o.pj.personaje);
+        e.pvTemp = Math.max(e.pvTemp, total);
+        res = `${o.pj.personaje.nombre} tiene ${e.pvTemp} PG temporales.`;
+      } else res = curarPJ(o.pj, total);
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💚 ${a.motivo ? `${a.motivo}: ` : ''}${a.dados ? `${a.dados} → ` : ''}${res}` });
+      return res;
+    },
+  }),
+
+  h({
+    nombre: 'poner_condicion',
+    descripcion: 'Pone una condición (estado) a un personaje o monstruo.',
+    esquema: z.object({ objetivo: Nombre, condicion: z.enum(CONDICIONES) }),
+    aplicar(ctx, a) {
+      const o = buscarObjetivo(ctx, a.objetivo);
+      const lista = o.tipo === 'pj' ? estadoPJ(o.pj.personaje).condiciones : o.m.condiciones;
+      if (!lista.includes(a.condicion)) lista.push(a.condicion);
+      const nombre = o.tipo === 'pj' ? o.pj.personaje.nombre : o.m.nombre;
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `⚠️ ${nombre} queda ${a.condicion}.` });
+      return `${nombre}: ${lista.join(', ')}`;
+    },
+  }),
+
+  h({
+    nombre: 'quitar_condicion',
+    descripcion: 'Quita una condición a un personaje o monstruo.',
+    esquema: z.object({ objetivo: Nombre, condicion: z.enum(CONDICIONES) }),
+    aplicar(ctx, a) {
+      const o = buscarObjetivo(ctx, a.objetivo);
+      const nombre = o.tipo === 'pj' ? o.pj.personaje.nombre : o.m.nombre;
+      const lista = o.tipo === 'pj' ? estadoPJ(o.pj.personaje).condiciones : o.m.condiciones;
+      if (!lista.includes(a.condicion)) falla(`${nombre} no está ${a.condicion}`);
+      if (a.condicion === 'inconsciente' && o.tipo === 'pj' && (o.pj.personaje.estado?.pv ?? 0) === 0)
+        falla(`${nombre} está a 0 PG: para despertarlo hay que curarlo`);
+      const nueva = lista.filter((c) => c !== a.condicion);
+      if (o.tipo === 'pj') estadoPJ(o.pj.personaje).condiciones = nueva;
+      else o.m.condiciones = nueva;
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `✅ ${nombre} ya no está ${a.condicion}.` });
+      return `${nombre}: ${nueva.join(', ') || 'sin condiciones'}`;
+    },
+  }),
+
+  h({
+    nombre: 'dar_objeto',
+    descripcion: 'Da un objeto a un personaje (tesoros, objetos encontrados o comprados).',
+    esquema: z.object({
+      personaje: Nombre,
+      nombre: z.string().trim().min(1).max(60),
+      cantidad: z.number().int().min(1).max(100).default(1),
+      descripcion: z.string().max(300).optional(),
+    }),
+    aplicar(ctx, a) {
+      const pj = buscarPJ(ctx, a.personaje);
+      const n = normalizar(a.nombre);
+      const idCatalogo = [...armaPorId.keys(), ...armaduraPorId.keys(), ...objetoPorId.keys()].find((id) => id === a.nombre || normalizar(nombreObjeto(id)!) === n);
+      const ya = pj.personaje.equipo.find((o) => (idCatalogo ? o.id === idCatalogo : normalizar(o.nombre) === n));
+      if (ya) ya.cantidad += a.cantidad;
+      else
+        pj.personaje.equipo.push({
+          id: idCatalogo ?? `x-${n.replace(/[^a-z0-9]+/g, '-').slice(0, 50)}`,
+          nombre: idCatalogo ? nombreObjeto(idCatalogo)! : a.nombre,
+          cantidad: a.cantidad,
+          ...(a.descripcion ? { descripcion: a.descripcion } : {}),
+        });
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🎁 ${pj.personaje.nombre} obtiene ${a.cantidad > 1 ? `${a.cantidad} × ` : ''}${a.nombre}.` });
+      return `${pj.personaje.nombre} ahora tiene ${a.nombre} (×${(ya?.cantidad ?? a.cantidad)}).`;
+    },
+  }),
+
+  h({
+    nombre: 'quitar_objeto',
+    descripcion: 'Quita un objeto del inventario de un personaje (se gasta, se pierde, se entrega).',
+    esquema: z.object({ personaje: Nombre, nombre: z.string().trim().min(1).max(60), cantidad: z.number().int().min(1).max(100).default(1) }),
+    aplicar(ctx, a) {
+      const pj = buscarPJ(ctx, a.personaje);
+      const n = normalizar(a.nombre);
+      const i = pj.personaje.equipo.findIndex((o) => o.id === a.nombre || normalizar(o.nombre) === n);
+      if (i < 0) falla(`${pj.personaje.nombre} no tiene «${a.nombre}». Tiene: ${pj.personaje.equipo.map((o) => o.nombre).join(', ')}`);
+      const o = pj.personaje.equipo[i];
+      if (o.cantidad < a.cantidad) falla(`${pj.personaje.nombre} solo tiene ${o.cantidad} de «${o.nombre}»`);
+      o.cantidad -= a.cantidad;
+      if (o.cantidad === 0) pj.personaje.equipo.splice(i, 1);
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `📦 ${pj.personaje.nombre} pierde ${a.cantidad > 1 ? `${a.cantidad} × ` : ''}${o.nombre}.` });
+      return `Hecho. Le quedan ${o.cantidad}.`;
+    },
+  }),
+
+  h({
+    nombre: 'dar_oro',
+    descripcion: 'Suma (o resta, con cantidad negativa) monedas de oro a un personaje, o al grupo repartido en partes iguales.',
+    esquema: z.object({ personaje: z.string().max(60).optional().describe('Omitir para repartir entre todo el grupo'), cantidad: z.number().int().min(-10000).max(10000) }),
+    aplicar(ctx, a) {
+      if (a.cantidad === 0) falla('La cantidad no puede ser 0');
+      const destino = a.personaje ? [buscarPJ(ctx, a.personaje)] : ctx.personajes.filter((p) => !jugadorDe(ctx, p)?.ausente);
+      const parte = a.personaje ? a.cantidad : Math.trunc(a.cantidad / destino.length);
+      if (parte === 0) falla('No alcanza para repartir');
+      for (const pj of destino) if (pj.personaje.oro + parte < 0) falla(`${pj.personaje.nombre} solo tiene ${pj.personaje.oro} po`);
+      for (const pj of destino) pj.personaje.oro += parte;
+      const texto = destino.map((p) => `${p.personaje.nombre}: ${p.personaje.oro} po`).join(', ');
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🪙 ${parte > 0 ? '+' : ''}${parte} po ${destino.length > 1 ? 'para cada uno' : `para ${destino[0].personaje.nombre}`}.` });
+      return texto;
+    },
+  }),
+
+  h({
+    nombre: 'iniciar_combate',
+    descripcion: 'Empieza un combate (o añade refuerzos): crea monstruos del catálogo y el servidor tira la iniciativa de todos.',
+    esquema: z.object({
+      monstruos: z
+        .array(z.object({ id: z.string().max(40).describe('id del catálogo, p. ej. "goblin"'), cantidad: z.number().int().min(1).max(8).default(1), nombre: z.string().max(40).optional() }))
+        .min(1)
+        .max(6),
+    }),
+    aplicar(ctx, a) {
+      const e = ctx.estado;
+      const nuevos: MonstruoEnJuego[] = [];
+      for (const g of a.monstruos) {
+        const ficha = monstruoPorId.get(g.id) ?? falla(`No existe el monstruo «${g.id}» en el catálogo. Usa uno de: ${[...monstruoPorId.keys()].join(', ')}`);
+        for (let i = 1; i <= g.cantidad; i++) {
+          nuevos.push({
+            id: `m${e.siguienteMonstruo++}`,
+            monstruoId: ficha!.id,
+            nombre: `${g.nombre ?? ficha!.nombre}${g.cantidad > 1 ? ` ${i}` : ''}`,
+            pv: ficha!.pv,
+            pvMax: ficha!.pv,
+            ca: ficha!.ca,
+            condiciones: [],
+          });
+        }
+      }
+      e.monstruos.push(...nuevos);
+      const ini = (mod: number) => ctx.azar(20) + mod;
+      const entradas = nuevos.map((m) => ({ id: m.id, tipo: 'monstruo' as const, nombre: m.nombre, iniciativa: ini(modificador(monstruoPorId.get(m.monstruoId)!.caracteristicas.des)) }));
+      if (!e.combate) {
+        const pjs = ctx.personajes
+          .filter((p) => !jugadorDe(ctx, p)?.ausente)
+          .map((p) => ({ id: p.id, tipo: 'pj' as const, nombre: p.personaje.nombre, iniciativa: ini(calcular(p.personaje).iniciativa) }));
+        const orden = [...pjs, ...entradas].sort((x, y) => y.iniciativa - x.iniciativa || (x.tipo === 'pj' ? -1 : 1));
+        e.combate = { ronda: 1, turno: 0, orden };
+      } else {
+        const actual = e.combate.orden[e.combate.turno];
+        e.combate.orden = [...e.combate.orden, ...entradas].sort((x, y) => y.iniciativa - x.iniciativa || (x.tipo === 'pj' ? -1 : 1));
+        e.combate.turno = e.combate.orden.indexOf(actual);
+      }
+      const orden = e.combate.orden.map((x) => `${x.nombre} (${x.iniciativa})`).join(' → ');
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `⚔️ ¡Combate! Iniciativa: ${orden}` });
+      return `Combate en marcha. Orden: ${orden}. Turno de ${e.combate.orden[e.combate.turno].nombre}. Monstruos: ${nuevos.map((m) => `${m.id}=${m.nombre} (CA ${m.ca}, PV ${m.pv})`).join(', ')}.`;
+    },
+  }),
+
+  h({
+    nombre: 'terminar_combate',
+    descripcion: 'Termina el combate (enemigos derrotados, huida o rendición). Retira a los monstruos de la escena.',
+    esquema: z.object({ motivo: z.string().max(120).default('') }),
+    aplicar(ctx, a) {
+      if (!ctx.estado.combate) falla('No hay combate en curso');
+      ctx.estado.combate = null;
+      ctx.estado.monstruos = [];
+      ctx.estado.tiradasPendientes = ctx.estado.tiradasPendientes.filter((t) => t.tipo !== 'ataque' && t.tipo !== 'ataque_conjuro');
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🏳️ Fin del combate.${a.motivo ? ` ${a.motivo}` : ''}` });
+      return 'Combate terminado.';
+    },
+  }),
+
+  h({
+    nombre: 'siguiente_turno',
+    descripcion: 'Avanza al siguiente en el orden de iniciativa (salta a los derrotados y ausentes). Si toca a un monstruo, resuelve su turno con tirar_dm.',
+    esquema: z.object({}),
+    aplicar(ctx) {
+      const c = ctx.estado.combate ?? falla('No hay combate en curso');
+      const vivo = (x: (typeof c.orden)[number]) => {
+        if (x.tipo === 'monstruo') return (ctx.estado.monstruos.find((m) => m.id === x.id)?.pv ?? 0) > 0;
+        const pj = ctx.personajes.find((p) => p.id === x.id);
+        return !!pj && !jugadorDe(ctx, pj)?.ausente;
+      };
+      if (!c!.orden.some(vivo)) falla('No queda nadie en pie en el combate: termínalo');
+      do {
+        c!.turno++;
+        if (c!.turno >= c!.orden.length) {
+          c!.turno = 0;
+          c!.ronda++;
+        }
+      } while (!vivo(c!.orden[c!.turno]));
+      const x = c!.orden[c!.turno];
+      const quien = x.tipo === 'pj' ? `${x.nombre} (personaje: espera su acción)` : `${x.nombre} [${x.id}] (monstruo: resuélvelo tú)`;
+      return `Ronda ${c!.ronda}. Turno de ${quien}.`;
+    },
+  }),
+
+  h({
+    nombre: 'mostrar_imagen',
+    descripcion: 'Muestra a todos una imagen de la biblioteca de la campaña por su id.',
+    esquema: z.object({ id: z.string().max(40) }),
+    aplicar(ctx, a) {
+      const img = ctx.imagenes.find((i) => i.id === a.id) ?? falla(ctx.imagenes.length ? `No existe la imagen ${a.id}` : 'La biblioteca está vacía: usa pedir_imagen');
+      ctx.estado.escena.imagenId = img!.id;
+      return `Mostrando «${img!.nombre}».`;
+    },
+  }),
+
+  h({
+    nombre: 'pedir_imagen',
+    descripcion: 'Sugiere al grupo subir una imagen que vendría bien (un mapa, un personaje, un lugar). No bloquea el juego.',
+    esquema: z.object({ tipo: z.enum(['personaje', 'mapa', 'objeto', 'lugar', 'criatura']), descripcion: z.string().trim().min(1).max(160) }),
+    aplicar(ctx, a) {
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🖼️ Al DM le vendría bien una imagen (${a.tipo}): ${a.descripcion}. Si tienen una, súbanla a la biblioteca.` });
+      return 'Sugerencia enviada.';
+    },
+  }),
+
+  h({
+    nombre: 'cambiar_escena',
+    descripcion: 'Cambia el lugar actual, el objetivo del grupo y opcionalmente la imagen o mapa de la escena.',
+    esquema: z.object({ lugar: z.string().trim().min(1).max(80), objetivo: z.string().max(160).default(''), imagen: z.string().max(40).optional() }),
+    aplicar(ctx, a) {
+      if (a.imagen && !ctx.imagenes.some((i) => i.id === a.imagen)) falla(`No existe la imagen ${a.imagen}`);
+      ctx.estado.escena = { lugar: a.lugar, objetivo: a.objetivo, ...(a.imagen ? { imagenId: a.imagen } : {}) };
+      return `Escena: ${a.lugar}.`;
+    },
+  }),
+
+  h({
+    nombre: 'anotar_diario',
+    descripcion: 'Guarda en el diario del grupo una pista, un personaje importante o una misión.',
+    esquema: z.object({ tipo: z.enum(['pista', 'personaje', 'mision']), texto: z.string().trim().min(1).max(200) }),
+    aplicar(ctx, a) {
+      if (ctx.estado.diario.some((d) => normalizar(d.texto) === normalizar(a.texto))) return 'Ya estaba anotado.';
+      ctx.estado.diario.push({ tipo: a.tipo, texto: a.texto });
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `📜 Diario (${a.tipo === 'mision' ? 'misión' : a.tipo}): ${a.texto}` });
+      return 'Anotado.';
+    },
+  }),
+
+  h({
+    nombre: 'dar_experiencia',
+    descripcion: 'Da puntos de experiencia (PX) por superar retos. Si no indicas personajes, se da a todo el grupo presente.',
+    esquema: z.object({ cantidad: z.number().int().min(1).max(5000), personajes: z.array(Nombre).max(6).optional(), motivo: z.string().max(120).default('') }),
+    aplicar(ctx, a) {
+      const destino = a.personajes?.length ? a.personajes.map((n) => buscarPJ(ctx, n)) : ctx.personajes.filter((p) => !jugadorDe(ctx, p)?.ausente);
+      const suben: string[] = [];
+      for (const pj of destino) {
+        const p = pj.personaje;
+        p.xp += a.cantidad;
+        if (p.nivel < 5 && p.xp >= XP_POR_NIVEL[p.nivel]) suben.push(p.nombre);
+      }
+      ctx.publicar({
+        tipo: 'sistema',
+        autor: 'DM',
+        texto: `⭐ +${a.cantidad} PX${a.motivo ? ` (${a.motivo})` : ''} para ${destino.map((p) => p.personaje.nombre).join(', ')}.${suben.length ? ` ¡${suben.join(' y ')} puede${suben.length > 1 ? 'n' : ''} subir de nivel!` : ''}`,
+      });
+      return destino.map((p) => `${p.personaje.nombre}: ${p.personaje.xp} PX`).join(', ') + (suben.length ? `. Pueden subir de nivel: ${suben.join(', ')}` : '');
+    },
+  }),
+
+  h({
+    nombre: 'usar_recurso',
+    descripcion: 'Gasta un recurso limitado de un personaje: un espacio de conjuro al lanzar un conjuro de nivel 1+ (espacio-1, espacio-2, espacio-3), furia, ki, inspiracion, tomar-aliento, accion-subita, canalizar-divinidad, forma-salvaje, imponer-manos (PG de la reserva) o puntos-hechiceria.',
+    esquema: z.object({ personaje: Nombre, recurso: z.enum(Object.keys(NOMBRE_RECURSO) as [string, ...string[]]), cantidad: z.number().int().min(1).max(50).default(1) }),
+    aplicar(ctx, a) {
+      const pj = buscarPJ(ctx, a.personaje);
+      const p = pj.personaje;
+      const max = recursosMaximos(p)[a.recurso] ?? falla(`${p.nombre} no tiene ${NOMBRE_RECURSO[a.recurso]}. Tiene: ${Object.keys(recursosMaximos(p)).join(', ') || 'nada'}`);
+      const usado = recursoUsado(p, a.recurso);
+      if (usado + a.cantidad > max!) falla(`${p.nombre} no tiene suficiente ${NOMBRE_RECURSO[a.recurso]}: le quedan ${max! - usado} de ${max}.`);
+      const e = estadoPJ(p);
+      const m = a.recurso.match(/^espacio-(\d)$/);
+      if (m) {
+        const i = Number(m[1]) - 1;
+        while (e.espaciosUsados.length <= i) e.espaciosUsados.push(0);
+        e.espaciosUsados[i] += a.cantidad;
+      } else e.recursos[a.recurso] = usado + a.cantidad;
+      return `${p.nombre} gasta ${a.cantidad} de ${NOMBRE_RECURSO[a.recurso]}: le quedan ${max! - usado - a.cantidad}.`;
+    },
+  }),
+
+  h({
+    nombre: 'descansar',
+    descripcion: 'El grupo descansa. Corto (1 hora): cada herido gasta un Dado de Golpe y recupera algunos recursos. Largo (8 horas): recupera toda la vida, los espacios de conjuro y los recursos.',
+    esquema: z.object({ tipo: z.enum(['corto', 'largo']) }),
+    aplicar(ctx, a) {
+      if (ctx.estado.combate) falla('No se puede descansar en pleno combate');
+      const lineas: string[] = [];
+      for (const pj of ctx.personajes) {
+        const p = pj.personaje;
+        const e = estadoPJ(p);
+        const hoja = calcular(p);
+        if (a.tipo === 'largo') {
+          e.pv = hoja.pvMax;
+          e.pvTemp = 0;
+          e.espaciosUsados = [];
+          e.recursos = {};
+          e.dadosGolpeUsados = Math.max(0, e.dadosGolpeUsados - Math.max(1, Math.floor(p.nivel / 2)));
+          e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente');
+          e.salvacionesMuerte = { exitos: 0, fallos: 0 };
+          lineas.push(`${p.nombre}: PV ${e.pv}/${hoja.pvMax}`);
+        } else {
+          for (const r of RECURSOS_DESCANSO_CORTO) delete e.recursos[r];
+          if (p.clase === 'brujo') e.espaciosUsados = [];
+          if (p.clase === 'bardo' && p.nivel >= 5) delete e.recursos.inspiracion;
+          if (e.pv < hoja.pvMax && e.dadosGolpeUsados < p.nivel) {
+            const cura = Math.max(1, ctx.azar(hoja.dadoGolpe) + hoja.mods.con);
+            e.dadosGolpeUsados++;
+            lineas.push(`${p.nombre} gasta un Dado de Golpe: ${curarPJ(pj, cura)}`);
+          } else lineas.push(`${p.nombre}: PV ${e.pv}/${hoja.pvMax}`);
+        }
+      }
+      const texto = `${a.tipo === 'largo' ? '🌙 Descanso largo' : '☕ Descanso corto'}. ${lineas.join(' · ')}`;
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto });
+      return texto;
+    },
+  }),
+];
+
+export const herramientaPorNombre = new Map(HERRAMIENTAS.map((x) => [x.nombre, x]));
+
+/** Definiciones en formato OpenAI (JSON Schema generado desde Zod). */
+export const DEFINICIONES: DefinicionHerramienta[] = HERRAMIENTAS.map((x) => {
+  const { $schema: _s, ...parametros } = z.toJSONSchema(x.esquema, { io: 'input' }) as Record<string, unknown>;
+  return { type: 'function', function: { name: x.nombre, description: x.descripcion, parameters: parametros } };
+});
+
+/** Valida y aplica una llamada de la IA. Lanza ErrorHerramienta si algo no cuadra. */
+export function ejecutar(ctx: Contexto, nombre: string, argumentos: string): string {
+  const herr = herramientaPorNombre.get(nombre) ?? falla(`No existe la herramienta «${nombre}»`);
+  let datos: unknown;
+  try {
+    datos = argumentos.trim() ? JSON.parse(argumentos) : {};
+  } catch {
+    falla('Los argumentos no son JSON válido');
+  }
+  const r = herr!.esquema.safeParse(datos);
+  if (!r.success) falla(`Argumentos inválidos: ${r.error.issues.map((i) => `${i.path.join('.') || '(raíz)'}: ${i.message}`).join('; ')}`);
+  return herr!.aplicar(ctx, r.data);
+}

@@ -15,7 +15,21 @@ cp .env.example .env    # en Windows: copy .env.example .env
 npm run dev
 ```
 
-Abre http://localhost:3000, escribe la contraseña y crea una campaña.
+Abre http://localhost:3000, escribe la contraseña y crea una campaña (o una «Partida rápida»).
+
+## IA (Dungeon Master)
+
+Por defecto `LLM_PROVIDER=mock`: un DM simulado que no gasta nada (útil para probar). Para jugar en serio con DeepSeek, en `.env`:
+
+```
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://api.deepseek.com
+LLM_MODEL=deepseek-flash
+LLM_API_KEY=tu-clave
+MAX_USD_MES=3
+```
+
+La clave solo vive en el servidor. El costo estimado se ve arriba en la mesa; al llegar a `MAX_USD_MES` el DM se pausa con aviso. Una sesión de 3 horas cuesta del orden de US$0.20–0.30.
 
 - `npm test` — pruebas
 - `npm run build && npm start` — modo producción

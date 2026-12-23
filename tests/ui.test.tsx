@@ -54,3 +54,60 @@ describe('pantallas del personaje', () => {
     expect(html.match(/Dorna|Breña|Aelith|Grusha|Zarel|Tob/g)?.length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('pantalla de juego', async () => {
+  const { EstadoJuego } = await import('../src/shared/juego');
+  const { Grupo } = await import('../src/client/components/Grupo');
+  const { BarraAcciones } = await import('../src/client/components/BarraAcciones');
+  const { Chat } = await import('../src/client/components/Chat');
+  const { Conjuros, Diario, Inventario } = await import('../src/client/components/Paneles');
+  const { Anfitrion } = await import('../src/client/components/Anfitrion');
+  type EstadoSala = import('../src/shared/types').EstadoSala;
+
+  const personajes = pregenerados.slice(0, 3).map((x, i) => ({ id: `p${i}`, jugadorId: `j${i}`, personaje: Personaje.parse(x.personaje) }));
+  const ok = async () => ({ ok: true as const });
+  const estado = (juego: object = {}): EstadoSala => ({
+    campana: { id: 'c', nombre: 'Prueba', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
+    yo: 'j0',
+    jugadores: ['Ana', 'Beto', 'Caro'].map((nombre, i) => ({ id: `j${i}`, nombre, color: '#fff', anfitrion: i === 0, ausente: false, conectado: true })),
+    personajes,
+    mensajes: [
+      { id: 1, tipo: 'narracion', autorId: null, autor: 'DM', texto: 'Llueve.', creado: '' },
+      { id: 2, tipo: 'jugador', autorId: 'j1', autor: 'Beto', texto: 'Corro', accion: true, personaje: 'Tobi', creado: '' },
+      { id: 3, tipo: 'jugador', autorId: 'j2', autor: 'Caro', texto: 'jaja', ooc: true, creado: '' },
+    ],
+    juego: EstadoJuego.parse({ iniciada: true, sugerencias: ['Huir', 'Pelear', 'Hablar'], ...juego }),
+    pausada: false,
+    gasto: { campana: 0.01, mes: 0.2, tope: 3 },
+  });
+  const barra = (e: EstadoSala) =>
+    renderToString(<BarraAcciones estado={e} esAnfitrion tengoPersonaje accion={ok} tirarPendiente={ok} forzar={ok} reintentar={ok} iniciar={ok} />).replace(/<!-- -->/g, '');
+
+  it('barra de acciones: sugerencias, tirada pedida, errores y espera', () => {
+    expect(barra(estado())).toContain('Huir');
+    const conTirada = estado({
+      tiradasPendientes: [{ id: 't1', personajeId: 'p0', jugadorId: 'j0', nombre: 'Breña', tipo: 'prueba', modo: 'normal', motivo: 'x', etiqueta: 'Tira Percepción', bono: 3, cd: 12 }],
+    });
+    expect(barra(conTirada)).toContain('Tira Percepción (+3)');
+    expect(barra(estado({ dm: 'error', error: 'error 503' }))).toContain('Reintentar');
+    expect(barra(estado({ iniciada: false }))).toContain('Empezar aventura');
+    expect(barra(estado({ acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'Breña', texto: 'x' }] }))).toMatch(/Esperando a Beto, Caro/);
+  });
+
+  it('grupo con combate, chat con narración en vivo y paneles', () => {
+    const e = estado({
+      monstruos: [{ id: 'm1', monstruoId: 'goblin', nombre: 'Goblin', pv: 3, pvMax: 7, ca: 15, condiciones: [] }],
+      combate: { ronda: 2, turno: 1, orden: [{ id: 'p0', tipo: 'pj', nombre: 'Breña', iniciativa: 15 }, { id: 'm1', tipo: 'monstruo', nombre: 'Goblin', iniciativa: 12 }] },
+      diario: [{ tipo: 'pista', texto: 'Huellas pequeñas' }],
+    });
+    expect(renderToString(<Grupo estado={e} />)).toContain('ronda <!-- -->2');
+    const chat = renderToString(<Chat mensajes={e.mensajes} jugadores={e.jugadores} nuevosDesde={0} parcial={'El goblin cae.\nSUGERENCIAS:\n- x'} />);
+    expect(chat).toContain('El goblin cae.');
+    expect(chat).not.toContain('SUGERENCIAS');
+    expect(chat).toContain('fuera del juego');
+    expect(renderToString(<Diario juego={e.juego} />)).toContain('Huellas pequeñas');
+    expect(renderToString(<Inventario p={personajes[0].personaje} />)).toContain('Cota de malla');
+    expect(renderToString(<Conjuros p={Personaje.parse(pregenerados.find((x) => x.id === 'aelith')!.personaje)} />)).toContain('Proyectil mágico');
+    expect(renderToString(<Anfitrion estado={e} anfitrion={ok} cerrar={() => {}} />)).toContain('Deshacer último turno');
+  });
+});
