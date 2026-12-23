@@ -1,0 +1,112 @@
+import { useRef, useState } from 'react';
+import pregenerados from '../../../content/pregenerados.json';
+import { clasePorId, razaPorId } from '../../shared/contenido';
+import { Personaje } from '../../shared/personaje';
+import { api, navegar } from '../api';
+import { AvisoError, Boton } from '../ui';
+import { Hoja, Retrato } from './Hoja';
+
+const PREGENERADOS = pregenerados as { id: string; resumen: string; personaje: { nombre: string; raza: string; subraza?: string; clase: string } }[];
+
+function descargar(p: Personaje) {
+  const { estado: _estado, ...limpio } = p;
+  const blob = new Blob([JSON.stringify(limpio, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${p.nombre.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'personaje'}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Pestaña "Mi hoja": la hoja, o las formas de conseguir un personaje. */
+export function MiPersonaje({ campanaId, personaje }: { campanaId: string; personaje?: Personaje }) {
+  const archivo = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function importar(f: File) {
+    setError(null);
+    try {
+      const datos = JSON.parse(await f.text());
+      const r = Personaje.safeParse(datos);
+      if (!r.success) throw new Error('Ese archivo no parece un personaje de esta mesa');
+      navegar(`/c/${campanaId}/personaje`, { importado: r.data });
+    } catch (e) {
+      setError(e instanceof SyntaxError ? 'El archivo no es un JSON válido' : (e as Error).message);
+    }
+  }
+
+  const botonImportar = (
+    <>
+      <input ref={archivo} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
+      <Boton variante="secundario" onClick={() => archivo.current?.click()}>
+        Importar JSON
+      </Boton>
+    </>
+  );
+
+  if (personaje) {
+    return (
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <Boton variante="secundario" onClick={() => navegar(`/c/${campanaId}/personaje`)}>
+            ✏️ Editar
+          </Boton>
+          <Boton variante="secundario" onClick={() => descargar(personaje)}>
+            Exportar JSON
+          </Boton>
+          {botonImportar}
+        </div>
+        <AvisoError texto={error} />
+        <Hoja p={personaje} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-stone-200">Aún no tienes personaje. Elige cómo empezar:</p>
+      <div className="flex flex-wrap gap-2">
+        <Boton onClick={() => navegar(`/c/${campanaId}/personaje`)}>Crear paso a paso</Boton>
+        {botonImportar}
+      </div>
+      <AvisoError texto={error} />
+      <h3 className="font-serif text-lg text-amber-200">…o elige uno listo para jugar</h3>
+      <ul className="space-y-2">
+        {PREGENERADOS.map((x) => {
+          const raza = razaPorId.get(x.personaje.raza);
+          const sub = raza?.subrazas?.find((s) => s.id === x.personaje.subraza);
+          return (
+            <li key={x.id}>
+              <button
+                type="button"
+                disabled={ocupado}
+                onClick={async () => {
+                  setOcupado(true);
+                  setError(null);
+                  try {
+                    await api(`/api/campanas/${campanaId}/personaje/pregenerado`, { id: x.id });
+                  } catch (e) {
+                    setError((e as Error).message);
+                  } finally {
+                    setOcupado(false);
+                  }
+                }}
+                className="flex w-full items-center gap-3 rounded-xl border border-stone-700 bg-stone-900 p-3 text-left hover:border-amber-400 disabled:opacity-50"
+              >
+                <Retrato nombre={x.personaje.nombre} />
+                <span>
+                  <span className="block font-semibold">{x.personaje.nombre}</span>
+                  <span className="block text-sm text-amber-200">
+                    {sub?.nombre ?? raza?.nombre} · {clasePorId.get(x.personaje.clase)?.nombre}
+                  </span>
+                  <span className="block text-sm text-stone-300">{x.resumen}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

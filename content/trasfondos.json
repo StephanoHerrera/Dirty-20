@@ -1,0 +1,126 @@
+[
+  {
+    "id": "soldado",
+    "nombre": "Soldado",
+    "resumen": "Serviste en una milicia o ejército y sabes lo que es la disciplina… y el miedo.",
+    "habilidades": ["atletismo", "intimidacion"],
+    "herramientas": ["un juego de azar"],
+    "idiomasExtra": 0,
+    "equipo": [
+      { "id": "insignia", "cantidad": 1 },
+      { "id": "dados-de-juego", "cantidad": 1 },
+      { "id": "ropa-comun", "cantidad": 1 }
+    ],
+    "oro": 10,
+    "rasgo": { "nombre": "Compañeros de armas", "texto": "Los soldados y guardias te reconocen como uno de los suyos: te dan un plato caliente, un rumor del cuartel o acceso a lugares donde un civil no entraría." },
+    "sugerencias": {
+      "personalidad": ["Siempre tengo una anécdota de campaña para cada ocasión.", "Duermo poco y con un ojo abierto.", "Hablo claro y cortante; los rodeos me desesperan.", "Bromeo cuando las cosas se ponen feas."],
+      "ideal": ["Deber: cumplo las órdenes aunque no me gusten.", "Lealtad: nadie del grupo se queda atrás.", "Gloria: quiero que mi nombre se cante en las tabernas."],
+      "vinculo": ["Busco al capitán que abandonó a mi compañía.", "Guardo la espada de un amigo que cayó en batalla.", "Le debo la vida a una curandera de mi antiguo regimiento."],
+      "defecto": ["No sé retirarme de una pelea.", "Desconfío de cualquiera que no haya combatido.", "Las pesadillas de la guerra me persiguen."]
+    }
+  },
+  {
+    "id": "erudito",
+    "nombre": "Erudito",
+    "resumen": "Pasaste años entre libros, mapas y pergaminos polvorientos.",
+    "habilidades": ["historia", "investigacion"],
+    "herramientas": [],
+    "idiomasExtra": 2,
+    "equipo": [
+      { "id": "diario", "cantidad": 1 },
+      { "id": "ropa-comun", "cantidad": 1 }
+    ],
+    "oro": 10,
+    "rasgo": { "nombre": "Sé dónde buscar", "texto": "Si no sabes algo, normalmente sabes en qué biblioteca, archivo o con qué sabio averiguarlo." },
+    "sugerencias": {
+      "personalidad": ["Corrijo a la gente aunque nadie me lo pida.", "Tomo notas de absolutamente todo.", "Me distraigo con cualquier inscripción antigua.", "Uso palabras rebuscadas sin darme cuenta."],
+      "ideal": ["Conocimiento: el saber debe ser libre.", "Verdad: los hechos importan más que las opiniones.", "Curiosidad: toda puerta cerrada pide ser abierta."],
+      "vinculo": ["Busco el último tomo de una colección incompleta.", "Mi maestra desapareció investigando unas ruinas.", "Juré proteger la biblioteca donde crecí."],
+      "defecto": ["Prefiero un libro a una persona.", "Me cuesta admitir que no sé algo.", "Me meto en peligros por pura curiosidad."]
+    }
+  },
+  {
+    "id": "artista",
+    "nombre": "Artista",
+    "resumen": "Músico, actor o cuentacuentos: vives de que la gente te mire.",
+    "habilidades": ["acrobacias", "interpretacion"],
+    "herramientas": ["útiles para disfrazarse", "un instrumento musical"],
+    "idiomasExtra": 0,
+    "equipo": [
+      { "id": "flauta", "cantidad": 1 },
+      { "id": "disfraz", "cantidad": 1 },
+      { "id": "ropa-fina", "cantidad": 1 }
+    ],
+    "oro": 15,
+    "rasgo": { "nombre": "El público me quiere", "texto": "En cualquier pueblo con posada o plaza encuentras dónde actuar a cambio de comida y techo, y la gente te cuenta los chismes del lugar." },
+    "sugerencias": {
+      "personalidad": ["Convierto cualquier momento en un espectáculo.", "Tarareo cuando estoy nervioso.", "Exagero todas mis historias.", "Me encanta conocer gente nueva."],
+      "ideal": ["Belleza: el mundo necesita más arte.", "Libertad: nadie me dice qué cantar.", "Fama: quiero ser una leyenda."],
+      "vinculo": ["Mi instrumento perteneció a mi madre.", "Un noble me arruinó y algún día se lo cobraré.", "Mi antigua compañía de teatro es mi familia."],
+      "defecto": ["No resisto un aplauso, aunque me meta en líos.", "Me ofendo si alguien no se ríe de mis chistes.", "Gasto el dinero tan rápido como lo gano."]
+    }
+  },
+  {
+    "id": "forastero",
+    "nombre": "Forastero",
+    "resumen": "Creciste lejos de las ciudades, en bosques, montañas o desiertos.",
+    "habilidades": ["atletismo", "supervivencia"],
+    "herramientas": ["un instrumento musical"],
+    "idiomasExtra": 1,
+    "equipo": [
+      { "id": "baston", "cantidad": 1 },
+      { "id": "trofeo", "cantidad": 1 },
+      { "id": "ropa-de-viaje", "cantidad": 1 }
+    ],
+    "oro": 10,
+    "rasgo": { "nombre": "Ojos de la tierra", "texto": "Recuerdas mapas y caminos con facilidad y, en terreno salvaje, siempre consigues comida y agua para ti y unos pocos compañeros." },
+    "sugerencias": {
+      "personalidad": ["Me incomodan las multitudes y las paredes.", "Hablo poco, observo mucho.", "Trato a los animales mejor que a las personas.", "Todo lo de la ciudad me parece ridículo."],
+      "ideal": ["Naturaleza: hay que respetar lo salvaje.", "Fuerza: el débil no sobrevive al invierno.", "Tribu: mi gente es lo primero."],
+      "vinculo": ["Mi tierra está en peligro y busco cómo salvarla.", "Persigo a la bestia que mató a mi hermano.", "Prometí volver a casa con algo valioso."],
+      "defecto": ["No entiendo las costumbres de la ciudad.", "Resuelvo los problemas a golpes.", "Desconfío de toda magia."]
+    }
+  },
+  {
+    "id": "bribon-de-barrio",
+    "nombre": "Bribón de barrio",
+    "resumen": "Te criaste en callejones, sobreviviendo con ingenio y dedos rápidos.",
+    "habilidades": ["juego-de-manos", "sigilo"],
+    "herramientas": ["herramientas de ladrón", "un juego de azar"],
+    "idiomasExtra": 0,
+    "equipo": [
+      { "id": "baraja", "cantidad": 1 },
+      { "id": "ropa-comun", "cantidad": 1 }
+    ],
+    "oro": 15,
+    "rasgo": { "nombre": "Atajos de la ciudad", "texto": "Conoces callejones, azoteas y pasadizos: en una ciudad viajas al doble de rapidez y sabes a quién preguntar por mercancía dudosa." },
+    "sugerencias": {
+      "personalidad": ["Siempre sé dónde está la salida.", "Regateo hasta por una manzana.", "Me río de la autoridad.", "Comparto mi comida con los niños de la calle."],
+      "ideal": ["Comunidad: los del barrio nos cuidamos.", "Codicia: algún día seré rico.", "Justicia: robo a quien se lo merece."],
+      "vinculo": ["Debo dinero a la banda equivocada.", "Mi hermanita sigue en el orfanato.", "Un guardia me salvó una vez y no lo olvido."],
+      "defecto": ["Si veo algo valioso, me lo llevo.", "Miento por costumbre.", "Huyo primero y pregunto después."]
+    }
+  },
+  {
+    "id": "acolito",
+    "nombre": "Acólito",
+    "resumen": "Serviste en un templo, entre ritos, cantos e incienso.",
+    "habilidades": ["perspicacia", "religion"],
+    "herramientas": [],
+    "idiomasExtra": 2,
+    "equipo": [
+      { "id": "simbolo-sagrado", "cantidad": 1 },
+      { "id": "rosario", "cantidad": 1 },
+      { "id": "ropa-comun", "cantidad": 1 }
+    ],
+    "oro": 15,
+    "rasgo": { "nombre": "Refugio de los fieles", "texto": "En templos de tu fe te dan cama, comida y curación básica gratis, y los sacerdotes te escuchan." },
+    "sugerencias": {
+      "personalidad": ["Cito escrituras en cada conversación.", "Veo señales divinas en todo.", "Soy paciente con todos, incluso con los tontos.", "Rezo en voz alta antes de cada pelea."],
+      "ideal": ["Fe: mi dios guía mis pasos.", "Caridad: ayudo a quien lo necesita.", "Tradición: las viejas costumbres deben respetarse."],
+      "vinculo": ["Busco una reliquia robada de mi templo.", "Le debo todo al sacerdote que me crió.", "Tuve una visión que aún no entiendo."],
+      "defecto": ["Juzgo con dureza a quien no comparte mi fe.", "Confío demasiado en las autoridades religiosas.", "Me cuesta pensar fuera de los dogmas."]
+    }
+  }
+]

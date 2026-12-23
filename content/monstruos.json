@@ -1,0 +1,1750 @@
+[
+  {
+    "id": "rata-gigante",
+    "nombre": "Rata gigante",
+    "tipo": "bestia",
+    "tamano": "pequeña",
+    "alineamiento": "sin alineamiento",
+    "ca": 12,
+    "caTexto": "12",
+    "pv": 7,
+    "pvDados": "2d6",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 7 (−2) 15 (+2) 11 (+0) 2 (−4) 10 (+0) 4 (−3)",
+    "caracteristicas": {
+      "fue": 7,
+      "des": 15,
+      "con": 11,
+      "int": 2,
+      "sab": 10,
+      "car": 4
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "—",
+    "desafio": 0.125,
+    "desafioTexto": "1/8",
+    "px": 25,
+    "rasgos": [
+      {
+        "nombre": "Atacar en Manada",
+        "texto": "La rata tiene ventaja en una tirada de ataque contra una criatura si al menos uno de los aliados de la rata se encuentra a 1,5 m o menos de la criatura y no está incapacitado."
+      },
+      {
+        "nombre": "Olfato Agudo",
+        "texto": "La rata tiene ventaja en las pruebas de Sabiduría (Percepción) que dependan del olfato."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 4 (1d4 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d4+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kobold",
+    "nombre": "Kobold",
+    "tipo": "humanoide",
+    "tamano": "pequeño",
+    "etiqueta": "kobold",
+    "alineamiento": "legal malvado",
+    "ca": 12,
+    "caTexto": "12",
+    "pv": 5,
+    "pvDados": "2d6-2",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 7 (−2) 15 (+2) 9 (−1) 8 (−1) 7 (−2) 8 (−1)",
+    "caracteristicas": {
+      "fue": 7,
+      "des": 15,
+      "con": 9,
+      "int": 8,
+      "sab": 7,
+      "car": 8
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 8",
+    "idiomas": "común, dracónico",
+    "desafio": 0.125,
+    "desafioTexto": "1/8",
+    "px": 25,
+    "rasgos": [
+      {
+        "nombre": "Atacar en Manada",
+        "texto": "El kobold tiene ventaja en una tirada de ataque contra una criatura si al menos uno de los aliados del kobold se encuentra a 1,5 m o menos de la criatura y no está incapacitado."
+      },
+      {
+        "nombre": "Sensibilidad a la Luz Solar",
+        "texto": "Bajo la luz del sol, el kobold tiene desventaja en las tiradas de ataque y las pruebas de Sabiduría (Percepción) que dependan de la vista."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Daga",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 4 (1d4 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d4+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Honda",
+        "texto": "Ataque con arma a distancia: +4 a impactar, alcance 9/36 m, un objetivo. Impacto: 4 (1d4 + 2) de daño contundente.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 4,
+          "dano": "1d4+2",
+          "tipoDano": "contundente"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bandido",
+    "nombre": "Bandido",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento no legal",
+    "ca": 12,
+    "caTexto": "12 (armadura de cuero)",
+    "pv": 11,
+    "pvDados": "2d8+2",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 11 (+0) 12 (+1) 12 (+1) 10 (+0) 10 (+0) 10 (+0)",
+    "caracteristicas": {
+      "fue": 11,
+      "des": 12,
+      "con": 12,
+      "int": 10,
+      "sab": 10,
+      "car": 10
+    },
+    "sentidos": "Percepción pasiva 10",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 0.125,
+    "desafioTexto": "1/8",
+    "px": 25,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Cimitarra",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, un objetivo. Impacto: 4 (1d6 + 1) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "1d6+1",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Ballesta ligera",
+        "texto": "Ataque con arma a distancia: +3 a impactar, alcance 24/96 m, un objetivo. Impacto: 5 (1d8 + 1) de daño perforante.\nLos bandidos se unen en bandas que, en ocasiones, están dirigidas por matones, veteranos o lanzadores de conjuros. No todos los bandidos son malvados, pues la opresión, las sequías, las enfermedades o las hambrunas pueden obligar a gente honesta a llevar una vida de bandidaje.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 3,
+          "dano": "1d8+1",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sectario",
+    "nombre": "Sectario",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento no bueno",
+    "ca": 12,
+    "caTexto": "12 (armadura de cuero)",
+    "pv": 9,
+    "pvDados": "2d8",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 11 (+0) 12 (+1) 10 (+0) 10 (+0) 11 (+0) 10 (+0)",
+    "caracteristicas": {
+      "fue": 11,
+      "des": 12,
+      "con": 10,
+      "int": 10,
+      "sab": 11,
+      "car": 10
+    },
+    "habilidades": "Engaño +2, Religión +2",
+    "sentidos": "Percepción pasiva 10",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 0.125,
+    "desafioTexto": "1/8",
+    "px": 25,
+    "rasgos": [
+      {
+        "nombre": "Devoción Oscura",
+        "texto": "El sectario tiene ventaja en las tiradas de salvación para evitar que lo asusten o lo hechicen."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Cimitarra",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, una criatura. Impacto: 4 (1d6 + 1) de daño cortante.\nLos sectarios juran lealtad a poderes oscuros, como príncipes elementales, señores demoníacos o archidiablos. La mayoría de ellos ocultan sus actividades para evitar que los condenen al ostracismo, los apresen o los ejecuten por sus creencias. A diferencia de los acólitos malvados, los sectarios suelen mostrar señales evidentes de locura en sus actos y creencias.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "1d6+1",
+          "tipoDano": "cortante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "guardia",
+    "nombre": "Guardia",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento",
+    "ca": 16,
+    "caTexto": "16 (camisa de malla, escudo)",
+    "pv": 11,
+    "pvDados": "2d8+2",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 13 (+1) 12 (+1) 12 (+1) 10 (+0) 11 (+0) 10 (+0)",
+    "caracteristicas": {
+      "fue": 13,
+      "des": 12,
+      "con": 12,
+      "int": 10,
+      "sab": 11,
+      "car": 10
+    },
+    "habilidades": "Percepción +2",
+    "sentidos": "Percepción pasiva 12",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 0.125,
+    "desafioTexto": "1/8",
+    "px": 25,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Lanza",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +3 a impactar, alcance 1,5 m o 6/18 m a distancia, un objetivo. Impacto: 4 (1d6 + 1) de daño perforante o 5 (1d8 + 1) de daño perforante si se usa a dos manos en un ataque cuerpo a cuerpo.\nExisten muchos tipos de guardias: centinelas de una fortaleza o población amurallada, miembros de la guardia de una ciudad o guardaespaldas contratados por nobles y mercaderes.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 3,
+          "dano": "1d6+1",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "esqueleto",
+    "nombre": "Esqueleto",
+    "tipo": "muerto viviente",
+    "tamano": "mediano",
+    "alineamiento": "legal malvado",
+    "ca": 13,
+    "caTexto": "13 (restos de armadura)",
+    "pv": 13,
+    "pvDados": "2d8+4",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 10 (+0) 14 (+2) 15 (+2) 6 (−2) 8 (−1) 5 (−3)",
+    "caracteristicas": {
+      "fue": 10,
+      "des": 14,
+      "con": 15,
+      "int": 6,
+      "sab": 8,
+      "car": 5
+    },
+    "vulnerabilidades": "contundente",
+    "inmunidades": "veneno",
+    "inmunidadEstados": "cansancio, envenenado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 9",
+    "idiomas": "entiende los idiomas que conocía en vida, pero no puede hablar",
+    "desafio": 0.25,
+    "desafioTexto": "1/4",
+    "px": 50,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Espada corta",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d6 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Arco corto",
+        "texto": "Ataque con arma a distancia: +4 a impactar, alcance 24/96 m, un objetivo. Impacto: 5 (1d6 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "goblin",
+    "nombre": "Goblin",
+    "tipo": "humanoide",
+    "tamano": "pequeño",
+    "etiqueta": "trasgo",
+    "alineamiento": "neutral malvado",
+    "ca": 15,
+    "caTexto": "15 (armadura de cuero, escudo)",
+    "pv": 7,
+    "pvDados": "2d6",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 8 (−1) 14 (+2) 10 (+0) 10 (+0) 8 (−1) 8 (−1)",
+    "caracteristicas": {
+      "fue": 8,
+      "des": 14,
+      "con": 10,
+      "int": 10,
+      "sab": 8,
+      "car": 8
+    },
+    "habilidades": "Sigilo +6",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 9",
+    "idiomas": "común, goblin",
+    "desafio": 0.25,
+    "desafioTexto": "1/4",
+    "px": 50,
+    "rasgos": [
+      {
+        "nombre": "Huida Veloz",
+        "texto": "En cada uno de sus turnos, el goblin puede usar las acciones de destrabarse o esconderse como acción adicional."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Cimitarra",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d6 + 2) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Arco corto",
+        "texto": "Ataque con arma a distancia: +4 a impactar, alcance 24/96 m, un objetivo. Impacto: 5 (1d6 + 2) de daño perforante.\nGólems",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lobo",
+    "nombre": "Lobo",
+    "tipo": "bestia",
+    "tamano": "mediana",
+    "alineamiento": "sin alineamiento",
+    "ca": 13,
+    "caTexto": "13 (armadura natural)",
+    "pv": 11,
+    "pvDados": "2d8+2",
+    "velocidad": "12 m FUE DES CON INT SAB CAR 12 (+1) 15 (+2) 12 (+1) 3 (−4) 12 (+1) 6 (−2)",
+    "caracteristicas": {
+      "fue": 12,
+      "des": 15,
+      "con": 12,
+      "int": 3,
+      "sab": 12,
+      "car": 6
+    },
+    "habilidades": "Percepción +3, Sigilo +4",
+    "sentidos": "Percepción pasiva 13",
+    "idiomas": "—",
+    "desafio": 0.25,
+    "desafioTexto": "1/4",
+    "px": 50,
+    "rasgos": [
+      {
+        "nombre": "Atacar en Manada",
+        "texto": "El lobo tiene ventaja en las tiradas de ataque contra una criatura si al menos uno de los aliados del lobo se encuentra a 1,5 m o menos de la criatura y no está incapacitado."
+      },
+      {
+        "nombre": "Oído y Olfato Agudos",
+        "texto": "El lobo tiene ventaja en las pruebas de Sabiduría (Percepción) que dependan del oído o del olfato."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 7 (2d4 + 2) de daño perforante. Si el objetivo es una criatura, deberá superar una tirada de salvación de Fuerza con CD 11 o será derribada.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "2d4+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "zombi",
+    "nombre": "Zombi",
+    "tipo": "muerto viviente",
+    "tamano": "mediano",
+    "alineamiento": "neutral malvado",
+    "ca": 8,
+    "caTexto": "8",
+    "pv": 22,
+    "pvDados": "3d8+9",
+    "velocidad": "6 m FUE DES CON INT SAB CAR 13 (+1) 6 (−2) 16 (+3) 3 (−4) 6 (−2) 5 (−3)",
+    "caracteristicas": {
+      "fue": 13,
+      "des": 6,
+      "con": 16,
+      "int": 3,
+      "sab": 6,
+      "car": 5
+    },
+    "salvaciones": "Sab +0",
+    "inmunidades": "veneno",
+    "inmunidadEstados": "envenenado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 8",
+    "idiomas": "entiende los idiomas que conocía en vida, pero no puede hablar",
+    "desafio": 0.25,
+    "desafioTexto": "1/4",
+    "px": 50,
+    "rasgos": [
+      {
+        "nombre": "Fortaleza de Muerto Viviente",
+        "texto": "Si el daño reduce a 0 los puntos de golpe del zombi, este deberá hacer una tirada de salvación de Constitución con CD 5 + el daño sufrido, siempre que este no sea radiante o proveniente de un crítico. Si tiene éxito, el zombi se queda con 1 punto de golpe."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Golpe",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, un objetivo. Impacto: 4 (1d6 + 1) de daño contundente.\nApéndice MJ-A:\nEstados\nLos estados alteran las capacidades de una criatura de diversas formas y pueden deberse a un conjuro, un rasgo de clase, un ataque de un monstruo u otro efecto. La mayoría de los estados (como el de cegado) son perjudiciales, pero unos pocos (como el de invisible) pueden resultar beneficiosos.\nUn estado dura hasta que se contrarresta (el estado de derribado, por ejemplo, se contrarresta poniéndose de pie) o durante el tiempo especificado por el efecto que lo causó.\nSi varios efectos imponen el mismo estado a una criatura, cada efecto tendrá su propia duración, pero sus efectos no empeorarán. O se tiene un estado o no se tiene.\nLas siguientes definiciones describen lo que le ocurre a una criatura mientras está afectada por un estado.\nAgarrado\n• La velocidad de una criatura agarrada pasa a ser 0 y no puede beneficiarse de ningún bonificador a su velocidad.\n• El estado termina si quien agarra queda incapacitado (consulta dicho estado).\n• El estado termina también si algún efecto aleja a la criatura agarrada de quien la agarra o del efecto que causa el agarre, como cuando el conjuro ola atronadora hace que una criatura salga despedida.\nApresado\n• La velocidad de una criatura apresada pasa a ser 0 y no puede beneficiarse de ningún bonificador a su velocidad.\n• Las tiradas de ataque contra la criatura tienen ventaja y las tiradas de ataque realizadas por la criatura tienen desventaja.\n• La criatura tiene desventaja en las tiradas de salvación de Destreza.\nAsustado\n• Una criatura asustada tiene desventaja en las pruebas de característica y tiradas de ataque mientras pueda ver a la fuente de su miedo.\n• La criatura no puede acercarse voluntariamente a la fuente de su miedo.\nAturdido\n• Una criatura aturdida está incapacitada (consulta dicho estado), no puede moverse y solo puede hablar con voz entrecortada.\n• La criatura falla automáticamente las tiradas de salvación de Fuerza y Destreza.\n• Las tiradas de ataque contra ella tienen ventaja.\nCegado\n• Una criatura cegada no puede ver y falla automáticamente todas las pruebas de característica que requieran la vista.\n• Las tiradas de ataque contra la criatura tienen ventaja y las tiradas de ataque realizadas por la criatura tienen desventaja.\nDerribado\n• Una criatura derribada solo podrá moverse arrastrándose, salvo que se levante para concluir este estado.\n• La criatura tiene desventaja en las tiradas de ataque.\n• Las tiradas de ataque contra la criatura tienen ventaja si el atacante está a 1,5 m o menos de ella. Si no es así, las tiradas de ataque tienen desventaja.\nEnsordecido\n• Una criatura ensordecida no puede oír y falla automáticamente cualquier prueba de característica que requiera el oído.\nCansancio\nAlgunas capacidades especiales y ciertos peligros ambientales, como la inanición o una larga exposición a los efectos de unas temperaturas particularmente frías o calientes, pueden producir un estado especial llamado “cansancio”. El cansancio se mide con seis niveles. Un efecto puede sumar uno o más niveles de cansancio a una criatura, según se especifique en la descripción de dicho efecto.\nNivel 1 2 3 4 5 6",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "1d6+1",
+          "tipoDano": "contundente"
+        }
+      }
+    ]
+  },
+  {
+    "id": "acolito",
+    "nombre": "Acólito",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento",
+    "ca": 10,
+    "caTexto": "10",
+    "pv": 9,
+    "pvDados": "2d8",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 10 (+0) 10 (+0) 10 (+0) 10 (+0) 14 (+2) 11 (+0)",
+    "caracteristicas": {
+      "fue": 10,
+      "des": 10,
+      "con": 10,
+      "int": 10,
+      "sab": 14,
+      "car": 11
+    },
+    "habilidades": "Medicina +4, Religión +2",
+    "sentidos": "Percepción pasiva 12",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 0.25,
+    "desafioTexto": "1/4",
+    "px": 50,
+    "rasgos": [
+      {
+        "nombre": "Lanzamiento de Conjuros",
+        "texto": "El acólito es un lanzador de conjuros de nivel 1. Su aptitud mágica es la Sabiduría (CD de salvación de conjuros 12, +4 a impactar con ataques de conjuro). Tiene los siguientes conjuros de clérigo preparados: Trucos (a voluntad): llama sagrada, luz, taumaturgia Nivel 1 (3 espacios): bendición, curar heridas, santuario"
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Garrote",
+        "texto": "Ataque con arma cuerpo a cuerpo: +2 a impactar, alcance 1,5 m, un objetivo. Impacto: 2 (1d4) de daño contundente.\nLos acólitos son los miembros de menor rango del clero, que suelen responder ante un sacerdote. Llevan a cabo una gran variedad de funciones en los templos y reciben unos pocos conjuros de sus deidades.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 2,
+          "dano": "1d4",
+          "tipoDano": "contundente"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hobgoblin",
+    "nombre": "Hobgoblin",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "trasgo",
+    "alineamiento": "legal malvado",
+    "ca": 18,
+    "caTexto": "18 (cota de malla, escudo)",
+    "pv": 11,
+    "pvDados": "2d8+2",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 13 (+1) 12 (+1) 12 (+1) 10 (+0) 10 (+0) 9 (−1)",
+    "caracteristicas": {
+      "fue": 13,
+      "des": 12,
+      "con": 12,
+      "int": 10,
+      "sab": 10,
+      "car": 9
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "común, goblin",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Ventaja Marcial",
+        "texto": "Una vez por turno, el hobgoblin puede infligir 7 (2d6) de daño adicional a una criatura a la que impacte con un ataque con arma si dicha criatura está a 1,5 m o menos de un aliado del hobgoblin que no esté incapacitado."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Espada larga",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d8 + 1) de daño cortante o 6 (1d10 + 1) de daño cortante si se usa a dos manos.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "1d8+1",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Arco largo",
+        "texto": "Ataque con arma a distancia: +3 a impactar, alcance 45/180 m, un objetivo. Impacto: 5 (1d8 + 1) de daño perforante.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 3,
+          "dano": "1d8+1",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "orco",
+    "nombre": "Orco",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "orco",
+    "alineamiento": "caótico malvado",
+    "ca": 13,
+    "caTexto": "13 (armadura de pieles)",
+    "pv": 15,
+    "pvDados": "2d8+6",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 16 (+3) 12 (+1) 16 (+3) 7 (−2) 11 (+0) 10 (+0)",
+    "caracteristicas": {
+      "fue": 16,
+      "des": 12,
+      "con": 16,
+      "int": 7,
+      "sab": 11,
+      "car": 10
+    },
+    "habilidades": "Intimidación +2",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "común, orco",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Agresivo",
+        "texto": "Como acción adicional, el orco puede moverse hasta su velocidad hacia una criatura hostil que pueda ver."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Hacha a dos manos",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 9 (1d12 + 3) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d12+3",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Jabalina",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +5 a impactar, alcance 1,5 m o 9/36 m a distancia, un objetivo. Impacto: 6 (1d6 + 3) de daño perforante.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 5,
+          "dano": "1d6+3",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gnoll",
+    "nombre": "Gnoll",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "gnoll",
+    "alineamiento": "caótico malvado",
+    "ca": 15,
+    "caTexto": "15 (armadura de pieles, escudo)",
+    "pv": 22,
+    "pvDados": "5d8",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 14 (+2) 12 (+1) 11 (+0) 6 (−2) 10 (+0) 7 (−2)",
+    "caracteristicas": {
+      "fue": 14,
+      "des": 12,
+      "con": 11,
+      "int": 6,
+      "sab": 10,
+      "car": 7
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "gnoll",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Rabia",
+        "texto": "Si el gnoll reduce a 0 los puntos de golpe de una criatura con un ataque cuerpo a cuerpo en su turno, puede utilizar una acción adicional para moverse hasta la mitad de su velocidad y realizar un ataque de mordisco."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 4 (1d4 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d4+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Lanza",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +4 a impactar, alcance 1,5 m o 6/18 m a distancia, un objetivo. Impacto: 5 (1d6 + 2) de daño perforante o 6 (1d8 + 2) de daño perforante si se usa a dos manos en un ataque cuerpo a cuerpo.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Arco largo",
+        "texto": "Ataque con arma a distancia: +3 a impactar, alcance 45/180 m, un objetivo. Impacto: 5 (1d8 + 1) de daño perforante.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 3,
+          "dano": "1d8+1",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sombra",
+    "nombre": "Sombra",
+    "tipo": "muerto viviente",
+    "tamano": "mediano",
+    "alineamiento": "caótico malvado",
+    "ca": 12,
+    "caTexto": "12",
+    "pv": 16,
+    "pvDados": "3d8+3",
+    "velocidad": "12 m FUE DES CON INT SAB CAR 6 (−2) 14 (+2) 13 (+1) 6 (−2) 10 (+0) 8 (−1)",
+    "caracteristicas": {
+      "fue": 6,
+      "des": 14,
+      "con": 13,
+      "int": 6,
+      "sab": 10,
+      "car": 8
+    },
+    "habilidades": "Sigilo +4 (+6 en luz tenue u oscuridad)",
+    "vulnerabilidades": "radiante",
+    "resistencias": "ácido, frío, fuego, relámpago, trueno; contundente, cortante y perforante de ataques no mágicos",
+    "inmunidades": "necrótico, veneno",
+    "inmunidadEstados": "agarrado, apresado, asustado, cansancio, derribado, envenenado, paralizado, petrificado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "—",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Amorfa",
+        "texto": "La sombra puede moverse a través de espacios de solo 2,5 cm de ancho sin tener que apretarse."
+      },
+      {
+        "nombre": "Debilidad a la Luz Solar",
+        "texto": "Si está bajo la luz del sol, la sombra tiene desventaja en tiradas de ataque, pruebas de característica y tiradas de salvación."
+      },
+      {
+        "nombre": "Esconderse en las Sombras",
+        "texto": "Con luz tenue o en la oscuridad, la sombra puede realizar la acción de esconderse como acción adicional."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Consumir fuerza",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 9 (2d6 + 2) de daño necrótico y la puntuación de Fuerza del objetivo se reduce en 1d4. El objetivo muere si esto reduce su Fuerza a 0. De lo contrario, la reducción dura hasta que el objetivo finalice un descanso corto o largo.\nSi un humanoide no malvado muere a consecuencia de este ataque, una nueva sombra se alzará de su cadáver después de 1d4 horas.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "2d6+2",
+          "tipoDano": "necrótico"
+        }
+      }
+    ]
+  },
+  {
+    "id": "maton",
+    "nombre": "Matón",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento no bueno",
+    "ca": 11,
+    "caTexto": "11 (armadura de cuero)",
+    "pv": 32,
+    "pvDados": "5d8+10",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 15 (+2) 11 (+0) 14 (+2) 10 (+0) 10 (+0) 11 (+0)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 11,
+      "con": 14,
+      "int": 10,
+      "sab": 10,
+      "car": 11
+    },
+    "habilidades": "Intimidación +2",
+    "sentidos": "Percepción pasiva 10",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Atacar en Manada",
+        "texto": "El matón tiene ventaja en una tirada de ataque contra una criatura si al menos uno de los aliados del matón se encuentra a 1,5 m o menos de la criatura y no está incapacitado."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "El matón realiza dos ataques cuerpo a cuerpo."
+      },
+      {
+        "nombre": "Maza",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 5 (1d6 + 2) de daño contundente.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "contundente"
+        }
+      },
+      {
+        "nombre": "Ballesta pesada",
+        "texto": "Ataque con arma a distancia: +2 a impactar, alcance 30/120 m, un objetivo. Impacto: 5 (1d10) de daño perforante.\nLos matones son sicarios despiadados con talento para la intimidación y la violencia. Solo les mueve el dinero y carecen casi por completo de escrúpulos.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 2,
+          "dano": "1d10",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "huargo",
+    "nombre": "Huargo",
+    "tipo": "monstruosidad",
+    "tamano": "grande",
+    "alineamiento": "neutral malvada",
+    "ca": 13,
+    "caTexto": "13 (armadura natural)",
+    "pv": 26,
+    "pvDados": "4d10+4",
+    "velocidad": "15 m FUE DES CON INT SAB CAR 16 (+3) 13 (+1) 13 (+1) 7 (−2) 11 (+0) 8 (−1)",
+    "caracteristicas": {
+      "fue": 16,
+      "des": 13,
+      "con": 13,
+      "int": 7,
+      "sab": 11,
+      "car": 8
+    },
+    "habilidades": "Percepción +4",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 14",
+    "idiomas": "goblin, huargo",
+    "desafio": 0.5,
+    "desafioTexto": "1/2",
+    "px": 100,
+    "rasgos": [
+      {
+        "nombre": "Oído y Olfato Agudos",
+        "texto": "El huargo tiene ventaja en las pruebas de Sabiduría (Percepción) que dependan del oído o del olfato."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 10 (2d6 + 3) de daño perforante. Si el objetivo es una criatura, deberá superar una tirada de salvación de Fuerza con CD 13 o será derribada.\nLos huargos son depredadores malévolos que se deleitan cazando y devorando a criaturas más débiles que ellos. Astutos y malintencionados, estos seres vagan en lugares apartados. Los goblins y hobgoblins los crían para usarlos como monturas, pero los huargos que no se sienten bien tratados o alimentados se vuelven contra sus jinetes. Estas criaturas hablan tanto el goblin como un idioma propio y unos pocos incluso llegan a aprender común.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "2d6+3",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gul",
+    "nombre": "Gul",
+    "tipo": "muerto viviente",
+    "tamano": "mediano",
+    "alineamiento": "caótico malvado",
+    "ca": 12,
+    "caTexto": "12",
+    "pv": 22,
+    "pvDados": "5d8",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 13 (+1) 15 (+2) 10 (+0) 7 (−2) 10 (+0) 6 (−2)",
+    "caracteristicas": {
+      "fue": 13,
+      "des": 15,
+      "con": 10,
+      "int": 7,
+      "sab": 10,
+      "car": 6
+    },
+    "inmunidades": "veneno",
+    "inmunidadEstados": "cansancio, envenenado, hechizado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "común",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Garras",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 7 (2d4 + 2) de daño cortante. Si el objetivo es una criatura que no sea un elfo o un muerto viviente, deberá superar una tirada de salvación de Constitución con CD 10 o quedará paralizado durante 1 minuto. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos y, si tiene éxito, se librará del efecto.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "2d4+2",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +2 a impactar, alcance 1,5 m, una criatura. Impacto: 9 (2d6 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 2,
+          "dano": "2d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "arana-gigante",
+    "nombre": "Araña gigante",
+    "tipo": "bestia",
+    "tamano": "grande",
+    "alineamiento": "sin alineamiento",
+    "ca": 14,
+    "caTexto": "14 (armadura natural)",
+    "pv": 26,
+    "pvDados": "4d10+4",
+    "velocidad": "9 m, trepar 9 m FUE DES CON INT SAB CAR 14 (+2) 16 (+3) 12 (+1) 2 (−4) 11 (+0) 4 (−3)",
+    "caracteristicas": {
+      "fue": 14,
+      "des": 16,
+      "con": 12,
+      "int": 2,
+      "sab": 11,
+      "car": 4
+    },
+    "habilidades": "Sigilo +7",
+    "sentidos": "visión ciega 3 m, visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "—",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [
+      {
+        "nombre": "Caminar por Telarañas",
+        "texto": "La araña ignora todas las restricciones de movimiento causadas por cualquier tipo de red o telaraña. Sentir a través de Telarañas. Mientras esté en contacto con una telaraña, la araña sabe la ubicación exacta de cualquier otra criatura que esté en contacto con la misma telaraña."
+      },
+      {
+        "nombre": "Trepar cual Arácnido",
+        "texto": "La araña puede trepar por superficies difíciles e incluso recorrer techos boca abajo sin tener que realizar pruebas de característica."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, una criatura. Impacto: 7 (1d8 + 3) de daño perforante y el objetivo deberá hacer una tirada de salvación de Constitución con CD 11; sufrirá 9 (2d8) de daño de veneno si la falla o la mitad del daño si la supera. Si el daño de veneno reduce a 0 los puntos de golpe del objetivo, este permanecerá estable pero estará envenenado durante 1 hora, incluso si recupera puntos de golpe. Mientras dure este envenenamiento, estará paralizado.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d8+3",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Telaraña (recarga 5–6)",
+        "texto": "Ataque con arma a distancia: +5 a impactar, alcance 9/18 m, una criatura. Impacto: el objetivo queda apresado por la telaraña. Como acción, el objetivo apresado puede hacer una prueba de Fuerza con CD 12, rompiendo la telaraña si tiene éxito. También se puede atacar a la telaraña para intentar destruirla (CA 10; 5 pg; vulnerable al daño de fuego; inmune al daño contundente, psíquico y de veneno).\nPara atrapar a su presa, las arañas gigantes tejen elaboradas redes o disparan una masa pegajosa de tela desde su abdomen. Suelen habitar bajo tierra y ubican sus guaridas en techos o en grietas oscuras, lugares que acaban cubiertos de telarañas y engalanados con capullos que contienen los restos de sus víctimas anteriores."
+      }
+    ]
+  },
+  {
+    "id": "osgo",
+    "nombre": "Osgo",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "trasgo",
+    "alineamiento": "caótico malvado",
+    "ca": 16,
+    "caTexto": "16 (armadura de pieles, escudo)",
+    "pv": 27,
+    "pvDados": "5d8+5",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 15 (+2) 14 (+2) 13 (+1) 8 (−1) 11 (+0) 9 (−1)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 14,
+      "con": 13,
+      "int": 8,
+      "sab": 11,
+      "car": 9
+    },
+    "habilidades": "Sigilo +6, Supervivencia +2",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "común, goblin",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [
+      {
+        "nombre": "Ataque por Sorpresa",
+        "texto": "Si el osgo sorprende a una criatura y la impacta con un ataque durante el primer asalto del combate, ese ataque causa 7 (2d6) de daño adicional."
+      },
+      {
+        "nombre": "Bruto",
+        "texto": "Las armas cuerpo a cuerpo infligen un dado adicional de su daño cuando el osgo impacta con ellas (ya incluido en el ataque)."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Lucero del alba",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 11 (2d8 + 2) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "2d8+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Jabalina",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +4 a impactar, alcance 1,5 m o 9/36 m a distancia, un objetivo. Impacto: 9 (2d6 + 2) de daño perforante en cuerpo a cuerpo o 5 (1d6 + 2) de daño perforante a distancia.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 4,
+          "dano": "2d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "diablillo",
+    "nombre": "Diablillo",
+    "tipo": "infernal",
+    "tamano": "diminuto",
+    "alineamiento": "(diablo, cambiaformas), legal malvado",
+    "ca": 13,
+    "caTexto": "13",
+    "pv": 10,
+    "pvDados": "3d4+3",
+    "velocidad": "6 m, volar 12 m FUE DES CON INT SAB CAR 6 (−2) 17 (+3) 13 (+1) 11 (+0) 12 (+1) 14 (+2)",
+    "caracteristicas": {
+      "fue": 6,
+      "des": 17,
+      "con": 13,
+      "int": 11,
+      "sab": 12,
+      "car": 14
+    },
+    "habilidades": "Engaño +4, Perspicacia +3, Persuasión +4, Sigilo +5",
+    "resistencias": "frío; contundente, cortante y perforante de ataques no mágicos con armas que no sean de plata",
+    "inmunidades": "fuego, veneno",
+    "inmunidadEstados": "envenenado",
+    "sentidos": "visión en la oscuridad 36 m, Percepción pasiva 11",
+    "idiomas": "común, infernal",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [
+      {
+        "nombre": "Cambiaformas",
+        "texto": "El diablillo puede utilizar su acción para polimorfarse en una forma bestial similar a una rata (velocidad 6 m), un cuervo (6 m, volar 18 m) o una araña (6 m, trepar 6 m), o volver a asumir su auténtica forma. Su perfil es el mismo en todas las formas, excepto por los cambios de velocidad indicados. Cualquier equipo que vista o lleve no se transformará. Si muere, recuperará su verdadera forma."
+      },
+      {
+        "nombre": "Resistencia Mágica",
+        "texto": "El diablillo tiene ventaja en las tiradas de salvación contra conjuros y otros efectos mágicos."
+      },
+      {
+        "nombre": "Vista del Diablo",
+        "texto": "La oscuridad mágica no dificulta la visión en la oscuridad del diablillo."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Aguijón (mordisco en forma de bestia)",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d4 + 3) de daño perforante y el objetivo deberá hacer una tirada de salvación de Constitución con CD 11; sufrirá 10 (3d6) de daño de veneno si la falla o la mitad del daño si la supera.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d4+3",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Invisibilidad",
+        "texto": "El diablillo se vuelve invisible mágicamente hasta que ataque o deje de concentrarse (como si se concentrara en un conjuro). Cualquier equipo que vista o lleve también se vuelve invisible."
+      }
+    ]
+  },
+  {
+    "id": "arpia",
+    "nombre": "Arpía",
+    "tipo": "monstruosidad",
+    "tamano": "mediana",
+    "alineamiento": "caótica malvada",
+    "ca": 11,
+    "caTexto": "11",
+    "pv": 38,
+    "pvDados": "7d8+7",
+    "velocidad": "6 m, volar 12 m FUE DES CON INT SAB CAR 12 (+1) 13 (+1) 12 (+1) 7 (−2) 10 (+0) 13 (+1)",
+    "caracteristicas": {
+      "fue": 12,
+      "des": 13,
+      "con": 12,
+      "int": 7,
+      "sab": 10,
+      "car": 13
+    },
+    "sentidos": "Percepción pasiva 10",
+    "idiomas": "común",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "La arpía realiza dos ataques: uno con sus garras y otro con su garrote."
+      },
+      {
+        "nombre": "Garras",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, un objetivo. Impacto: 6 (2d4 + 1) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "2d4+1",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Garrote",
+        "texto": "Ataque con arma cuerpo a cuerpo: +3 a impactar, alcance 1,5 m, un objetivo. Impacto: 3 (1d4 + 1) de daño contundente.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 3,
+          "dano": "1d4+1",
+          "tipoDano": "contundente"
+        }
+      },
+      {
+        "nombre": "Canción tentadora",
+        "texto": "La arpía canta una melodía mágica. Todos los humanoides y gigantes situados a 90 m o menos de ella y que puedan oír la canción deberán superar una tirada de salvación de Sabiduría con CD 11 o quedarán hechizados hasta que la melodía termine. La arpía deberá utilizar una acción adicional en sus turnos subsiguientes para seguir cantando, pero podrá parar de hacerlo cuando quiera. La canción también termina si la arpía resulta incapacitada.\nMientras una criatura esté hechizada por la arpía, también estará incapacitada e ignorará las canciones de otras arpías. Si el objetivo hechizado se encuentra a más de 1,5 m de la arpía, deberá moverse durante su turno hacia ella por el camino más corto para intentar situarse a 1,5 m o menos de la arpía. No evitará provocar ataques de oportunidad, pero antes de moverse sobre un terreno que le causaría daño, como la lava o un abismo, y cada vez que sufra daño de un origen distinto a la arpía, podrá repetir su tirada de salvación. Además, un objetivo hechizado puede realizar otra tirada de salvación al final de cada uno de sus turnos. Si la supera, el efecto terminará para él.\nUn objetivo que supere la tirada de salvación será inmune a la canción de esta arpía durante las siguientes 24 horas."
+      }
+    ]
+  },
+  {
+    "id": "oso-pardo",
+    "nombre": "Oso pardo",
+    "tipo": "bestia",
+    "tamano": "grande",
+    "alineamiento": "sin alineamiento",
+    "ca": 11,
+    "caTexto": "11 (armadura natural)",
+    "pv": 34,
+    "pvDados": "4d10+12",
+    "velocidad": "12 m, trepar 9 m FUE DES CON INT SAB CAR 19 (+4) 10 (+0) 16 (+3) 2 (−4) 13 (+1) 7 (−2)",
+    "caracteristicas": {
+      "fue": 19,
+      "des": 10,
+      "con": 16,
+      "int": 2,
+      "sab": 13,
+      "car": 7
+    },
+    "habilidades": "Percepción +3",
+    "sentidos": "Percepción pasiva 13",
+    "idiomas": "—",
+    "desafio": 1,
+    "desafioTexto": "1",
+    "px": 200,
+    "rasgos": [
+      {
+        "nombre": "Olfato Agudo",
+        "texto": "El oso tiene ventaja en las pruebas de Sabiduría (Percepción) que dependan del olfato."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "El oso realiza dos ataques: uno con su mordisco y otro con sus garras."
+      },
+      {
+        "nombre": "Garras",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 11 (2d6 + 4) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "2d6+4",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 8 (1d8 + 4) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d8+4",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sectario-fanatico",
+    "nombre": "Sectario fanático",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento no bueno",
+    "ca": 13,
+    "caTexto": "13 (armadura de cuero)",
+    "pv": 33,
+    "pvDados": "6d8+6",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 11 (+0) 14 (+2) 12 (+1) 10 (+0) 13 (+1) 14 (+2)",
+    "caracteristicas": {
+      "fue": 11,
+      "des": 14,
+      "con": 12,
+      "int": 10,
+      "sab": 13,
+      "car": 14
+    },
+    "habilidades": "Engaño +4, Persuasión +4, Religión +2",
+    "sentidos": "Percepción pasiva 11",
+    "idiomas": "uno cualquiera (normalmente común)",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [
+      {
+        "nombre": "Devoción Oscura",
+        "texto": "El fanático tiene ventaja en las tiradas de salvación para evitar que lo asusten o lo hechicen."
+      },
+      {
+        "nombre": "Lanzamiento de Conjuros",
+        "texto": "El fanático es un lanzador de conjuros de nivel 4. Su aptitud mágica es la Sabiduría (CD de salvación de conjuros 11, +3 a impactar con ataques de conjuro). Tiene los siguientes conjuros de clérigo preparados: Trucos (a voluntad): llama sagrada, luz, taumaturgia Nivel 1 (4 espacios): escudo de fe, infligir heridas, orden imperiosa Nivel 2 (3 espacios): arma espiritual, inmovilizar persona"
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "El fanático realiza dos ataques cuerpo a cuerpo."
+      },
+      {
+        "nombre": "Daga",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +4 a impactar, alcance 1,5 m o 6/18 m a distancia, una criatura. Impacto: 4 (1d4 + 2) de daño perforante.\nLos fanáticos suelen ocupar las posiciones de liderazgo de las sectas, recurriendo a su carisma y excusándose en el dogma del culto para influir en las personas de voluntad más débil y aprovecharse de ellas. La prioridad principal de la mayoría de fanáticos es conseguir poder para sí mismos.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 4,
+          "dano": "1d4+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gargola",
+    "nombre": "Gárgola",
+    "tipo": "elemental",
+    "tamano": "mediano",
+    "alineamiento": "caótico malvado",
+    "ca": 15,
+    "caTexto": "15 (armadura natural)",
+    "pv": 52,
+    "pvDados": "7d8+21",
+    "velocidad": "9 m, volar 18 m FUE DES CON INT SAB CAR 15 (+2) 11 (+0) 16 (+3) 6 (−2) 11 (+0) 7 (−2)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 11,
+      "con": 16,
+      "int": 6,
+      "sab": 11,
+      "car": 7
+    },
+    "resistencias": "contundente, cortante y perforante de ataques no mágicos con armas que no sean de adamantina",
+    "inmunidades": "veneno",
+    "inmunidadEstados": "cansancio, envenenado, petrificado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 10",
+    "idiomas": "terrano",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [
+      {
+        "nombre": "Apariencia Falsa",
+        "texto": "Mientras la gárgola permanezca inmóvil, no se la podrá distinguir de una estatua inanimada."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "La gárgola realiza dos ataques: uno con su mordisco y otro con sus garras."
+      },
+      {
+        "nombre": "Garras",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d6 + 2) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 5 (1d6 + 2) de daño perforante.\nGenios",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ogro",
+    "nombre": "Ogro",
+    "tipo": "gigante",
+    "tamano": "grande",
+    "alineamiento": "caótico malvado",
+    "ca": 11,
+    "caTexto": "11 (armadura de pieles)",
+    "pv": 59,
+    "pvDados": "7d10+21",
+    "velocidad": "12 m FUE DES CON INT SAB CAR 19 (+4) 8 (−1) 16 (+3) 5 (−3) 7 (−2) 7 (−2)",
+    "caracteristicas": {
+      "fue": 19,
+      "des": 8,
+      "con": 16,
+      "int": 5,
+      "sab": 7,
+      "car": 7
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 8",
+    "idiomas": "común, gigante",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Garrote grande",
+        "texto": "Ataque con arma cuerpo a cuerpo: +6 a impactar, alcance 1,5 m, un objetivo. Impacto: 13 (2d8 + 4) de daño contundente.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 6,
+          "dano": "2d8+4",
+          "tipoDano": "contundente"
+        }
+      },
+      {
+        "nombre": "Jabalina",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +6 a impactar, alcance 1,5 m o 9/36 m a distancia, un objetivo. Impacto: 11 (2d6 + 4) de daño perforante.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 6,
+          "dano": "2d6+4",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capitan-bandido",
+    "nombre": "Capitán bandido",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "cualquier raza",
+    "alineamiento": "cualquier alineamiento no legal",
+    "ca": 15,
+    "caTexto": "15 (cuero tachonado)",
+    "pv": 65,
+    "pvDados": "10d8+20",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 15 (+2) 16 (+3) 14 (+2) 14 (+2) 11 (+0) 14 (+2)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 16,
+      "con": 14,
+      "int": 14,
+      "sab": 11,
+      "car": 14
+    },
+    "salvaciones": "Fue +4, Des +5, Sab +2",
+    "habilidades": "Atletismo +4, Engaño +4",
+    "sentidos": "Percepción pasiva 10",
+    "idiomas": "dos cualesquiera",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "El capitán realiza tres ataques cuerpo a cuerpo: dos con su cimitarra y uno con su daga. En vez de esto, el capitán puede realizar dos ataques a distancia con sus dagas."
+      },
+      {
+        "nombre": "Cimitarra",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 6 (1d6 + 3) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d6+3",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Daga",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +5 a impactar, alcance 1,5 m o 6/18 m a distancia, un objetivo. Impacto: 5 (1d4 + 3) de daño perforante.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 5,
+          "dano": "1d4+3",
+          "tipoDano": "perforante"
+        }
+      }
+    ],
+    "reacciones": [
+      {
+        "nombre": "Parada",
+        "texto": "El capitán suma 2 a su CA contra un ataque cuerpo a cuerpo que le fuera a impactar. Para poder hacer esto, debe ver a su atacante y estar empuñando un arma cuerpo a cuerpo.\nPara mantener a un grupo de bandidos a raya se necesita tanto una personalidad firme como un pico de oro, y los capitanes bandidos poseen ambas en abundancia.\nLos capitanes piratas (una variante del capitán bandido) tienen, además de todo esto, un barco que proteger y gobernar. Para ganarse la lealtad de su tripulación, deben recompensarla y castigarla a partes iguales.\nLo que un capitán bandido (o pirata) anhela realmente no son las riquezas, sino la fama. Los prisioneros que apelen al ego o la vanidad de un capitán tendrán más posibilidades de ser tratados con dignidad que quienes afirmen no haber oído hablar de sus andanzas."
+      }
+    ]
+  },
+  {
+    "id": "mimeto",
+    "nombre": "Mimeto",
+    "tipo": "monstruosidad",
+    "tamano": "mediana",
+    "etiqueta": "cambiaformas",
+    "alineamiento": "neutral",
+    "ca": 12,
+    "caTexto": "12 (armadura natural)",
+    "pv": 58,
+    "pvDados": "9d8+18",
+    "velocidad": "4,5 m FUE DES CON INT SAB CAR 17 (+3) 12 (+1) 15 (+2) 5 (−3) 13 (+1) 8 (−1)",
+    "caracteristicas": {
+      "fue": 17,
+      "des": 12,
+      "con": 15,
+      "int": 5,
+      "sab": 13,
+      "car": 8
+    },
+    "habilidades": "Sigilo +5",
+    "inmunidades": "ácido",
+    "inmunidadEstados": "derribado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 11",
+    "idiomas": "—",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [
+      {
+        "nombre": "Cambiaformas",
+        "texto": "El mimeto puede usar su acción para polimorfarse en un objeto o volver a asumir su auténtica forma, que es amorfa. Su perfil es el mismo en todas las formas. Cualquier equipo que vista o lleve no se transformará. Si muere, recuperará su verdadera forma."
+      },
+      {
+        "nombre": "Adhesivo (solo con forma de objeto)",
+        "texto": "El mimeto se adhiere a cualquier cosa que lo toque. Las criaturas Enormes o más pequeñas a las que el mimeto se adhiera quedarán agarradas (CD 13 para escapar). Las pruebas de característica para escapar de este agarre tienen desventaja."
+      },
+      {
+        "nombre": "Apariencia Falsa (solo con forma de objeto)",
+        "texto": "Mientras el mimeto permanezca inmóvil, no se le podrá distinguir de un objeto normal y corriente."
+      },
+      {
+        "nombre": "Apresador",
+        "texto": "El mimeto tiene ventaja en las tiradas de ataque contra cualquier criatura a la que tenga agarrada."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 7 (1d8 + 3) de daño perforante más 4 (1d8) de daño de ácido.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d8+3",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Pseudópodo",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 7 (1d8 + 3) de daño contundente. Si el mimeto está en forma de objeto, el objetivo se verá afectado por el atributo Adhesivo.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d8+3",
+          "tipoDano": "contundente"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cubo-gelatinoso",
+    "nombre": "Cubo gelatinoso",
+    "tipo": "cieno",
+    "tamano": "grande",
+    "alineamiento": "sin alineamiento",
+    "ca": 6,
+    "caTexto": "6",
+    "pv": 84,
+    "pvDados": "8d10+40",
+    "velocidad": "4,5 m FUE DES CON INT SAB CAR 14 (+2) 3 (−4) 20 (+5) 1 (−5) 6 (−2) 1 (−5)",
+    "caracteristicas": {
+      "fue": 14,
+      "des": 3,
+      "con": 20,
+      "int": 1,
+      "sab": 6,
+      "car": 1
+    },
+    "inmunidadEstados": "asustado, cansancio, cegado, derribado, ensordecido, hechizado",
+    "sentidos": "visión ciega 18 m (ciego más allá de este radio), Percepción pasiva 8",
+    "idiomas": "—",
+    "desafio": 2,
+    "desafioTexto": "2",
+    "px": 450,
+    "rasgos": [
+      {
+        "nombre": "Cubo de Cieno",
+        "texto": "El cubo ocupa su espacio por completo. Otras criaturas podrán entrar en esta área, pero las que lo hagan serán sometidas a la acción de absorber del cubo y tendrán desventaja en la tirada de salvación.\nLas criaturas situadas en el interior del cubo son visibles, pero tendrán cobertura completa.\nUna criatura a 1,5 m o menos del cubo puede utilizar una acción para sacar a otra criatura u objeto de su interior. Para lograrlo tendrá que superar una prueba de Fuerza con CD 12, y recibirá 10 (3d6) de daño de ácido al realizar el intento.\nEl cubo es capaz de contener en su interior al mismo tiempo a una criatura Grande o hasta cuatro criaturas Medianas o más pequeñas."
+      },
+      {
+        "nombre": "Transparente",
+        "texto": "Incluso cuando está a plena vista, es necesario superar una prueba de Sabiduría (Percepción) con CD 15 para detectar un cubo que no se haya movido o atacado. Si una criatura intenta entrar en el espacio del cubo sin ser consciente de su presencia, se verá sorprendida por este."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Pseudópodo",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 10 (3d6) de daño de ácido.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "3d6",
+          "tipoDano": "ácido"
+        }
+      },
+      {
+        "nombre": "Absorber",
+        "texto": "El cubo se mueve hasta su velocidad. Al hacer esto puede entrar en los espacios de criaturas Grandes o más pequeñas. Cada vez que entre en el espacio de otra criatura, esta deberá hacer una tirada de salvación de Destreza con CD 12.\nSi la supera, la criatura podrá elegir ser empujada 1,5 m hacia atrás o hacia un lado del cubo. Si decide no ser empujada, sufrirá las consecuencias de una tirada de salvación fallida.\nSi falla la tirada de salvación, el cubo entrará en el espacio de la criatura, que será absorbida y sufrirá 10 (3d6) de daño de ácido. Las criaturas absorbidas no pueden respirar, están apresadas y reciben 21 (6d6) de daño de ácido al principio de cada uno de los turnos del cubo. Cuando el cubo se mueve, las criaturas absorbidas se desplazan con él.\nUna criatura absorbida puede intentar escapar utilizando una acción para realizar una prueba de Fuerza con CD 12. Si la supera, logrará salir y se moverá a un espacio de su elección a 1,5 m del cubo."
+      }
+    ]
+  },
+  {
+    "id": "tumulario",
+    "nombre": "Tumulario",
+    "tipo": "muerto viviente",
+    "tamano": "mediano",
+    "alineamiento": "neutral malvado",
+    "ca": 14,
+    "caTexto": "14 (cuero tachonado)",
+    "pv": 45,
+    "pvDados": "6d8+18",
+    "velocidad": "9 m FUE DES CON INT SAB CAR 15 (+2) 14 (+2) 16 (+3) 10 (+0) 13 (+1) 15 (+2)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 14,
+      "con": 16,
+      "int": 10,
+      "sab": 13,
+      "car": 15
+    },
+    "habilidades": "Percepción +3, Sigilo +4",
+    "resistencias": "necrótico; contundente, cortante y perforante de ataques no mágicos con armas que no sean de plata",
+    "inmunidades": "veneno",
+    "inmunidadEstados": "cansancio, envenenado",
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 13",
+    "idiomas": "los idiomas que conocía en vida",
+    "desafio": 3,
+    "desafioTexto": "3",
+    "px": 700,
+    "rasgos": [
+      {
+        "nombre": "Sensibilidad a la Luz Solar",
+        "texto": "Bajo la luz del sol, el tumulario tiene desventaja en las tiradas de ataque y las pruebas de Sabiduría (Percepción) que dependan de la vista."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "El tumulario realiza dos ataques con su espada larga o dos ataques con su arco largo. Puede usar consumir vida en lugar de uno de los ataques con espada larga."
+      },
+      {
+        "nombre": "Consumir vida",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 5 (1d6 + 2) de daño necrótico. El objetivo deberá superar una tirada de salvación de Constitución con\nCD 13 o sus puntos de golpe máximos se reducirán en una cantidad igual al daño recibido. La reducción dura hasta que el objetivo finalice un descanso largo. El objetivo muere si este efecto reduce sus puntos de golpe máximos a 0.\nUn humanoide que muera por este ataque se alzará 24 horas después como un zombi bajo el control del tumulario, a menos que se le devuelva a la vida o su cuerpo sea destruido. El tumulario no puede tener más de doce zombis bajo su control a la vez.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "necrótico"
+        }
+      },
+      {
+        "nombre": "Espada larga",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 6 (1d8 + 2) de daño cortante o 7 (1d10 + 2) de daño cortante si se usa a dos manos.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d8+2",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Arco largo",
+        "texto": "Ataque con arma a distancia: +4 a impactar, alcance 45/180 m, un objetivo. Impacto: 6 (1d8 + 2) de daño perforante.\nMonstruos (U)",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 4,
+          "dano": "1d8+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "manticora",
+    "nombre": "Mantícora",
+    "tipo": "monstruosidad",
+    "tamano": "grande",
+    "alineamiento": "legal malvada",
+    "ca": 14,
+    "caTexto": "14 (armadura natural)",
+    "pv": 68,
+    "pvDados": "8d10+24",
+    "velocidad": "9 m, volar 15 m FUE DES CON INT SAB CAR 17 (+3) 16 (+3) 17 (+3) 7 (−2) 12 (+1) 8 (−1)",
+    "caracteristicas": {
+      "fue": 17,
+      "des": 16,
+      "con": 17,
+      "int": 7,
+      "sab": 12,
+      "car": 8
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 11",
+    "idiomas": "común",
+    "desafio": 3,
+    "desafioTexto": "3",
+    "px": 700,
+    "rasgos": [
+      {
+        "nombre": "Regenerar Púas de Cola",
+        "texto": "La mantícora tiene veinticuatro púas en la cola. Las púas utilizadas vuelven a crecer cuando finaliza un descanso largo."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple",
+        "texto": "La mantícora realiza tres ataques: uno de mordisco y dos con sus garras, o tres con sus púas de cola."
+      },
+      {
+        "nombre": "Garra",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 6 (1d6 + 3) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d6+3",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 7 (1d8 + 3) de daño perforante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "1d8+3",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Púas de cola",
+        "texto": "Ataque con arma a distancia: +5 a impactar, alcance 30/60 m, un objetivo. Impacto: 7 (1d8 + 3) de daño perforante.",
+        "ataque": {
+          "tipo": "distancia",
+          "bono": 5,
+          "dano": "1d8+3",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hombre-lobo",
+    "nombre": "Hombre lobo",
+    "tipo": "humanoide",
+    "tamano": "mediano",
+    "etiqueta": "humano, cambiaformas",
+    "alineamiento": "caótico malvado",
+    "ca": 11,
+    "caTexto": "11 en forma humanoide, 12 (armadura natural) en formas de lobo e híbrida",
+    "pv": 58,
+    "pvDados": "9d8+18",
+    "velocidad": "9 m (12 m en forma de lobo) FUE DES CON INT SAB CAR 15 (+2) 13 (+1) 14 (+2) 10 (+0) 11 (+0) 10 (+0)",
+    "caracteristicas": {
+      "fue": 15,
+      "des": 13,
+      "con": 14,
+      "int": 10,
+      "sab": 11,
+      "car": 10
+    },
+    "habilidades": "Percepción +4, Sigilo +3",
+    "inmunidades": "contundente, cortante y perforante de ataques no mágicos con armas que no sean de plata",
+    "sentidos": "Percepción pasiva 14",
+    "idiomas": "común (no puede hablar en forma de lobo)",
+    "desafio": 3,
+    "desafioTexto": "3",
+    "px": 700,
+    "rasgos": [
+      {
+        "nombre": "Cambiaformas",
+        "texto": "El hombre lobo puede usar su acción para polimorfarse en un híbrido humanoide-lobo o en un lobo, o para volver a su verdadera forma, la de humanoide. Su perfil, salvo por la CA, es el mismo en todas las formas. Cualquier equipo que vista o lleve no se transformará. Si muere, recuperará su verdadera forma."
+      },
+      {
+        "nombre": "Oído y Olfato Agudos",
+        "texto": "El hombre lobo tiene ventaja en las pruebas de Sabiduría (Percepción) que dependan del oído o del olfato."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Ataque múltiple (solo en forma humanoide o híbrida)",
+        "texto": "El hombre lobo realiza dos ataques: dos con su lanza (forma humanoide), o uno con su mordisco y otro con sus garras (forma híbrida)."
+      },
+      {
+        "nombre": "Garras (solo en forma híbrida)",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, una criatura. Impacto: 7 (2d4 + 2) de daño cortante.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "2d4+2",
+          "tipoDano": "cortante"
+        }
+      },
+      {
+        "nombre": "Mordisco (solo en forma de lobo o híbrida)",
+        "texto": "Ataque con arma cuerpo a cuerpo: +4 a impactar, alcance 1,5 m, un objetivo. Impacto: 6 (1d8 + 2) de daño perforante. Si el objetivo es un humanoide, deberá superar una tirada de salvación de Constitución con CD 12 o sufrirá la maldición de la licantropía de los hombres lobo.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 4,
+          "dano": "1d8+2",
+          "tipoDano": "perforante"
+        }
+      },
+      {
+        "nombre": "Lanza (solo en forma humanoide)",
+        "texto": "Ataque con arma cuerpo a cuerpo o a distancia: +4 a impactar, alcance 1,5 m o 6/18 m a distancia, una criatura. Impacto: 5 (1d6 + 2) de daño perforante o 6 (1d8 + 2) de daño perforante si se usa a dos manos en un ataque cuerpo a cuerpo.",
+        "ataque": {
+          "tipo": "ambos",
+          "bono": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  },
+  {
+    "id": "basilisco",
+    "nombre": "Basilisco",
+    "tipo": "monstruosidad",
+    "tamano": "mediana",
+    "alineamiento": "sin alineamiento",
+    "ca": 15,
+    "caTexto": "15 (armadura natural)",
+    "pv": 52,
+    "pvDados": "8d8+16",
+    "velocidad": "6 m FUE DES CON INT SAB CAR 16 (+3) 8 (−1) 15 (+2) 2 (−4) 8 (−1) 7 (−2)",
+    "caracteristicas": {
+      "fue": 16,
+      "des": 8,
+      "con": 15,
+      "int": 2,
+      "sab": 8,
+      "car": 7
+    },
+    "sentidos": "visión en la oscuridad 18 m, Percepción pasiva 9",
+    "idiomas": "—",
+    "desafio": 3,
+    "desafioTexto": "3",
+    "px": 700,
+    "rasgos": [
+      {
+        "nombre": "Mirada Petrificadora",
+        "texto": "Si una criatura empieza su turno a 9 m o menos del basilisco, los dos pueden verse entre sí y el basilisco no está incapacitado, podrá obligar a la criatura a hacer una tirada de salvación de Constitución con CD 12. Si la falla, la criatura empezará a convertirse mágicamente en piedra y quedará apresada. Deberá repetir la tirada de salvación al final de su próximo turno. Si la supera, el efecto acabará. Si la falla, la criatura quedará petrificada hasta que la liberen con el conjuro restablecimiento mayor u otro efecto mágico.\nSi la criatura no está sorprendida, podrá apartar la mirada al inicio de su turno para evitar la tirada de salvación. Si lo hace, no podrá ver al basilisco hasta el principio de su siguiente turno, en el que podrá decidir si apartar la mirada de nuevo. Si la criatura mira al basilisco antes de ese momento, deberá hacer la tirada salvación de inmediato.\nSi el basilisco ve su propio reflejo a 9 m o menos y bajo luz brillante, lo confundirá con un oponente y usará su mirada contra sí mismo."
+      }
+    ],
+    "acciones": [
+      {
+        "nombre": "Mordisco",
+        "texto": "Ataque con arma cuerpo a cuerpo: +5 a impactar, alcance 1,5 m, un objetivo. Impacto: 10 (2d6 + 3) de daño perforante más 7 (2d6) de daño de veneno.",
+        "ataque": {
+          "tipo": "cuerpo",
+          "bono": 5,
+          "dano": "2d6+3",
+          "tipoDano": "perforante"
+        }
+      }
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { EstadoSala, JugadorPublico, Mensaje } from '../shared/types';
+import type { EstadoSala, JugadorPublico, Mensaje, PersonajeEnMesa } from '../shared/types';
 import type { PeticionTirada } from '../shared/schemas';
 
 type Respuesta = { ok: true } | { ok: false; error: string };
@@ -24,6 +24,7 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
       setError(null);
     });
     s.on('jugadores', (jugadores: JugadorPublico[]) => setEstado((e) => (e ? { ...e, jugadores } : e)));
+    s.on('personajes', (personajes: PersonajeEnMesa[]) => setEstado((e) => (e ? { ...e, personajes } : e)));
     s.on('mensaje', (m: Mensaje) => {
       setEstado((e) => (e ? { ...e, mensajes: [...e.mensajes, m].slice(-300) } : e));
       alMensajeRef.current?.(m);

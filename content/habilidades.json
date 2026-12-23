@@ -1,0 +1,20 @@
+[
+  { "id": "acrobacias", "nombre": "Acrobacias", "caracteristica": "des", "ayuda": "Mantener el equilibrio, dar volteretas, caer de pie." },
+  { "id": "atletismo", "nombre": "Atletismo", "caracteristica": "fue", "ayuda": "Trepar, nadar, saltar, empujar o agarrar." },
+  { "id": "conocimiento-arcano", "nombre": "Conocimiento Arcano", "caracteristica": "int", "ayuda": "Saber sobre magia, conjuros y planos." },
+  { "id": "engano", "nombre": "Engaño", "caracteristica": "car", "ayuda": "Mentir de forma convincente o disfrazarse." },
+  { "id": "historia", "nombre": "Historia", "caracteristica": "int", "ayuda": "Recordar reinos, guerras, leyendas y personajes del pasado." },
+  { "id": "interpretacion", "nombre": "Interpretación", "caracteristica": "car", "ayuda": "Cantar, actuar, contar historias o entretener." },
+  { "id": "intimidacion", "nombre": "Intimidación", "caracteristica": "car", "ayuda": "Asustar o presionar a alguien con amenazas." },
+  { "id": "investigacion", "nombre": "Investigación", "caracteristica": "int", "ayuda": "Buscar pistas, deducir, encontrar trampas o mecanismos." },
+  { "id": "juego-de-manos", "nombre": "Juego de Manos", "caracteristica": "des", "ayuda": "Robar bolsillos, esconder objetos, trucos con las manos." },
+  { "id": "medicina", "nombre": "Medicina", "caracteristica": "sab", "ayuda": "Estabilizar a un herido o saber qué le pasa a alguien." },
+  { "id": "naturaleza", "nombre": "Naturaleza", "caracteristica": "int", "ayuda": "Saber sobre plantas, animales, clima y terreno." },
+  { "id": "percepcion", "nombre": "Percepción", "caracteristica": "sab", "ayuda": "Notar cosas: ruidos, emboscadas, detalles ocultos." },
+  { "id": "perspicacia", "nombre": "Perspicacia", "caracteristica": "sab", "ayuda": "Darte cuenta de si alguien miente o qué siente." },
+  { "id": "persuasion", "nombre": "Persuasión", "caracteristica": "car", "ayuda": "Convencer con buenas razones y buen trato." },
+  { "id": "religion", "nombre": "Religión", "caracteristica": "int", "ayuda": "Saber sobre dioses, ritos, cultos y símbolos sagrados." },
+  { "id": "sigilo", "nombre": "Sigilo", "caracteristica": "des", "ayuda": "Moverte sin ser visto ni oído." },
+  { "id": "supervivencia", "nombre": "Supervivencia", "caracteristica": "sab", "ayuda": "Rastrear, cazar, orientarte y sobrevivir en la naturaleza." },
+  { "id": "trato-con-animales", "nombre": "Trato con Animales", "caracteristica": "sab", "ayuda": "Calmar, montar o entender a un animal." }
+]

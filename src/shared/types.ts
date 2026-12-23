@@ -1,4 +1,5 @@
 import type { Caras } from './schemas';
+import type { Personaje } from './personaje';
 
 export interface ResultadoTirada {
   formula: string; // "1d20+3 con ventaja"
@@ -39,5 +40,18 @@ export interface EstadoSala {
   campana: { id: string; nombre: string; invitacion?: string };
   yo: string;
   jugadores: JugadorPublico[];
+  personajes: PersonajeEnMesa[];
   mensajes: Mensaje[];
+}
+
+export interface PersonajeEnMesa {
+  id: string;
+  jugadorId: string;
+  personaje: Personaje;
+}
+
+export interface TiradaCaracteristica {
+  dados: number[];
+  descartado: number;
+  total: number;
 }

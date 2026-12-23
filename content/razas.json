@@ -1,0 +1,213 @@
+[
+  {
+    "id": "humano",
+    "nombre": "Humano",
+    "resumen": "Versátiles y ambiciosos: un poco mejores en todo.",
+    "bonos": { "fue": 1, "des": 1, "con": 1, "int": 1, "sab": 1, "car": 1 },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 0,
+    "idiomas": ["común"],
+    "idiomasExtra": 1,
+    "competencias": {},
+    "rasgos": []
+  },
+  {
+    "id": "elfo",
+    "nombre": "Elfo",
+    "resumen": "Ágiles, de sentidos finos y casi inmunes a la magia que duerme.",
+    "bonos": { "des": 2 },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 18,
+    "idiomas": ["común", "elfo"],
+    "idiomasExtra": 0,
+    "competencias": { "habilidades": ["percepcion"] },
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Sentidos agudos", "texto": "Eres competente en Percepción." },
+      { "nombre": "Linaje feérico", "texto": "Ventaja en salvaciones para no quedar hechizado; la magia no puede dormirte." },
+      { "nombre": "Trance", "texto": "No duermes: meditas 4 horas y obtienes el mismo beneficio que un humano tras 8 horas de sueño." }
+    ],
+    "subrazas": [
+      {
+        "id": "alto-elfo",
+        "nombre": "Alto elfo",
+        "bonos": { "int": 1 },
+        "idiomasExtra": 1,
+        "competencias": { "armas": ["espada-corta", "espada-larga", "arco-corto", "arco-largo"] },
+        "trucoDe": "mago",
+        "rasgos": [
+          { "nombre": "Entrenamiento con armas élficas", "texto": "Competente con espada corta, espada larga, arco corto y arco largo." },
+          { "nombre": "Truco", "texto": "Conoces un truco de la lista de mago. Usas Inteligencia para lanzarlo." },
+          { "nombre": "Idioma adicional", "texto": "Hablas un idioma más de tu elección." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enano",
+    "nombre": "Enano",
+    "resumen": "Tercos y resistentes; el veneno apenas les hace cosquillas.",
+    "bonos": { "con": 2 },
+    "tamano": "mediano",
+    "velocidad": 7.5,
+    "vision": 18,
+    "idiomas": ["común", "enano"],
+    "idiomasExtra": 0,
+    "competencias": { "armas": ["hacha-de-guerra", "hacha-de-mano", "martillo-de-guerra", "martillo-ligero"] },
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Resistencia enana", "texto": "Ventaja en salvaciones contra veneno y resistencia al daño de veneno." },
+      { "nombre": "Armadura pesada sin problema", "texto": "Tu velocidad no se reduce por llevar armadura pesada." },
+      { "nombre": "Entrenamiento de combate enano", "texto": "Competente con hacha de guerra, hacha de mano, martillo de guerra y martillo ligero." },
+      { "nombre": "Afinidad con la piedra", "texto": "Al recordar el origen de un trabajo en piedra sumas el doble de tu competencia en Historia." }
+    ],
+    "subrazas": [
+      {
+        "id": "enano-de-las-colinas",
+        "nombre": "Enano de las colinas",
+        "bonos": { "sab": 1 },
+        "pvPorNivel": 1,
+        "rasgos": [{ "nombre": "Aguante enano", "texto": "+1 punto de golpe máximo por cada nivel." }]
+      }
+    ]
+  },
+  {
+    "id": "mediano",
+    "nombre": "Mediano",
+    "resumen": "Pequeños, valientes y con una suerte descarada.",
+    "bonos": { "des": 2 },
+    "tamano": "pequeno",
+    "velocidad": 7.5,
+    "vision": 0,
+    "idiomas": ["común", "mediano"],
+    "idiomasExtra": 0,
+    "competencias": {},
+    "rasgos": [
+      { "nombre": "Afortunado", "texto": "Si sacas un 1 natural en un ataque, prueba o salvación, vuelves a tirar y usas el nuevo resultado." },
+      { "nombre": "Valiente", "texto": "Ventaja en salvaciones para no quedar asustado." },
+      { "nombre": "Agilidad de mediano", "texto": "Puedes pasar por el espacio de criaturas más grandes que tú." }
+    ],
+    "subrazas": [
+      {
+        "id": "piesligeros",
+        "nombre": "Piesligeros",
+        "bonos": { "car": 1 },
+        "rasgos": [{ "nombre": "Sigiloso por naturaleza", "texto": "Puedes esconderte incluso detrás de una criatura más grande que tú." }]
+      }
+    ]
+  },
+  {
+    "id": "draconido",
+    "nombre": "Dracónido",
+    "resumen": "Sangre de dragón: escupen energía y resisten su elemento.",
+    "bonos": { "fue": 2, "car": 1 },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 0,
+    "idiomas": ["común", "dracónico"],
+    "idiomasExtra": 0,
+    "competencias": {},
+    "linajes": [
+      { "id": "azul", "nombre": "Azul", "dano": "relámpago", "forma": "línea de 1,5 × 9 m", "salvacion": "des" },
+      { "id": "blanco", "nombre": "Blanco", "dano": "frío", "forma": "cono de 4,5 m", "salvacion": "con" },
+      { "id": "bronce", "nombre": "Bronce", "dano": "relámpago", "forma": "línea de 1,5 × 9 m", "salvacion": "des" },
+      { "id": "cobre", "nombre": "Cobre", "dano": "ácido", "forma": "línea de 1,5 × 9 m", "salvacion": "des" },
+      { "id": "negro", "nombre": "Negro", "dano": "ácido", "forma": "línea de 1,5 × 9 m", "salvacion": "des" },
+      { "id": "oro", "nombre": "Oro", "dano": "fuego", "forma": "cono de 4,5 m", "salvacion": "des" },
+      { "id": "oropel", "nombre": "Oropel", "dano": "fuego", "forma": "línea de 1,5 × 9 m", "salvacion": "des" },
+      { "id": "plata", "nombre": "Plata", "dano": "frío", "forma": "cono de 4,5 m", "salvacion": "con" },
+      { "id": "rojo", "nombre": "Rojo", "dano": "fuego", "forma": "cono de 4,5 m", "salvacion": "des" },
+      { "id": "verde", "nombre": "Verde", "dano": "veneno", "forma": "cono de 4,5 m", "salvacion": "con" }
+    ],
+    "rasgos": [
+      { "nombre": "Linaje dracónico", "texto": "Elige un color de dragón: decide el tipo de daño de tu aliento y tu resistencia." },
+      { "nombre": "Ataque de aliento", "texto": "Con tu acción exhalas energía: quienes estén en el área hacen una salvación (CD 8 + Con + competencia) y sufren 2d6 de daño, o la mitad si la superan. Sube a 3d6 en nivel 6. Se recupera con un descanso corto o largo." },
+      { "nombre": "Resistencia al daño", "texto": "Resistencia al tipo de daño de tu linaje." }
+    ]
+  },
+  {
+    "id": "gnomo",
+    "nombre": "Gnomo",
+    "resumen": "Curiosos e ingeniosos; su mente resiste la magia.",
+    "bonos": { "int": 2 },
+    "tamano": "pequeno",
+    "velocidad": 7.5,
+    "vision": 18,
+    "idiomas": ["común", "gnomo"],
+    "idiomasExtra": 0,
+    "competencias": {},
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Astucia gnoma", "texto": "Ventaja en salvaciones de Inteligencia, Sabiduría y Carisma contra magia." }
+    ],
+    "subrazas": [
+      {
+        "id": "gnomo-de-las-rocas",
+        "nombre": "Gnomo de las rocas",
+        "bonos": { "con": 1 },
+        "competencias": { "herramientas": ["herramientas de manitas"] },
+        "rasgos": [
+          { "nombre": "Saber del artífice", "texto": "Sumas el doble de tu competencia en Historia sobre objetos mágicos, alquímicos o tecnológicos." },
+          { "nombre": "Manitas", "texto": "Con 1 hora y 10 po de materiales construyes un pequeño aparato: caja de música, encendedor o juguete mecánico." }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "semielfo",
+    "nombre": "Semielfo",
+    "resumen": "Entre dos mundos: carismáticos y buenos en casi cualquier cosa.",
+    "bonos": { "car": 2 },
+    "bonosElegibles": { "cantidad": 2, "valor": 1, "excluye": ["car"] },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 18,
+    "idiomas": ["común", "elfo"],
+    "idiomasExtra": 1,
+    "competencias": {},
+    "habilidadesElegibles": 2,
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Linaje feérico", "texto": "Ventaja en salvaciones para no quedar hechizado; la magia no puede dormirte." },
+      { "nombre": "Versátil con habilidades", "texto": "Ganas competencia en dos habilidades de tu elección." }
+    ]
+  },
+  {
+    "id": "semiorco",
+    "nombre": "Semiorco",
+    "resumen": "Fuertes y duros de matar; pegan críticos brutales.",
+    "bonos": { "fue": 2, "con": 1 },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 18,
+    "idiomas": ["común", "orco"],
+    "idiomasExtra": 0,
+    "competencias": { "habilidades": ["intimidacion"] },
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Amenazador", "texto": "Eres competente en Intimidación." },
+      { "nombre": "Aguante incansable", "texto": "Una vez por descanso largo, si caes a 0 PG sin morir, te quedas en 1 PG." },
+      { "nombre": "Ataques salvajes", "texto": "En un crítico cuerpo a cuerpo con arma, tiras un dado de daño del arma más." }
+    ]
+  },
+  {
+    "id": "tiefling",
+    "nombre": "Tiefling",
+    "resumen": "Herencia infernal: carisma, magia innata y resistencia al fuego.",
+    "bonos": { "int": 1, "car": 2 },
+    "tamano": "mediano",
+    "velocidad": 9,
+    "vision": 18,
+    "idiomas": ["común", "infernal"],
+    "idiomasExtra": 0,
+    "competencias": {},
+    "trucos": ["taumaturgia"],
+    "rasgos": [
+      { "nombre": "Visión en la oscuridad", "texto": "Ves con poca luz como si fuera de día hasta 18 m, y en la oscuridad como con poca luz (en tonos de gris)." },
+      { "nombre": "Resistencia infernal", "texto": "Resistencia al daño de fuego." },
+      { "nombre": "Linaje infernal", "texto": "Conoces el truco taumaturgia. En nivel 3 puedes lanzar reprensión infernal (como conjuro de nivel 2) una vez por descanso largo, y en nivel 5, oscuridad. Usas Carisma." }
+    ]
+  }
+]

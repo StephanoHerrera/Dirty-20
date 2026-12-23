@@ -19,3 +19,13 @@ Abre http://localhost:3000, escribe la contraseña y crea una campaña.
 
 - `npm test` — pruebas
 - `npm run build && npm start` — modo producción
+
+## Contenido
+
+El contenido de reglas vive en `content/` (JSON). Conjuros y monstruos se regeneran desde el SRD 5.1 en español:
+
+```bash
+pdftotext -enc UTF-8 SRD_CC_v5.1_ES.pdf srd.txt
+npx tsx scripts/srd/conjuros.ts srd.txt
+npx tsx scripts/srd/monstruos.ts srd.txt
+```

@@ -5,7 +5,12 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Server } from 'socket.io';
-import type { z } from 'zod';
+import { z } from 'zod';
+import { Personaje, prepararPersonaje, validarPersonaje } from '../shared/personaje';
+import type { TiradaCaracteristica } from '../shared/types';
+import pregenerados from '../../content/pregenerados.json';
+
+const PREGENERADOS = pregenerados as { id: string; resumen: string; personaje: Record<string, unknown> }[];
 import type { Config } from './config';
 import { guardarMeta, leerMeta, type DB } from './db';
 import { compararSeguro, LimiteIntentos, verificarPin } from './auth';
@@ -163,6 +168,63 @@ export async function crearApp(op: OpcionesApp) {
     salas.sistema(id, `${j.nombre} se unió a la mesa.`);
     salas.avisarJugadores(id);
     return { jugadorId: j.id, nuevo: true };
+  });
+
+  /* ---------- Personajes ---------- */
+
+  const exigirJugador = (req: FastifyRequest) => {
+    const { id } = req.params as { id: string };
+    const jugadorId = jugadorDe(req, id);
+    const j = jugadorId ? repo.obtenerJugador(db, jugadorId) : undefined;
+    if (!j || j.campana_id !== id) throw new ErrorHttp(401, 'Entra a la campaña con tu nombre y PIN');
+    return { campanaId: id, jugador: j };
+  };
+
+  const guardar = (campanaId: string, jugadorId: string, datos: unknown) => {
+    const r = Personaje.safeParse(datos);
+    if (!r.success) throw new ErrorHttp(400, `Personaje inválido: ${r.error.issues[0].path.join('.')} ${r.error.issues[0].message}`);
+    const errores = validarPersonaje(r.data);
+    if (errores.length) throw new ErrorHttp(400, errores.join('. '));
+    const anterior = repo.personajeDe(db, campanaId, jugadorId)?.personaje;
+    // El estado (vida, condiciones, espacios) lo manda el servidor: se ignora el que envía el navegador.
+    const fila = repo.guardarPersonaje(db, campanaId, jugadorId, prepararPersonaje({ ...r.data, estado: undefined }, anterior));
+    salas.avisarPersonajes(campanaId);
+    return fila;
+  };
+
+  app.get('/api/campanas/:id/personaje', async (req) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    return { personaje: repo.personajeDe(db, campanaId, jugador.id)?.personaje ?? null };
+  });
+
+  app.put('/api/campanas/:id/personaje', async (req) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    const nuevo = !repo.personajeDe(db, campanaId, jugador.id);
+    const fila = guardar(campanaId, jugador.id, (req.body as { personaje?: unknown })?.personaje);
+    if (nuevo) salas.sistema(campanaId, `${jugador.nombre} se presenta como ${fila.personaje.nombre}.`);
+    return fila;
+  });
+
+  app.post('/api/campanas/:id/personaje/pregenerado', async (req) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    const { id } = validar(z.object({ id: z.string().max(30) }), req.body);
+    const pre = PREGENERADOS.find((p) => p.id === id);
+    if (!pre) throw new ErrorHttp(404, 'Ese personaje no existe');
+    const nuevo = !repo.personajeDe(db, campanaId, jugador.id);
+    const fila = guardar(campanaId, jugador.id, { ...pre.personaje, estado: undefined });
+    if (nuevo) salas.sistema(campanaId, `${jugador.nombre} se presenta como ${fila.personaje.nombre}.`);
+    return fila;
+  });
+
+  /** 4d6 descartando el menor, seis veces, con el azar del servidor. */
+  app.post('/api/tirar-caracteristicas', async () => {
+    const azar = op.azar ?? azarCrypto;
+    const tiradas: TiradaCaracteristica[] = Array.from({ length: 6 }, () => {
+      const dados = Array.from({ length: 4 }, () => azar(6));
+      const descartado = Math.min(...dados);
+      return { dados, descartado, total: dados.reduce((s, d) => s + d, 0) - descartado };
+    });
+    return { tiradas };
   });
 
   app.post('/api/campanas/:id/salir', async (req, reply) => {

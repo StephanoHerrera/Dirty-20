@@ -1,79 +1,27 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io as conectar, type Socket } from 'socket.io-client';
-import type { AddressInfo } from 'node:net';
-import { abrirDB } from '../src/server/db';
-import { crearApp } from '../src/server/app';
-import type { Config } from '../src/server/config';
 import type { EstadoSala, Mensaje } from '../src/shared/types';
+import { esperar, levantar } from './ayuda';
 
-const config: Config = {
-  APP_PASSWORD: 'secreto',
-  PORT: 0,
-  NODE_ENV: 'test',
-  DATA_DIR: 'data',
-  LLM_PROVIDER: 'mock',
-  LLM_BASE_URL: '',
-  LLM_MODEL: '',
-  LLM_API_KEY: '',
-  MAX_USD_MES: 3,
-};
-
-let ctx: Awaited<ReturnType<typeof crearApp>>;
-let url: string;
-const abiertos: Socket[] = [];
+let srv: Awaited<ReturnType<typeof levantar>>;
+let Cliente: typeof srv.Cliente;
 
 beforeAll(async () => {
-  ctx = await crearApp({ config, db: abrirDB(':memory:'), cliente: 'ninguno', azar: () => 20 });
-  await ctx.app.listen({ port: 0, host: '127.0.0.1' });
-  url = `http://127.0.0.1:${(ctx.app.server.address() as AddressInfo).port}`;
+  srv = await levantar(() => 20);
+  Cliente = srv.Cliente;
 });
 afterAll(async () => {
-  abiertos.forEach((s) => s.disconnect());
-  await ctx.app.close();
+  await srv.cerrar();
 });
 
-/** Navegador mínimo: guarda cookies entre peticiones. */
-class Cliente {
-  cookies = new Map<string, string>();
-  get cookie() {
-    return [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
-  }
-  async pedir(ruta: string, cuerpo?: unknown) {
-    const r = await fetch(url + ruta, {
-      method: cuerpo === undefined ? 'GET' : 'POST',
-      headers: { cookie: this.cookie, ...(cuerpo === undefined ? {} : { 'content-type': 'application/json' }) },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-    });
-    for (const c of r.headers.getSetCookie()) {
-      const [par] = c.split(';');
-      const i = par.indexOf('=');
-      this.cookies.set(par.slice(0, i), par.slice(i + 1));
-    }
-    return { status: r.status, datos: await r.json() };
-  }
-  sala(campanaId: string) {
-    const s = conectar(url, { auth: { campanaId }, extraHeaders: { cookie: this.cookie }, transports: ['websocket'], forceNew: true });
-    abiertos.push(s);
-    return s;
-  }
-}
-
-const esperar = <T>(s: Socket, evento: string, filtro: (x: T) => boolean = () => true) =>
-  new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`Sin evento ${evento}`)), 5000);
-    const f = (x: T) => {
-      if (!filtro(x)) return;
-      clearTimeout(t);
-      s.off(evento, f);
-      resolve(x);
-    };
-    s.on(evento, f);
-  });
-
 describe('acceso y sala en tiempo real', () => {
-  const anfitrion = new Cliente();
-  const ana = new Cliente();
-  const beto = new Cliente();
+  let anfitrion: InstanceType<typeof Cliente>;
+  let ana: InstanceType<typeof Cliente>;
+  let beto: InstanceType<typeof Cliente>;
+  beforeAll(() => {
+    anfitrion = new Cliente();
+    ana = new Cliente();
+    beto = new Cliente();
+  });
   let campanaId = '';
   let invitacion = '';
 

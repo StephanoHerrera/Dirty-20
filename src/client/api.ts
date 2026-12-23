@@ -1,7 +1,7 @@
 /** Llamadas HTTP al servidor. Lanza Error con el mensaje en español del servidor. */
-export async function api<T = unknown>(ruta: string, cuerpo?: unknown): Promise<T> {
+export async function api<T = unknown>(ruta: string, cuerpo?: unknown, metodo?: 'PUT' | 'DELETE'): Promise<T> {
   const r = await fetch(ruta, {
-    method: cuerpo === undefined ? 'GET' : 'POST',
+    method: metodo ?? (cuerpo === undefined ? 'GET' : 'POST'),
     headers: cuerpo === undefined ? {} : { 'content-type': 'application/json' },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     credentials: 'same-origin',
@@ -11,8 +11,8 @@ export async function api<T = unknown>(ruta: string, cuerpo?: unknown): Promise<
   return datos as T;
 }
 
-export function navegar(ruta: string) {
-  history.pushState(null, '', ruta);
+export function navegar(ruta: string, estado: unknown = null) {
+  history.pushState(estado, '', ruta);
   dispatchEvent(new PopStateEvent('popstate'));
 }
 

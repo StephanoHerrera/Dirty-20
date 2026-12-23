@@ -56,6 +56,16 @@ const MIGRACIONES: string[] = [
     creada TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  `
+  CREATE TABLE characters (
+    id TEXT PRIMARY KEY,
+    campana_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    jugador_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    datos_json TEXT NOT NULL,
+    actualizado TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (campana_id, jugador_id)
+  );
+  `,
 ];
 
 export function abrirDB(ruta: string): DB {

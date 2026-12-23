@@ -1,0 +1,217 @@
+[
+  {
+    "id": "brena",
+    "resumen": "Guerrera curtida: escudo al frente y espada larga. La opción más sencilla.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Breña Altamira",
+      "raza": "humano",
+      "clase": "guerrero",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "soldado",
+      "metodo": "estandar",
+      "base": { "fue": 15, "des": 13, "con": 14, "int": 8, "sab": 12, "car": 10 },
+      "habilidades": ["percepcion", "supervivencia"],
+      "idiomas": ["enano"],
+      "estiloCombate": "defensa",
+      "equipo": [
+        { "id": "cota-de-malla", "nombre": "Cota de malla", "cantidad": 1, "equipado": true },
+        { "id": "espada-larga", "nombre": "Espada larga", "cantidad": 1 },
+        { "id": "escudo", "nombre": "Escudo", "cantidad": 1, "equipado": true },
+        { "id": "ballesta-ligera", "nombre": "Ballesta ligera", "cantidad": 1 },
+        { "id": "virotes", "nombre": "Virotes", "cantidad": 20 },
+        { "id": "paquete-de-explorador-de-mazmorras", "nombre": "Paquete de explorador de mazmorras", "cantidad": 1 },
+        { "id": "insignia", "nombre": "Insignia de rango", "cantidad": 1 },
+        { "id": "dados-de-juego", "nombre": "Dados de hueso", "cantidad": 1 }
+      ],
+      "oro": 10,
+      "identidad": {
+        "personalidad": "Habla poco y siempre revisa las salidas de cada cuarto.",
+        "ideal": "Lealtad: nadie del grupo se queda atrás.",
+        "vinculo": "Busca al capitán que vendió a su compañía a los bandidos.",
+        "defecto": "No sabe retirarse de una pelea, aunque vaya perdiendo.",
+        "historia": "Sirvió diez años en la guardia de un paso de montaña. Cuando su capitán los traicionó, fue la única que salió viva. Ahora vende su espada mientras sigue su rastro."
+      }
+    }
+  },
+  {
+    "id": "tobi",
+    "resumen": "Pícaro mediano: sigiloso, con suerte y un ataque furtivo letal.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Tobías «Tobi» Ramaseca",
+      "raza": "mediano",
+      "subraza": "piesligeros",
+      "clase": "picaro",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "bribon-de-barrio",
+      "metodo": "estandar",
+      "base": { "fue": 8, "des": 15, "con": 14, "int": 12, "sab": 13, "car": 10 },
+      "habilidades": ["acrobacias", "engano", "percepcion", "investigacion"],
+      "pericias": ["sigilo", "percepcion"],
+      "equipo": [
+        { "id": "estoque", "nombre": "Estoque", "cantidad": 1 },
+        { "id": "arco-corto", "nombre": "Arco corto", "cantidad": 1 },
+        { "id": "flechas", "nombre": "Flechas", "cantidad": 20 },
+        { "id": "paquete-de-ladron", "nombre": "Paquete de ladrón", "cantidad": 1 },
+        { "id": "cuero", "nombre": "Armadura de cuero", "cantidad": 1, "equipado": true },
+        { "id": "daga", "nombre": "Daga", "cantidad": 2 },
+        { "id": "herramientas-de-ladron", "nombre": "Herramientas de ladrón", "cantidad": 1 },
+        { "id": "baraja", "nombre": "Baraja", "cantidad": 1 }
+      ],
+      "oro": 15,
+      "identidad": {
+        "personalidad": "Regatea hasta por una manzana y siempre sabe dónde está la salida.",
+        "ideal": "Comunidad: los del barrio se cuidan entre sí.",
+        "vinculo": "Su hermanita sigue en el orfanato y le manda dinero cada mes.",
+        "defecto": "Si ve algo brillante sin dueño, ya tiene dueño.",
+        "historia": "Creció en los muelles robando fruta y carteras. Una noche se metió en la casa equivocada y ahora un gremio de ladrones lo busca. Salir de aventuras parece la forma más segura de desaparecer."
+      }
+    }
+  },
+  {
+    "id": "dorna",
+    "resumen": "Clériga enana: cura al grupo y aguanta en primera línea.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Dorna Piedrafiel",
+      "raza": "enano",
+      "subraza": "enano-de-las-colinas",
+      "clase": "clerigo",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "acolito",
+      "metodo": "estandar",
+      "base": { "fue": 13, "des": 12, "con": 14, "int": 8, "sab": 15, "car": 10 },
+      "habilidades": ["medicina", "persuasion"],
+      "idiomas": ["elfo", "dracónico"],
+      "trucos": ["llama-sagrada", "guia", "luz"],
+      "conjuros": ["bendicion", "curar-heridas", "palabra-de-curacion", "escudo-de-fe", "saeta-guia", "orden-imperiosa"],
+      "equipo": [
+        { "id": "maza", "nombre": "Maza", "cantidad": 1 },
+        { "id": "cota-de-escamas", "nombre": "Cota de escamas", "cantidad": 1, "equipado": true },
+        { "id": "ballesta-ligera", "nombre": "Ballesta ligera", "cantidad": 1 },
+        { "id": "virotes", "nombre": "Virotes", "cantidad": 20 },
+        { "id": "paquete-de-sacerdote", "nombre": "Paquete de sacerdote", "cantidad": 1 },
+        { "id": "escudo", "nombre": "Escudo", "cantidad": 1, "equipado": true },
+        { "id": "simbolo-sagrado", "nombre": "Símbolo sagrado", "cantidad": 1 },
+        { "id": "rosario", "nombre": "Cuentas de oración", "cantidad": 1 }
+      ],
+      "oro": 15,
+      "identidad": {
+        "personalidad": "Reza en voz alta antes de cada pelea y comparte su cerveza con cualquiera.",
+        "ideal": "Caridad: ayuda a quien lo necesita, aunque no lo merezca.",
+        "vinculo": "Busca la campana sagrada robada de su templo de montaña.",
+        "defecto": "Juzga con dureza a quien se burla de los dioses.",
+        "historia": "Creció entre los cánticos de un templo excavado en la roca. Cuando unos ladrones se llevaron la campana sagrada, la gran sacerdotisa le encargó recuperarla."
+      }
+    }
+  },
+  {
+    "id": "aelith",
+    "resumen": "Mago alto elfo: frágil, pero con un conjuro para cada problema.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Aelith Lunaverde",
+      "raza": "elfo",
+      "subraza": "alto-elfo",
+      "clase": "mago",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "erudito",
+      "metodo": "estandar",
+      "base": { "fue": 8, "des": 13, "con": 14, "int": 15, "sab": 12, "car": 10 },
+      "habilidades": ["conocimiento-arcano", "perspicacia"],
+      "idiomas": ["enano", "dracónico", "gnomo"],
+      "trucos": ["rayo-de-escarcha", "mano-de-mago", "luz", "prestidigitacion"],
+      "conjuros": ["proyectil-magico", "escudo", "dormir", "armadura-de-mago", "detectar-magia", "manos-ardientes"],
+      "preparados": ["proyectil-magico", "escudo", "dormir", "armadura-de-mago"],
+      "equipo": [
+        { "id": "baston", "nombre": "Bastón", "cantidad": 1 },
+        { "id": "canalizador-arcano", "nombre": "Canalizador arcano", "cantidad": 1 },
+        { "id": "paquete-de-erudito", "nombre": "Paquete de erudito", "cantidad": 1 },
+        { "id": "libro-de-conjuros", "nombre": "Libro de conjuros", "cantidad": 1 },
+        { "id": "daga", "nombre": "Daga", "cantidad": 1 },
+        { "id": "diario", "nombre": "Diario de notas", "cantidad": 1 }
+      ],
+      "oro": 10,
+      "identidad": {
+        "personalidad": "Corrige a todo el mundo y toma notas de absolutamente todo.",
+        "ideal": "Conocimiento: el saber debe ser libre.",
+        "vinculo": "Su maestra desapareció investigando unas ruinas y dejó un mapa a medias.",
+        "defecto": "Se mete en peligros por pura curiosidad.",
+        "historia": "Lleva ochenta años estudiando en una biblioteca élfica, lo que para su gente es ser casi una niña. El mapa incompleto de su maestra es la primera razón que tiene para salir al mundo."
+      }
+    }
+  },
+  {
+    "id": "grusha",
+    "resumen": "Bárbara semiorca: entra en furia y aguanta lo que le echen.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Grusha Colmillo Gris",
+      "raza": "semiorco",
+      "clase": "barbaro",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "forastero",
+      "metodo": "estandar",
+      "base": { "fue": 15, "des": 13, "con": 14, "int": 8, "sab": 12, "car": 10 },
+      "habilidades": ["percepcion", "trato-con-animales"],
+      "idiomas": ["gigante"],
+      "equipo": [
+        { "id": "hacha-a-dos-manos", "nombre": "Hacha a dos manos", "cantidad": 1 },
+        { "id": "hacha-de-mano", "nombre": "Hacha de mano", "cantidad": 2 },
+        { "id": "jabalina", "nombre": "Jabalina", "cantidad": 4 },
+        { "id": "paquete-de-explorador", "nombre": "Paquete de explorador", "cantidad": 1 },
+        { "id": "baston", "nombre": "Bastón", "cantidad": 1 },
+        { "id": "trofeo", "nombre": "Trofeo de caza", "cantidad": 1 }
+      ],
+      "oro": 10,
+      "identidad": {
+        "personalidad": "Trata a los animales mejor que a las personas y se ríe muy fuerte.",
+        "ideal": "Tribu: su gente es lo primero.",
+        "vinculo": "Persigue al oso gigante que destrozó su campamento.",
+        "defecto": "Resuelve casi todo a golpes.",
+        "historia": "Creció en los bosques del norte con una tribu de cazadores. Tras el ataque del gran oso gris, juró traer su piel de vuelta. Las ciudades le parecen ruidosas y ridículas."
+      }
+    }
+  },
+  {
+    "id": "zarel",
+    "resumen": "Bardo tiefling: habla por el grupo, inspira y confunde con magia.",
+    "personaje": {
+      "version": 1,
+      "nombre": "Zarel Vozdeceniza",
+      "raza": "tiefling",
+      "clase": "bardo",
+      "nivel": 1,
+      "xp": 0,
+      "trasfondo": "artista",
+      "metodo": "estandar",
+      "base": { "fue": 8, "des": 14, "con": 13, "int": 10, "sab": 12, "car": 15 },
+      "habilidades": ["persuasion", "engano", "perspicacia"],
+      "trucos": ["taumaturgia", "burla-danina", "ilusion-menor"],
+      "conjuros": ["palabra-de-curacion", "dormir", "hechizar-persona", "ola-atronadora"],
+      "equipo": [
+        { "id": "estoque", "nombre": "Estoque", "cantidad": 1 },
+        { "id": "paquete-de-artista", "nombre": "Paquete de artista", "cantidad": 1 },
+        { "id": "laud", "nombre": "Laúd", "cantidad": 1 },
+        { "id": "cuero", "nombre": "Armadura de cuero", "cantidad": 1, "equipado": true },
+        { "id": "daga", "nombre": "Daga", "cantidad": 1 },
+        { "id": "disfraz", "nombre": "Disfraz", "cantidad": 1 },
+        { "id": "ropa-fina", "nombre": "Ropa de calidad", "cantidad": 1 }
+      ],
+      "oro": 15,
+      "identidad": {
+        "personalidad": "Convierte cualquier momento en un espectáculo y exagera todas sus historias.",
+        "ideal": "Libertad: nadie le dice qué cantar.",
+        "vinculo": "Su antigua compañía de teatro desapareció una noche sin dejar rastro.",
+        "defecto": "No resiste un aplauso, aunque lo meta en líos.",
+        "historia": "Los cuernos le cerraron muchas puertas, así que aprendió a abrirlas cantando. Recorre los caminos buscando a la compañía que lo adoptó y que se esfumó tras una función en un castillo."
+      }
+    }
+  }
+]

@@ -34,6 +34,10 @@ export class Salas {
     }));
   }
 
+  avisarPersonajes(campanaId: string) {
+    this.io.to(campanaId).emit('personajes', repo.listarPersonajes(this.db, campanaId));
+  }
+
   avisarJugadores(campanaId: string) {
     this.io.to(campanaId).emit('jugadores', this.jugadoresPublicos(campanaId));
   }
@@ -65,6 +69,7 @@ export class Salas {
       },
       yo: jugadorId,
       jugadores: this.jugadoresPublicos(campanaId),
+      personajes: repo.listarPersonajes(this.db, campanaId),
       mensajes: repo.ultimosMensajes(this.db, campanaId),
     };
     socket.emit('estado', estado);

@@ -54,6 +54,11 @@ export function Pantalla({ children }: { children: ReactNode }) {
     <main className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-6 px-4 py-10">
       <h1 className="text-center font-serif text-4xl text-amber-300">🎲 Mesa del DM</h1>
       {children}
+      <footer className="text-center text-sm text-stone-500">
+        <a href="/creditos" onClick={(e) => { e.preventDefault(); history.pushState(null, '', '/creditos'); dispatchEvent(new PopStateEvent('popstate')); }} className="underline hover:text-stone-300">
+          Créditos y licencia del SRD 5.1
+        </a>
+      </footer>
     </main>
   );
 }

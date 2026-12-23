@@ -1,0 +1,13 @@
+{
+  "_nota": "Sílabas originales para el generador de nombres. Se combinan inicio + (medio) + final.",
+  "comun": { "inicio": ["Al", "Ber", "Cor", "Da", "El", "Fer", "Gal", "Her", "Is", "Ja", "Lu", "Mar", "Nel", "Or", "Ra", "Sel", "Ta", "Va"], "medio": ["", "", "ri", "la", "ven", "do", "mi"], "final": ["an", "a", "ion", "o", "ina", "ec", "uel", "ana", "is"] },
+  "elfo": { "inicio": ["Ae", "Cae", "Ela", "Fae", "Ithi", "Lae", "Mel", "Nae", "Sil", "Tha", "Vae", "Yla"], "medio": ["", "ri", "lan", "the", "nae", "lu"], "final": ["ril", "wen", "lion", "thas", "riel", "nor", "dra", "ssa"] },
+  "enano": { "inicio": ["Bal", "Bor", "Dur", "Gim", "Grun", "Hil", "Kor", "Mor", "Thor", "Ur", "Vis", "Dag"], "medio": ["", "", "ga", "ri", "dun"], "final": ["din", "grim", "rak", "dra", "hild", "bek", "na", "dok"] },
+  "mediano": { "inicio": ["Bil", "Cora", "Fen", "Lin", "Mer", "Pip", "Rosi", "Tob", "Wil", "Poli"], "medio": ["", "", "do", "li"], "final": ["bo", "ra", "wick", "lia", "ton", "ny", "pa"] },
+  "draconido": { "inicio": ["Ar", "Bal", "Dra", "Kri", "Med", "Nad", "Rho", "Sor", "Tor", "Vrax"], "medio": ["", "ja", "ash", "ri"], "final": ["ax", "rash", "inn", "ra", "zith", "kar", "esh"] },
+  "gnomo": { "inicio": ["Al", "Bim", "Fon", "Gim", "Nib", "Orry", "Tink", "Zan", "Wren", "Pell"], "medio": ["", "ble", "bo", "li"], "final": ["kin", "wick", "nip", "zie", "dle", "ka", "bo"] },
+  "orco": { "inicio": ["Dur", "Gar", "Hol", "Kra", "Mog", "Rua", "Shu", "Thok", "Ugr", "Vol"], "medio": ["", "", "ga"], "final": ["ash", "ug", "ra", "gar", "ka", "mok", "tha"] },
+  "infernal": { "inicio": ["Ak", "Dam", "Ia", "Kal", "Mor", "Nem", "Ske", "Zar", "Lil", "Ori"], "medio": ["", "ka", "me", "ri"], "final": ["menos", "thai", "lith", "os", "ria", "zel", "eus"] },
+  "porRaza": { "humano": "comun", "elfo": "elfo", "semielfo": "elfo", "enano": "enano", "mediano": "mediano", "draconido": "draconido", "gnomo": "gnomo", "semiorco": "orco", "tiefling": "infernal" },
+  "apodos": ["el Audaz", "la Sombra", "Manosrápidas", "del Río", "Pocamecha", "el Sabio", "la Roja", "Corazón de Hierro", "Pie Ligero", "el Tuerto"]
+}

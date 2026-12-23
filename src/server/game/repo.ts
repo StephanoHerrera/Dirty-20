@@ -1,6 +1,7 @@
 import type { DB } from '../db';
 import type { Mensaje, ResultadoTirada, TipoMensaje } from '../../shared/types';
 import { hashPin, idCorto } from '../auth';
+import { Personaje } from '../../shared/personaje';
 
 export const MAX_JUGADORES = 6;
 const COLORES = ['#f59e0b', '#38bdf8', '#a3e635', '#f472b6', '#c084fc', '#fb923c'];
@@ -128,4 +129,32 @@ export function guardarTirada(db: DB, campanaId: string, jugadorId: string | nul
     t.total,
     t.pedidaPorDm ? 1 : 0,
   );
+}
+
+export interface FilaPersonaje {
+  id: string;
+  jugadorId: string;
+  personaje: Personaje;
+}
+
+export function listarPersonajes(db: DB, campanaId: string): FilaPersonaje[] {
+  const filas = db.prepare('SELECT id, jugador_id, datos_json FROM characters WHERE campana_id = ? ORDER BY rowid').all(campanaId) as unknown as {
+    id: string;
+    jugador_id: string;
+    datos_json: string;
+  }[];
+  return filas.map((f) => ({ id: f.id, jugadorId: f.jugador_id, personaje: Personaje.parse(JSON.parse(f.datos_json)) }));
+}
+
+export function personajeDe(db: DB, campanaId: string, jugadorId: string): FilaPersonaje | undefined {
+  return listarPersonajes(db, campanaId).find((p) => p.jugadorId === jugadorId);
+}
+
+export function guardarPersonaje(db: DB, campanaId: string, jugadorId: string, p: Personaje): FilaPersonaje {
+  const id = personajeDe(db, campanaId, jugadorId)?.id ?? idCorto();
+  db.prepare(
+    `INSERT INTO characters (id, campana_id, jugador_id, datos_json) VALUES (?, ?, ?, ?)
+     ON CONFLICT (campana_id, jugador_id) DO UPDATE SET datos_json = excluded.datos_json, actualizado = datetime('now')`,
+  ).run(id, campanaId, jugadorId, JSON.stringify(p));
+  return { id, jugadorId, personaje: p };
 }

@@ -1,0 +1,546 @@
+[
+  {
+    "id": "barbaro",
+    "nombre": "Bárbaro",
+    "resumen": "Te enfureces y aguantas golpes que tumbarían a cualquiera.",
+    "comoSeJuega": "Entra en furia al empezar el combate, ponte al frente y pega fuerte. Casi no hay que pensar en reglas: tu trabajo es proteger al grupo recibiendo los golpes.",
+    "dificultad": "facil",
+    "dadoGolpe": 12,
+    "prioridad": ["fue", "con", "des", "sab", "car", "int"],
+    "salvaciones": ["fue", "con"],
+    "armaduras": ["ligera", "media", "escudo"],
+    "armas": ["sencilla", "marcial"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["atletismo", "intimidacion", "naturaleza", "percepcion", "supervivencia", "trato-con-animales"] },
+    "defensaSinArmadura": "con",
+    "equipo": [
+      { "id": "hacha-a-dos-manos", "cantidad": 1 },
+      { "id": "hacha-de-mano", "cantidad": 2 },
+      { "id": "jabalina", "cantidad": 4 },
+      { "id": "paquete-de-explorador", "cantidad": 1 }
+    ],
+    "rasgos": [
+      { "nivel": 1, "nombre": "Furia", "texto": "Con una acción adicional entras en furia por 1 minuto: ventaja en pruebas y salvaciones de Fuerza, +2 al daño cuerpo a cuerpo con Fuerza y resistencia a daño contundente, cortante y perforante. No puedes lanzar conjuros. Usos: 2 (3 desde nivel 3) por descanso largo." },
+      { "nivel": 1, "nombre": "Defensa sin armadura", "texto": "Sin armadura, tu CA es 10 + Destreza + Constitución (puedes usar escudo)." },
+      { "nivel": 2, "nombre": "Ataque temerario", "texto": "Puedes atacar con ventaja usando Fuerza; a cambio, los ataques contra ti tienen ventaja hasta tu siguiente turno." },
+      { "nivel": 2, "nombre": "Sentir el peligro", "texto": "Ventaja en salvaciones de Destreza contra efectos que puedas ver, como trampas y conjuros." },
+      { "nivel": 3, "nombre": "Senda primordial", "texto": "Eliges tu senda: Senda del Berserker." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Ataque adicional", "texto": "Atacas dos veces al usar la acción de Atacar." },
+      { "nivel": 5, "nombre": "Movimiento rápido", "texto": "+3 m de velocidad sin armadura pesada." }
+    ],
+    "subclase": {
+      "id": "berserker",
+      "nombre": "Senda del Berserker",
+      "nivel": 3,
+      "rasgos": [{ "nivel": 3, "nombre": "Frenesí", "texto": "En furia puedes entrar en frenesí: haces un ataque cuerpo a cuerpo extra como acción adicional en cada turno. Al terminar, sufres un nivel de cansancio." }]
+    }
+  },
+  {
+    "id": "bardo",
+    "nombre": "Bardo",
+    "resumen": "Tu música inspira a tus aliados y confunde a tus enemigos.",
+    "comoSeJuega": "Habla por el grupo, apoya con Inspiración Bárdica y usa conjuros de control y curación. Brillas fuera del combate: convences, engañas y sabes un poco de todo.",
+    "dificultad": "media",
+    "dadoGolpe": 8,
+    "prioridad": ["car", "des", "con", "sab", "int", "fue"],
+    "salvaciones": ["des", "car"],
+    "armaduras": ["ligera"],
+    "armas": ["sencilla", "ballesta-de-mano", "espada-corta", "espada-larga", "estoque"],
+    "herramientas": ["tres instrumentos musicales"],
+    "habilidades": { "elige": 3, "de": "todas" },
+    "equipo": [
+      { "id": "estoque", "cantidad": 1 },
+      { "id": "paquete-de-artista", "cantidad": 1 },
+      { "id": "laud", "cantidad": 1 },
+      { "id": "cuero", "cantidad": 1, "equipado": true },
+      { "id": "daga", "cantidad": 1 }
+    ],
+    "conjuros": {
+      "caracteristica": "car",
+      "lista": "bardo",
+      "tipo": "conocidos",
+      "desdeNivel": 1,
+      "trucos": [2, 2, 2, 3, 3],
+      "conocidos": [4, 5, 6, 7, 8],
+      "espacios": [[2], [3], [4, 2], [4, 3], [4, 3, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de bardo con Carisma. Conoces pocos conjuros pero puedes usarlos con cualquier espacio disponible." },
+      { "nivel": 1, "nombre": "Inspiración bárdica", "texto": "Con una acción adicional das a un aliado un dado de inspiración (d6; d8 desde nivel 5) que puede sumar a una tirada. Usos: tu modificador de Carisma (mínimo 1) por descanso largo (corto desde nivel 5)." },
+      { "nivel": 2, "nombre": "Aprendiz de mucho", "texto": "Sumas la mitad de tu competencia a las pruebas de habilidades en las que no eres competente." },
+      { "nivel": 2, "nombre": "Canción de descanso", "texto": "En un descanso corto, los aliados que gasten Dados de Golpe recuperan 1d6 PG extra." },
+      { "nivel": 3, "nombre": "Colegio bárdico", "texto": "Eliges tu colegio: Colegio del Conocimiento." },
+      { "nivel": 3, "nombre": "Pericia", "texto": "Elige dos habilidades en las que seas competente: sumas el doble de tu competencia." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Fuente de inspiración", "texto": "Recuperas tus Inspiraciones bárdicas con un descanso corto o largo." }
+    ],
+    "subclase": {
+      "id": "conocimiento",
+      "nombre": "Colegio del Conocimiento",
+      "nivel": 3,
+      "rasgos": [
+        { "nivel": 3, "nombre": "Competencias adicionales", "texto": "Ganas competencia en tres habilidades de tu elección." },
+        { "nivel": 3, "nombre": "Palabras cortantes", "texto": "Con tu reacción gastas una Inspiración para restar el dado a la tirada de ataque, prueba o daño de un enemigo que puedas ver." }
+      ]
+    }
+  },
+  {
+    "id": "brujo",
+    "nombre": "Brujo",
+    "resumen": "Hiciste un pacto con un ser poderoso a cambio de magia.",
+    "comoSeJuega": "Lanza Descarga sobrenatural casi cada turno: es tu ataque principal. Tienes pocos espacios de conjuro, pero se recuperan con un descanso corto. Ideal para quien quiere magia sin complicarse tanto.",
+    "dificultad": "media",
+    "dadoGolpe": 8,
+    "prioridad": ["car", "con", "des", "sab", "int", "fue"],
+    "salvaciones": ["sab", "car"],
+    "armaduras": ["ligera"],
+    "armas": ["sencilla"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["conocimiento-arcano", "engano", "historia", "intimidacion", "investigacion", "naturaleza", "religion"] },
+    "equipo": [
+      { "id": "ballesta-ligera", "cantidad": 1 },
+      { "id": "virotes", "cantidad": 20 },
+      { "id": "canalizador-arcano", "cantidad": 1 },
+      { "id": "paquete-de-erudito", "cantidad": 1 },
+      { "id": "cuero", "cantidad": 1, "equipado": true },
+      { "id": "baston", "cantidad": 1 },
+      { "id": "daga", "cantidad": 2 }
+    ],
+    "conjuros": {
+      "caracteristica": "car",
+      "lista": "brujo",
+      "listaExtra": ["manos-ardientes", "orden-imperiosa", "sordera-ceguera", "rayo-abrasador", "bola-de-fuego", "nube-apestosa"],
+      "tipo": "pacto",
+      "desdeNivel": 1,
+      "trucos": [2, 2, 2, 3, 3],
+      "conocidos": [2, 3, 4, 5, 6],
+      "espacios": [[1], [2], [0, 2], [0, 2], [0, 0, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Patrón sobrenatural", "texto": "Tu patrón es el Infernal, un ser de los planos inferiores." },
+      { "nivel": 1, "nombre": "Magia del pacto", "texto": "Lanzas conjuros con Carisma. Todos tus espacios son del mismo nivel y se recuperan con un descanso corto o largo." },
+      { "nivel": 2, "nombre": "Invocaciones sobrenaturales", "texto": "Conoces 2 invocaciones (3 en nivel 5): secretos que te dan poderes permanentes. Acuérdalas con el DM; la más común es Descarga agónica (+Carisma al daño de Descarga sobrenatural)." },
+      { "nivel": 3, "nombre": "Beneficio del pacto", "texto": "Tu patrón te concede un don: Pacto de la Cadena (familiar), del Filo (arma mágica) o del Grimorio (más trucos)." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." }
+    ],
+    "subclase": {
+      "id": "infernal",
+      "nombre": "El Infernal",
+      "nivel": 1,
+      "rasgos": [
+        { "nivel": 1, "nombre": "Lista de conjuros ampliada", "texto": "Puedes aprender manos ardientes, orden imperiosa, sordera/ceguera, rayo abrasador, bola de fuego y nube apestosa como conjuros de brujo." },
+        { "nivel": 1, "nombre": "Bendición del Oscuro", "texto": "Cuando reduces a 0 PG a un enemigo, ganas PG temporales iguales a tu Carisma + tu nivel de brujo (mínimo 1)." }
+      ]
+    }
+  },
+  {
+    "id": "clerigo",
+    "nombre": "Clérigo",
+    "resumen": "Canalizas el poder de tu dios para sanar y castigar.",
+    "comoSeJuega": "Eres el sanador del grupo, pero también aguantas en primera línea con armadura y escudo. Cada día eliges qué conjuros preparar de toda la lista de clérigo.",
+    "dificultad": "media",
+    "dadoGolpe": 8,
+    "prioridad": ["sab", "con", "fue", "des", "car", "int"],
+    "salvaciones": ["sab", "car"],
+    "armaduras": ["ligera", "media", "escudo"],
+    "armas": ["sencilla"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["historia", "medicina", "perspicacia", "persuasion", "religion"] },
+    "equipo": [
+      { "id": "maza", "cantidad": 1 },
+      { "id": "cota-de-escamas", "cantidad": 1, "equipado": true },
+      { "id": "ballesta-ligera", "cantidad": 1 },
+      { "id": "virotes", "cantidad": 20 },
+      { "id": "paquete-de-sacerdote", "cantidad": 1 },
+      { "id": "escudo", "cantidad": 1, "equipado": true },
+      { "id": "simbolo-sagrado", "cantidad": 1 }
+    ],
+    "conjuros": {
+      "caracteristica": "sab",
+      "lista": "clerigo",
+      "tipo": "preparados",
+      "desdeNivel": 1,
+      "trucos": [3, 3, 3, 4, 4],
+      "espacios": [[2], [3], [4, 2], [4, 3], [4, 3, 2]],
+      "siempre": [
+        { "nivel": 1, "conjuros": ["bendicion", "curar-heridas"] },
+        { "nivel": 3, "conjuros": ["arma-espiritual", "restablecimiento-menor"] },
+        { "nivel": 5, "conjuros": ["revivir", "senal-de-esperanza"] }
+      ]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de clérigo con Sabiduría. Preparas cada día tantos como Sabiduría + nivel (mínimo 1)." },
+      { "nivel": 1, "nombre": "Dominio divino", "texto": "Tu dominio es la Vida." },
+      { "nivel": 2, "nombre": "Canalizar divinidad", "texto": "Una vez por descanso corto o largo: Expulsar muertos vivientes (huyen si fallan una salvación de Sabiduría) o Preservar la vida (repartes 5 × tu nivel de PG entre aliados cercanos, hasta la mitad de su máximo)." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Destruir muertos vivientes", "texto": "Al expulsar, los muertos vivientes de desafío 1/2 o menos son destruidos." }
+    ],
+    "subclase": {
+      "id": "vida",
+      "nombre": "Dominio de la Vida",
+      "nivel": 1,
+      "rasgos": [
+        { "nivel": 1, "nombre": "Competencia adicional", "texto": "Eres competente con armaduras pesadas." },
+        { "nivel": 1, "nombre": "Discípulo de la vida", "texto": "Tus conjuros de curación de nivel 1 o más curan 2 + el nivel del conjuro de PG adicionales." },
+        { "nivel": 1, "nombre": "Conjuros de dominio", "texto": "Siempre tienes preparados bendición y curar heridas (y más al subir de nivel), sin contar en tu límite." }
+      ],
+      "armaduras": ["pesada"]
+    }
+  },
+  {
+    "id": "druida",
+    "nombre": "Druida",
+    "resumen": "Guardián de la naturaleza que se transforma en animales.",
+    "comoSeJuega": "Mezcla conjuros de naturaleza, curación y control. Desde nivel 2 te conviertes en animales para explorar o pelear. Tiene muchas opciones: ideal si te gusta pensar en cada turno.",
+    "dificultad": "avanzada",
+    "dadoGolpe": 8,
+    "prioridad": ["sab", "con", "des", "int", "car", "fue"],
+    "salvaciones": ["int", "sab"],
+    "armaduras": ["ligera", "media", "escudo"],
+    "armas": ["baston", "cimitarra", "daga", "dardo", "garrote", "hoz", "honda", "jabalina", "lanza", "maza"],
+    "herramientas": ["útiles de herborista"],
+    "habilidades": { "elige": 2, "de": ["conocimiento-arcano", "medicina", "naturaleza", "percepcion", "perspicacia", "religion", "supervivencia", "trato-con-animales"] },
+    "equipo": [
+      { "id": "escudo", "cantidad": 1, "equipado": true },
+      { "id": "cimitarra", "cantidad": 1 },
+      { "id": "cuero", "cantidad": 1, "equipado": true },
+      { "id": "paquete-de-explorador", "cantidad": 1 },
+      { "id": "canalizador-druidico", "cantidad": 1 }
+    ],
+    "conjuros": {
+      "caracteristica": "sab",
+      "lista": "druida",
+      "tipo": "preparados",
+      "desdeNivel": 1,
+      "trucos": [2, 2, 2, 3, 3],
+      "espacios": [[2], [3], [4, 2], [4, 3], [4, 3, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Druídico", "texto": "Conoces el idioma secreto de los druidas." },
+      { "nivel": 1, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de druida con Sabiduría. Preparas cada día tantos como Sabiduría + nivel (mínimo 1)." },
+      { "nivel": 2, "nombre": "Forma salvaje", "texto": "Dos veces por descanso corto o largo te transformas en una bestia que hayas visto: desafío 1/4 sin volar ni nadar (1/2 sin volar desde nivel 4). Usas los PG de la bestia; al llegar a 0 vuelves a tu forma." },
+      { "nivel": 2, "nombre": "Círculo druídico", "texto": "Tu círculo es el de la Tierra." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." }
+    ],
+    "subclase": {
+      "id": "tierra",
+      "nombre": "Círculo de la Tierra",
+      "nivel": 2,
+      "rasgos": [
+        { "nivel": 2, "nombre": "Truco adicional", "texto": "Conoces un truco de druida más." },
+        { "nivel": 2, "nombre": "Recuperación natural", "texto": "Una vez al día, en un descanso corto, recuperas espacios de conjuro cuya suma de niveles sea hasta la mitad de tu nivel de druida." },
+        { "nivel": 3, "nombre": "Conjuros de círculo", "texto": "Según tu tierra (bosque, montaña, pantano…), siempre tienes preparados dos conjuros extra por cada nivel de conjuro." }
+      ]
+    }
+  },
+  {
+    "id": "explorador",
+    "nombre": "Explorador",
+    "resumen": "Cazador y rastreador, letal con el arco.",
+    "comoSeJuega": "Ataca a distancia con el arco, guía al grupo por la naturaleza y rastrea enemigos. Desde nivel 2 añade algo de magia de apoyo.",
+    "dificultad": "media",
+    "dadoGolpe": 10,
+    "prioridad": ["des", "sab", "con", "fue", "int", "car"],
+    "salvaciones": ["fue", "des"],
+    "armaduras": ["ligera", "media", "escudo"],
+    "armas": ["sencilla", "marcial"],
+    "herramientas": [],
+    "habilidades": { "elige": 3, "de": ["atletismo", "investigacion", "naturaleza", "percepcion", "perspicacia", "sigilo", "supervivencia", "trato-con-animales"] },
+    "equipo": [
+      { "id": "cota-de-escamas", "cantidad": 1, "equipado": true },
+      { "id": "espada-corta", "cantidad": 2 },
+      { "id": "paquete-de-explorador", "cantidad": 1 },
+      { "id": "arco-largo", "cantidad": 1 },
+      { "id": "flechas", "cantidad": 20 }
+    ],
+    "conjuros": {
+      "caracteristica": "sab",
+      "lista": "explorador",
+      "tipo": "conocidos",
+      "desdeNivel": 2,
+      "trucos": [0, 0, 0, 0, 0],
+      "conocidos": [0, 2, 3, 3, 4],
+      "espacios": [[], [2], [3], [3], [4, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Enemigo predilecto", "texto": "Elige un tipo de enemigo (bestias, muertos vivientes, orcos…): ventaja para rastrearlo y recordar información sobre él, y aprendes uno de sus idiomas." },
+      { "nivel": 1, "nombre": "Explorador nato", "texto": "Elige un terreno favorito: en él tu grupo no se pierde, viaja sin ser frenado y encuentras el doble de comida." },
+      { "nivel": 2, "nombre": "Estilo de combate", "texto": "Elige un estilo; el recomendado es Tiro con arco: +2 a los ataques a distancia con armas." },
+      { "nivel": 2, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de explorador con Sabiduría." },
+      { "nivel": 3, "nombre": "Arquetipo de explorador", "texto": "Tu arquetipo es el Cazador." },
+      { "nivel": 3, "nombre": "Percepción primigenia", "texto": "Gastando un espacio de conjuro sientes si hay ciertos tipos de criaturas a varios kilómetros." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Ataque adicional", "texto": "Atacas dos veces al usar la acción de Atacar." }
+    ],
+    "subclase": {
+      "id": "cazador",
+      "nombre": "Cazador",
+      "nivel": 3,
+      "rasgos": [{ "nivel": 3, "nombre": "La presa del cazador", "texto": "Elige una técnica; la recomendada es Asesino de colosos: una vez por turno, +1d8 de daño a una criatura que ya esté herida." }]
+    }
+  },
+  {
+    "id": "guerrero",
+    "nombre": "Guerrero",
+    "resumen": "Maestro de las armas y la armadura. Sencillo y muy sólido.",
+    "comoSeJuega": "Elige un arma y pega. Tienes la mejor armadura, te curas solo con Tomar Aliento y en momentos clave haces una acción extra. La clase más fácil para empezar.",
+    "dificultad": "facil",
+    "dadoGolpe": 10,
+    "prioridad": ["fue", "con", "des", "sab", "car", "int"],
+    "salvaciones": ["fue", "con"],
+    "armaduras": ["ligera", "media", "pesada", "escudo"],
+    "armas": ["sencilla", "marcial"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["acrobacias", "atletismo", "historia", "intimidacion", "percepcion", "perspicacia", "supervivencia", "trato-con-animales"] },
+    "equipo": [
+      { "id": "cota-de-malla", "cantidad": 1, "equipado": true },
+      { "id": "espada-larga", "cantidad": 1 },
+      { "id": "escudo", "cantidad": 1, "equipado": true },
+      { "id": "ballesta-ligera", "cantidad": 1 },
+      { "id": "virotes", "cantidad": 20 },
+      { "id": "paquete-de-explorador-de-mazmorras", "cantidad": 1 }
+    ],
+    "rasgos": [
+      { "nivel": 1, "nombre": "Estilo de combate", "texto": "Elige un estilo; el recomendado es Defensa: +1 a la CA con armadura." },
+      { "nivel": 1, "nombre": "Tomar aliento", "texto": "Con una acción adicional recuperas 1d10 + tu nivel de PG. Una vez por descanso corto o largo." },
+      { "nivel": 2, "nombre": "Acción súbita", "texto": "Una vez por descanso corto o largo, haces una acción extra en tu turno." },
+      { "nivel": 3, "nombre": "Arquetipo marcial", "texto": "Tu arquetipo es el Campeón." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Ataque adicional", "texto": "Atacas dos veces al usar la acción de Atacar." }
+    ],
+    "subclase": {
+      "id": "campeon",
+      "nombre": "Campeón",
+      "nivel": 3,
+      "rasgos": [{ "nivel": 3, "nombre": "Crítico mejorado", "texto": "Tus ataques con arma son crítico con 19 o 20." }]
+    }
+  },
+  {
+    "id": "hechicero",
+    "nombre": "Hechicero",
+    "resumen": "La magia corre por tu sangre y la moldeas a tu antojo.",
+    "comoSeJuega": "Lanzas conjuros poderosos con Carisma y desde nivel 3 los modificas con Metamagia (más lejos, dos objetivos, más rápido). Conoces pocos conjuros: elígelos bien.",
+    "dificultad": "avanzada",
+    "dadoGolpe": 6,
+    "prioridad": ["car", "con", "des", "sab", "int", "fue"],
+    "salvaciones": ["con", "car"],
+    "armaduras": [],
+    "armas": ["ballesta-ligera", "baston", "daga", "dardo", "honda"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["conocimiento-arcano", "engano", "intimidacion", "perspicacia", "persuasion", "religion"] },
+    "defensaSinArmadura": "draconica",
+    "pvExtraPorNivel": 1,
+    "equipo": [
+      { "id": "ballesta-ligera", "cantidad": 1 },
+      { "id": "virotes", "cantidad": 20 },
+      { "id": "canalizador-arcano", "cantidad": 1 },
+      { "id": "paquete-de-explorador-de-mazmorras", "cantidad": 1 },
+      { "id": "daga", "cantidad": 2 }
+    ],
+    "conjuros": {
+      "caracteristica": "car",
+      "lista": "hechicero",
+      "tipo": "conocidos",
+      "desdeNivel": 1,
+      "trucos": [4, 4, 4, 5, 5],
+      "conocidos": [2, 3, 4, 5, 6],
+      "espacios": [[2], [3], [4, 2], [4, 3], [4, 3, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de hechicero con Carisma." },
+      { "nivel": 1, "nombre": "Origen mágico", "texto": "Tu origen es el Linaje dracónico." },
+      { "nivel": 2, "nombre": "Fuente de magia", "texto": "Tienes puntos de hechicería igual a tu nivel; los cambias por espacios de conjuro o al revés. Se recuperan con un descanso largo." },
+      { "nivel": 3, "nombre": "Metamagia", "texto": "Elige 2 formas de alterar tus conjuros con puntos de hechicería (por ejemplo, Conjuro gemelo o Conjuro acelerado)." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." }
+    ],
+    "subclase": {
+      "id": "draconico",
+      "nombre": "Linaje dracónico",
+      "nivel": 1,
+      "rasgos": [
+        { "nivel": 1, "nombre": "Ancestro dragón", "texto": "Elige un tipo de dragón. Hablas dracónico y duplicas tu competencia al tratar con dragones." },
+        { "nivel": 1, "nombre": "Resiliencia dracónica", "texto": "+1 PG máximo por nivel. Sin armadura, tu CA es 13 + Destreza." }
+      ]
+    }
+  },
+  {
+    "id": "mago",
+    "nombre": "Mago",
+    "resumen": "Estudioso de lo arcano con el libro de conjuros más grande.",
+    "comoSeJuega": "Frágil pero versátil: tienes un conjuro para casi todo. Mantente atrás, controla el campo de batalla y resuelve problemas con ingenio.",
+    "dificultad": "avanzada",
+    "dadoGolpe": 6,
+    "prioridad": ["int", "con", "des", "sab", "car", "fue"],
+    "salvaciones": ["int", "sab"],
+    "armaduras": [],
+    "armas": ["ballesta-ligera", "baston", "daga", "dardo", "honda"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["conocimiento-arcano", "historia", "investigacion", "medicina", "perspicacia", "religion"] },
+    "equipo": [
+      { "id": "baston", "cantidad": 1 },
+      { "id": "canalizador-arcano", "cantidad": 1 },
+      { "id": "paquete-de-erudito", "cantidad": 1 },
+      { "id": "libro-de-conjuros", "cantidad": 1 },
+      { "id": "daga", "cantidad": 1 }
+    ],
+    "conjuros": {
+      "caracteristica": "int",
+      "lista": "mago",
+      "tipo": "libro",
+      "desdeNivel": 1,
+      "trucos": [3, 3, 3, 4, 4],
+      "libro": [6, 8, 10, 12, 14],
+      "espacios": [[2], [3], [4, 2], [4, 3], [4, 3, 2]]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de mago con Inteligencia. Tu libro empieza con 6 conjuros; cada día preparas Inteligencia + nivel de ellos." },
+      { "nivel": 1, "nombre": "Recuperación arcana", "texto": "Una vez al día, tras un descanso corto, recuperas espacios cuya suma de niveles sea hasta la mitad de tu nivel." },
+      { "nivel": 2, "nombre": "Tradición arcana", "texto": "Tu escuela es la Evocación." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." }
+    ],
+    "subclase": {
+      "id": "evocacion",
+      "nombre": "Escuela de Evocación",
+      "nivel": 2,
+      "rasgos": [
+        { "nivel": 2, "nombre": "Experto en evocación", "texto": "Copiar conjuros de evocación te cuesta la mitad de tiempo y oro." },
+        { "nivel": 2, "nombre": "Esculpir conjuros", "texto": "Al lanzar una evocación de área, eliges hasta 1 + nivel del conjuro aliados que la superan automáticamente y no sufren daño." }
+      ]
+    }
+  },
+  {
+    "id": "monje",
+    "nombre": "Monje",
+    "resumen": "Artista marcial rápido que pelea con puños y ki.",
+    "comoSeJuega": "Golpea varias veces por turno, muévete mucho y gasta ki en ráfagas de golpes o en esquivar. Sin armadura: tu defensa viene de Destreza y Sabiduría.",
+    "dificultad": "media",
+    "dadoGolpe": 8,
+    "prioridad": ["des", "sab", "con", "fue", "int", "car"],
+    "salvaciones": ["fue", "des"],
+    "armaduras": [],
+    "armas": ["sencilla", "espada-corta"],
+    "herramientas": ["un instrumento o herramientas de artesano"],
+    "habilidades": { "elige": 2, "de": ["acrobacias", "atletismo", "historia", "perspicacia", "religion", "sigilo"] },
+    "defensaSinArmadura": "sab",
+    "artesMarciales": ["1d4", "1d4", "1d4", "1d4", "1d6"],
+    "equipo": [
+      { "id": "espada-corta", "cantidad": 1 },
+      { "id": "paquete-de-explorador", "cantidad": 1 },
+      { "id": "dardo", "cantidad": 10 }
+    ],
+    "rasgos": [
+      { "nivel": 1, "nombre": "Defensa sin armadura", "texto": "Sin armadura ni escudo, tu CA es 10 + Destreza + Sabiduría." },
+      { "nivel": 1, "nombre": "Artes marciales", "texto": "Sin armadura, tus golpes sin armas y armas de monje usan Destreza o Fuerza y hacen 1d4 (1d6 desde nivel 5). Tras atacar, puedes dar un golpe sin armas extra con tu acción adicional." },
+      { "nivel": 2, "nombre": "Ki", "texto": "Tienes puntos de ki igual a tu nivel (descanso corto). Ráfaga de golpes: 2 golpes extra; Defensa paciente: esquivar como acción adicional; Paso del viento: destrabarte o correr como acción adicional." },
+      { "nivel": 2, "nombre": "Movimiento sin armadura", "texto": "+3 m de velocidad sin armadura." },
+      { "nivel": 3, "nombre": "Tradición monástica", "texto": "Tu tradición es el Camino de la Mano Abierta." },
+      { "nivel": 3, "nombre": "Desviar proyectiles", "texto": "Con tu reacción reduces el daño de un ataque a distancia en 1d10 + Destreza + nivel." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 4, "nombre": "Caída lenta", "texto": "Con tu reacción reduces el daño por caída en 5 × tu nivel." },
+      { "nivel": 5, "nombre": "Ataque adicional", "texto": "Atacas dos veces al usar la acción de Atacar." },
+      { "nivel": 5, "nombre": "Golpe aturdidor", "texto": "Al impactar, gasta 1 ki: el objetivo hace una salvación de Constitución o queda aturdido hasta el final de tu siguiente turno." }
+    ],
+    "subclase": {
+      "id": "mano-abierta",
+      "nombre": "Camino de la Mano Abierta",
+      "nivel": 3,
+      "rasgos": [{ "nivel": 3, "nombre": "Técnica de la mano abierta", "texto": "Al impactar con Ráfaga de golpes puedes derribar al objetivo, empujarlo 4,5 m o impedirle reaccionar (según la salvación que falle)." }]
+    }
+  },
+  {
+    "id": "paladin",
+    "nombre": "Paladín",
+    "resumen": "Guerrero sagrado: armadura pesada, curación y castigos divinos.",
+    "comoSeJuega": "Lucha en primera línea, cura con Imponer las manos y, al impactar, gasta espacios de conjuro en Castigo divino para hacer muchísimo daño.",
+    "dificultad": "media",
+    "dadoGolpe": 10,
+    "prioridad": ["fue", "car", "con", "sab", "des", "int"],
+    "salvaciones": ["sab", "car"],
+    "armaduras": ["ligera", "media", "pesada", "escudo"],
+    "armas": ["sencilla", "marcial"],
+    "herramientas": [],
+    "habilidades": { "elige": 2, "de": ["atletismo", "intimidacion", "medicina", "perspicacia", "persuasion", "religion"] },
+    "equipo": [
+      { "id": "espada-larga", "cantidad": 1 },
+      { "id": "escudo", "cantidad": 1, "equipado": true },
+      { "id": "jabalina", "cantidad": 5 },
+      { "id": "paquete-de-sacerdote", "cantidad": 1 },
+      { "id": "cota-de-malla", "cantidad": 1, "equipado": true },
+      { "id": "simbolo-sagrado", "cantidad": 1 }
+    ],
+    "conjuros": {
+      "caracteristica": "car",
+      "lista": "paladin",
+      "tipo": "preparados",
+      "mitadNivel": true,
+      "desdeNivel": 2,
+      "trucos": [0, 0, 0, 0, 0],
+      "espacios": [[], [2], [3], [3], [4, 2]],
+      "siempre": [
+        { "nivel": 3, "conjuros": ["proteccion-contra-el-bien-y-el-mal", "santuario"] },
+        { "nivel": 5, "conjuros": ["restablecimiento-menor", "zona-de-la-verdad"] }
+      ]
+    },
+    "rasgos": [
+      { "nivel": 1, "nombre": "Sentidos divinos", "texto": "Con una acción detectas celestiales, infernales y muertos vivientes a 18 m. Usos: 1 + Carisma por descanso largo." },
+      { "nivel": 1, "nombre": "Imponer las manos", "texto": "Tienes una reserva de 5 × tu nivel de PG para curar con el toque. Se recarga con un descanso largo." },
+      { "nivel": 2, "nombre": "Estilo de combate", "texto": "Elige un estilo; el recomendado es Defensa: +1 a la CA con armadura." },
+      { "nivel": 2, "nombre": "Lanzamiento de conjuros", "texto": "Lanzas conjuros de paladín con Carisma. Preparas Carisma + la mitad de tu nivel." },
+      { "nivel": 2, "nombre": "Castigo divino", "texto": "Al impactar cuerpo a cuerpo, gastas un espacio para añadir 2d8 radiante (+1d8 por nivel de espacio superior al 1, +1d8 contra muertos vivientes o infernales)." },
+      { "nivel": 3, "nombre": "Salud divina", "texto": "Eres inmune a las enfermedades." },
+      { "nivel": 3, "nombre": "Juramento sagrado", "texto": "Tu juramento es el de Entrega." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Ataque adicional", "texto": "Atacas dos veces al usar la acción de Atacar." }
+    ],
+    "subclase": {
+      "id": "entrega",
+      "nombre": "Juramento de Entrega",
+      "nivel": 3,
+      "rasgos": [{ "nivel": 3, "nombre": "Canalizar divinidad", "texto": "Una vez por descanso corto o largo: Arma sagrada (sumas Carisma al ataque y tu arma brilla por 1 minuto) o Expulsar a los impíos (infernales y muertos vivientes huyen)." }]
+    }
+  },
+  {
+    "id": "picaro",
+    "nombre": "Pícaro",
+    "resumen": "Sigiloso y astuto: un golpe certero en el momento justo.",
+    "comoSeJuega": "Muévete a escondidas, abre cerraduras y busca el momento para el Ataque furtivo, que hace mucho daño si tienes ventaja o un aliado cerca del enemigo.",
+    "dificultad": "facil",
+    "dadoGolpe": 8,
+    "prioridad": ["des", "con", "sab", "int", "car", "fue"],
+    "salvaciones": ["des", "int"],
+    "armaduras": ["ligera"],
+    "armas": ["sencilla", "ballesta-de-mano", "espada-corta", "espada-larga", "estoque"],
+    "herramientas": ["herramientas de ladrón"],
+    "habilidades": { "elige": 4, "de": ["acrobacias", "atletismo", "engano", "interpretacion", "intimidacion", "investigacion", "juego-de-manos", "percepcion", "perspicacia", "persuasion", "sigilo"] },
+    "pericia": 2,
+    "ataqueFurtivo": ["1d6", "1d6", "2d6", "2d6", "3d6"],
+    "equipo": [
+      { "id": "estoque", "cantidad": 1 },
+      { "id": "arco-corto", "cantidad": 1 },
+      { "id": "flechas", "cantidad": 20 },
+      { "id": "paquete-de-ladron", "cantidad": 1 },
+      { "id": "cuero", "cantidad": 1, "equipado": true },
+      { "id": "daga", "cantidad": 2 },
+      { "id": "herramientas-de-ladron", "cantidad": 1 }
+    ],
+    "rasgos": [
+      { "nivel": 1, "nombre": "Pericia", "texto": "Elige dos habilidades en las que seas competente: sumas el doble de tu competencia." },
+      { "nivel": 1, "nombre": "Ataque furtivo", "texto": "Una vez por turno, +1d6 de daño (2d6 en nivel 3, 3d6 en nivel 5) con un arma sutil o a distancia si tienes ventaja o un aliado está junto al objetivo." },
+      { "nivel": 1, "nombre": "Jerga de ladrones", "texto": "Conoces el lenguaje secreto de los bajos fondos." },
+      { "nivel": 2, "nombre": "Acción astuta", "texto": "Con una acción adicional puedes correr, destrabarte o esconderte." },
+      { "nivel": 3, "nombre": "Arquetipo de pícaro", "texto": "Tu arquetipo es el Ladrón." },
+      { "nivel": 4, "nombre": "Mejora de característica", "texto": "+2 a una característica o +1 a dos (máximo 20)." },
+      { "nivel": 5, "nombre": "Esquiva asombrosa", "texto": "Con tu reacción reduces a la mitad el daño de un ataque que puedas ver." }
+    ],
+    "subclase": {
+      "id": "ladron",
+      "nombre": "Ladrón",
+      "nivel": 3,
+      "rasgos": [
+        { "nivel": 3, "nombre": "Manos rápidas", "texto": "Con tu acción adicional puedes usar un objeto, abrir cerraduras o hacer juego de manos." },
+        { "nivel": 3, "nombre": "Balconero", "texto": "Trepar no te cuesta movimiento extra y saltas más lejos." }
+      ]
+    }
+  }
+]
