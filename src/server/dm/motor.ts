@@ -241,6 +241,7 @@ export class MotorDM {
     try {
       for (let paso = 0; paso < MAX_PASOS; paso++) {
         const conHerramientas = errores <= MAX_ERRORES && paso < MAX_PASOS - 1;
+        const antes = texto;
         const r = await this.proveedor.completar({
           mensajes,
           herramientas: conHerramientas ? DEFINICIONES : undefined,
@@ -249,15 +250,20 @@ export class MotorDM {
             texto += d;
             this.salas.parcial(campanaId, texto);
           },
+          // Si una IA falla a media respuesta y entra la de respaldo, se borra lo que alcanzó a escribir.
+          alReiniciar: () => {
+            texto = antes;
+            this.salas.parcial(campanaId, texto || null);
+          },
         });
-        this.registrar(campanaId, 'turno', r.modelo, r.uso);
+        this.registrar(campanaId, 'turno', r);
         if (!r.llamadas.length) break;
         if (r.contenido && !texto.endsWith('\n')) texto += '\n\n';
 
         mensajes.push({
           role: 'assistant',
           content: r.contenido || null,
-          tool_calls: r.llamadas.map((l) => ({ id: l.id, type: 'function' as const, function: { name: l.nombre, arguments: l.argumentos } })),
+          tool_calls: r.llamadas.map((l) => ({ id: l.id, type: 'function' as const, function: { name: l.nombre, arguments: l.argumentos }, ...(l.extra ? { extra_content: l.extra } : {}) })),
         });
         for (const l of r.llamadas) {
           let resultado: string;
@@ -318,7 +324,7 @@ export class MotorDM {
         ],
         maxTokens: 450,
       });
-      this.registrar(campanaId, 'resumen', r.modelo, r.uso);
+      this.registrar(campanaId, 'resumen', r);
       if (r.contenido.trim()) repo.guardarResumen(this.db, campanaId, r.contenido.trim());
       this.cambiarEstado(campanaId, (x) => {
         x.turnosDesdeResumen = 0;
@@ -329,7 +335,7 @@ export class MotorDM {
     }
   }
 
-  private registrar(campanaId: string, tipo: string, modelo: string, uso: { cacheHit: number; cacheMiss: number; salida: number }) {
-    repo.registrarUso(this.db, campanaId, tipo, modelo, uso, costo(modelo, uso));
+  private registrar(campanaId: string, tipo: string, r: { modelo: string; uso: { cacheHit: number; cacheMiss: number; salida: number }; usd?: number }) {
+    repo.registrarUso(this.db, campanaId, tipo, r.modelo, r.uso, r.usd ?? costo(r.modelo, r.uso));
   }
 }

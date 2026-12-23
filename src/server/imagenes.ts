@@ -182,7 +182,7 @@ export async function describir(
         },
       ],
     });
-    repo.registrarUso(db, campanaId, 'imagen', r.modelo, r.uso, costo(r.modelo, r.uso));
+    repo.registrarUso(db, campanaId, 'imagen', r.modelo, r.uso, r.usd ?? costo(r.modelo, r.uso));
     const json = r.contenido.trim().replace(/^```(?:json)?|```$/g, '');
     const d = Descripcion.safeParse(JSON.parse(json));
     return d.success ? d.data : null;

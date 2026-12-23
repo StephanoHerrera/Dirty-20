@@ -62,6 +62,29 @@ LLM_MODEL=qwen2.5:7b
 LLM_API_KEY=
 ```
 
+### IA de respaldo (principal → respaldo → salvavidas)
+
+Puedes poner hasta tres IA. Si la principal falla, se cae o llega a su límite diario, el turno lo responde la de respaldo y, si también falla, la salvavidas. Nadie en la mesa tiene que hacer nada. La que falló descansa 5 minutos antes de volver a intentarse.
+
+```ini
+# Principal: OpenRouter, modelo gratis (50 peticiones al día; 1000 si alguna vez compraste 10 créditos)
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=nvidia/nemotron-3.5-super-vl:free
+LLM_API_KEY=sk-or-...
+
+# Respaldo: Gemini (clave gratis en https://aistudio.google.com)
+LLM_RESPALDO_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_RESPALDO_MODEL=gemini-flash-lite-latest
+LLM_RESPALDO_API_KEY=...
+
+# Salvavidas: DeepSeek (centavos)
+LLM_SALVAVIDAS_BASE_URL=https://api.deepseek.com
+LLM_SALVAVIDAS_MODEL=deepseek-flash
+LLM_SALVAVIDAS_API_KEY=sk-...
+```
+
+Los modelos gratis de OpenRouter a veces están saturados (error 429): por eso conviene el respaldo. Los modelos `:free` y Gemini cuentan como costo 0 en el tope de gasto; OpenRouter informa el costo real de los de pago.
+
 - **Tope de gasto**: `MAX_USD_MES=3`. Al llegar, el DM se pausa con aviso. El gasto se ve arriba en la mesa.
 - Los modelos locales cuentan como costo 0. Para otros servicios puedes fijar precios (US$ por millón de tokens) con `LLM_PRECIO_ENTRADA`, `LLM_PRECIO_CACHE` y `LLM_PRECIO_SALIDA`.
 - La clave de la IA vive solo en tu PC: nunca llega al navegador de nadie.

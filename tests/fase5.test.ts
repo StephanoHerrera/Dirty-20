@@ -8,7 +8,7 @@ import { ejecutar, resolverTirada, salvacionMuerte, type Contexto } from '../src
 import { AVENTURAS } from '../src/server/dm/aventuras';
 import { monstruoPorId } from '../src/shared/monstruos';
 import { ProveedorMock } from '../src/server/llm';
-import { configurarPrecios, costo } from '../src/server/llm/precios';
+import { crearPrecio, costo } from '../src/server/llm/precios';
 import * as repo from '../src/server/game/repo';
 import type { Jugador } from '../src/server/game/repo';
 import { levantar } from './ayuda';
@@ -189,12 +189,11 @@ describe('exportar y configuración', () => {
 
   it('modelos locales (Ollama) cuestan 0; se pueden fijar precios propios', () => {
     const uso = { cacheHit: 0, cacheMiss: 1_000_000, salida: 1_000_000 };
-    configurarPrecios({ baseUrl: 'http://localhost:11434/v1' });
-    expect(costo('qwen2.5:7b', uso)).toBe(0);
-    configurarPrecios({ baseUrl: 'https://openrouter.ai/api/v1', entrada: 0.1, salida: 0.2 });
-    expect(costo('algun-modelo', uso)).toBeCloseTo(0.3);
-    configurarPrecios({ baseUrl: 'https://api.deepseek.com' });
-    expect(costo('deepseek-flash', uso)).toBeCloseTo(1.5);
+    expect(crearPrecio({ baseUrl: 'http://localhost:11434/v1' })('qwen2.5:7b', uso)).toBe(0);
+    expect(crearPrecio({ baseUrl: 'https://openrouter.ai/api/v1', entrada: 0.1, salida: 0.2 })('algun-modelo', uso)).toBeCloseTo(0.3);
+    expect(crearPrecio({ baseUrl: 'https://api.deepseek.com' })('deepseek-flash', uso)).toBeCloseTo(1.5);
+    expect(crearPrecio({ baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/' })('gemini-flash', uso)).toBe(0);
+    expect(costo('z-ai/glm-5.3:free', uso)).toBe(0);
   });
 
   it('el máximo de jugadores es configurable', async () => {

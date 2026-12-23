@@ -21,6 +21,13 @@ const Env = z.object({
   LLM_PRECIO_ENTRADA: z.coerce.number().min(0).optional(),
   LLM_PRECIO_CACHE: z.coerce.number().min(0).optional(),
   LLM_PRECIO_SALIDA: z.coerce.number().min(0).optional(),
+  /** IA de respaldo y de emergencia: se usan, en ese orden, si la principal falla o llega a su límite. */
+  LLM_RESPALDO_BASE_URL: z.string().optional(),
+  LLM_RESPALDO_MODEL: z.string().optional(),
+  LLM_RESPALDO_API_KEY: z.string().optional(),
+  LLM_SALVAVIDAS_BASE_URL: z.string().optional(),
+  LLM_SALVAVIDAS_MODEL: z.string().optional(),
+  LLM_SALVAVIDAS_API_KEY: z.string().optional(),
   /** Máximo de jugadores por campaña. */
   MAX_JUGADORES: z.coerce.number().int().min(1).max(20).default(8),
 });
