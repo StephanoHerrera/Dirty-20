@@ -383,10 +383,12 @@ export async function crearApp(op: OpcionesApp) {
     return { ok: true };
   });
 
-  /** El anfitrión pone una imagen o mapa en la escena (por si el DM no lo hace). */
+  /**
+   * Cualquier jugador pone en la escena una imagen que pueda ver (mesa entre amigos: sirve para
+   * mostrar lo que generaron por fuera). Si era secreta suya, al mostrarla se revela.
+   */
   app.post('/api/campanas/:id/imagenes/:img/escena', async (req) => {
-    const { campanaId, imagen, esAnfitrion } = exigirImagen(req);
-    if (!esAnfitrion) throw new ErrorHttp(403, 'Solo el anfitrión puede cambiar la escena');
+    const { campanaId, imagen } = exigirImagen(req);
     if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
     const e = repo.leerEstado(db, campanaId);
     e.escena.imagenId = imagen.id;

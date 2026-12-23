@@ -172,6 +172,11 @@ describe('biblioteca de imágenes', () => {
     expect((await m.ana.pedir(`/api/campanas/${m.id}/imagenes/${x.id}/escena`, {})).status).toBe(200);
     expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBe(x.id);
     expect((await m.beto.pedir(`/api/campanas/${m.id}/imagenes/${x.id}`, undefined, 'DELETE')).status).toBe(403);
+    // Cualquier jugador puede mostrar a todos una imagen que ve.
+    const deBeto = await m.subir(m.beto);
+    expect((await m.beto.pedir(`/api/campanas/${m.id}/imagenes/${deBeto.id}/escena`, {})).status).toBe(200);
+    expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBe(deBeto.id);
+    expect((await m.ana.pedir(`/api/campanas/${m.id}/imagenes/${x.id}/escena`, {})).status).toBe(200);
     expect((await m.ana.pedir(`/api/campanas/${m.id}/imagenes/${x.id}`, undefined, 'DELETE')).status).toBe(200);
     expect(existsSync(rutaImagen(m.srv.dataDir, m.id, x.id))).toBe(false);
     expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBeUndefined();

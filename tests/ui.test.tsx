@@ -154,6 +154,19 @@ describe('imágenes en pantalla', async () => {
     expect(sin).toContain('El molino');
     expect(sin).not.toContain('<img');
   });
+
+  it('vista escena: imagen grande, miniaturas para hojear, subir y dados rápidos', async () => {
+    const { VistaEscena, DadosRapidos } = await import('../src/client/components/VistaEscena');
+    const conImagen = limpio(renderToString(<VistaEscena campanaId="c" estado={base('i2')} moverFicha={() => {}} />));
+    expect(conImagen).toContain('src="/api/imagenes/i2"');
+    expect(conImagen).toContain('la ven todos');
+    expect(conImagen).toContain('Ver Mapa del molino');
+    expect(conImagen).toContain('Subir imagen');
+    const vacia = limpio(renderToString(<VistaEscena campanaId="c" estado={base()} moverFicha={() => {}} />));
+    expect(vacia).toContain('Aún no hay imagen en la escena');
+    const dados = limpio(renderToString(<DadosRapidos tirar={async () => ({ ok: true })} />));
+    for (const d of ['d4', 'd6', 'd20', 'd100']) expect(dados).toContain(`>${d}<`);
+  });
 });
 
 describe('pantallas de la Fase 5', async () => {

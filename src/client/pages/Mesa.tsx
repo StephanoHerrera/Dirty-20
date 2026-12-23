@@ -14,6 +14,7 @@ import { Conjuros, Diario, Inventario } from '../components/Paneles';
 import { Anfitrion } from '../components/Anfitrion';
 import { NOMBRE_TONO } from '../../shared/juego';
 import { Escena } from '../components/Escena';
+import { DadosRapidos, VistaEscena } from '../components/VistaEscena';
 import { Biblioteca } from '../components/Biblioteca';
 import { Glosario, Tutorial } from '../components/Ayuda';
 import { local } from '../api';
@@ -72,6 +73,13 @@ function Sala({ campanaId }: { campanaId: string }) {
   const [copiado, setCopiado] = useState(false);
   const [pestana, setPestana] = useState<Pestana>('hoja');
   const [menu, setMenu] = useState(false);
+  // «escena»: imagen grande arriba, chat y dados rápidos abajo. «chat»: la escena compacta.
+  const [modo, setModo] = useState<'escena' | 'chat'>(() => local.leer('vista-mesa', 'escena'));
+  const cambiarModo = () => {
+    const nuevo = modo === 'escena' ? 'chat' : 'escena';
+    local.guardar('vista-mesa', nuevo);
+    setModo(nuevo);
+  };
   const [ayuda, setAyuda] = useState<'tutorial' | 'glosario' | null>(() => (local.leer('tutorial-visto', false) ? null : 'tutorial'));
   // En el celular se ve un panel a la vez, con pestañas abajo.
   const [vista, setVista] = useState<'mesa' | 'grupo' | 'panel'>('mesa');
@@ -133,6 +141,14 @@ function Sala({ campanaId }: { campanaId: string }) {
         >
           {conSonido ? '🔊' : '🔇'}
         </button>
+        <button
+          onClick={cambiarModo}
+          className="rounded-md px-2 py-1 text-sm hover:bg-stone-800"
+          aria-label={modo === 'escena' ? 'Cambiar a vista de chat' : 'Cambiar a vista de escena'}
+        >
+          {modo === 'escena' ? '💬' : '🖼️'}
+          <span className="hidden sm:inline"> {modo === 'escena' ? 'Vista chat' : 'Vista escena'}</span>
+        </button>
         <button onClick={() => setAyuda('glosario')} className="rounded-md px-2 py-1 text-sm hover:bg-stone-800" aria-label="Abrir glosario">
           📖<span className="hidden sm:inline"> Glosario</span>
         </button>
@@ -183,7 +199,13 @@ function Sala({ campanaId }: { campanaId: string }) {
         </aside>
 
         <section className={`${vista === 'mesa' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col md:flex`} aria-label="Mesa">
-          <Escena estado={estado} moverFicha={sala.moverFicha} />
+          {modo === 'escena' ? (
+            <div className="h-[45%] min-h-56 flex-none border-b border-stone-800">
+              <VistaEscena campanaId={campanaId} estado={estado} moverFicha={sala.moverFicha} />
+            </div>
+          ) : (
+            <Escena estado={estado} moverFicha={sala.moverFicha} />
+          )}
           {verResumen && anteriormente && (
             <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/30 p-3">
               <div className="flex items-start justify-between gap-2">
@@ -226,6 +248,7 @@ function Sala({ campanaId }: { campanaId: string }) {
             reintentar={sala.reintentar}
             iniciar={() => sala.anfitrion({ accion: 'iniciar' })}
           />
+          {modo === 'escena' && <DadosRapidos tirar={sala.tirar} />}
         </section>
 
         <aside className={`${vista === 'panel' ? 'flex flex-1' : 'hidden'} min-h-0 flex-col md:flex md:w-96 md:flex-none md:border-l md:border-stone-800`} aria-label="Panel personal">

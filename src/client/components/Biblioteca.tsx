@@ -219,11 +219,9 @@ function DetalleImagen({ campanaId, imagen, puedeEditar, esAnfitrion, cerrar }: 
                   👁️ Revelar a todos
                 </Boton>
               )}
-              {esAnfitrion && (
-                <Boton variante="secundario" onClick={() => hacer(() => api(`${ruta}/escena`, {}), 'Ahora está en la escena', true)}>
-                  🖼️ Mostrar en la escena
-                </Boton>
-              )}
+              <Boton variante="secundario" onClick={() => hacer(() => api(`${ruta}/escena`, {}), 'Ahora está en la escena', true)}>
+                🖼️ Mostrar a todos
+              </Boton>
               <Boton
                 variante="fantasma"
                 className="text-red-300"

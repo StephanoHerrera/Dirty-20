@@ -62,7 +62,7 @@ function ImagenEscena({ imagen }: { imagen: Imagen }) {
 }
 
 /** Mapa con zoom, arrastre y fichas movibles que se sincronizan con toda la mesa. */
-function Mapa({ estado, mapa, moverFicha }: { estado: EstadoSala; mapa: Imagen; moverFicha: (mapa: string, id: string, x: number, y: number) => void }) {
+export function Mapa({ estado, mapa, moverFicha }: { estado: EstadoSala; mapa: Imagen; moverFicha: (mapa: string, id: string, x: number, y: number) => void }) {
   const [vista, setVista] = useState({ x: 0, y: 0, z: 1 });
   const [arrastre, setArrastre] = useState<{ id: string; x: number; y: number } | null>(null);
   const capa = useRef<HTMLDivElement>(null);
