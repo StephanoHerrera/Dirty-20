@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { EstadoSala, JugadorPublico, JuegoPublico, Mensaje, PersonajeEnMesa } from '../shared/types';
 import type { PeticionTirada } from '../shared/schemas';
+import type { Imagen } from '../shared/imagenes';
 
 export type Respuesta = { ok: true } | { ok: false; error: string };
 
@@ -27,6 +28,10 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     s.on('jugadores', (jugadores: JugadorPublico[]) => setEstado((e) => (e ? { ...e, jugadores } : e)));
     s.on('personajes', (personajes: PersonajeEnMesa[]) => setEstado((e) => (e ? { ...e, personajes } : e)));
     s.on('juego', (j: JuegoPublico) => setEstado((e) => (e ? { ...e, ...j } : e)));
+    s.on('imagenes', (imagenes: Imagen[]) => setEstado((e) => (e ? { ...e, imagenes } : e)));
+    s.on('ficha', (f: { mapa: string; id: string; x: number; y: number }) =>
+      setEstado((e) => (e ? { ...e, fichas: { ...e.fichas, [f.mapa]: { ...e.fichas[f.mapa], [f.id]: { x: f.x, y: f.y } } } } : e)),
+    );
     s.on('narracion_parcial', (t: string | null) => setParcial(t));
     s.on('mensaje', (m: Mensaje) => {
       setEstado((e) => (e ? { ...e, mensajes: [...e.mensajes, m].slice(-300) } : e));
@@ -57,5 +62,9 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     forzar: () => emitir('forzar'),
     reintentar: () => emitir('reintentar'),
     anfitrion: (datos: Record<string, unknown>) => emitir('anfitrion', datos),
+    moverFicha: (mapa: string, id: string, x: number, y: number) => {
+      setEstado((e) => (e ? { ...e, fichas: { ...e.fichas, [mapa]: { ...e.fichas[mapa], [id]: { x, y } } } } : e));
+      return emitir('mover_ficha', { mapa, id, x, y });
+    },
   };
 }

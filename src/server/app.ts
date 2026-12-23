@@ -21,6 +21,9 @@ import type { Azar } from '../shared/dice';
 import { MotorDM } from './dm/motor';
 import { AVENTURAS, aventuraPorId } from './dm/aventuras';
 import { crearProveedor, type ProveedorLLM } from './llm';
+import * as img from './imagenes';
+import { EdicionImagen, MAX_BYTES_IMAGEN, TIPOS_IMAGEN, type TipoImagen } from '../shared/imagenes';
+import { createReadStream } from 'node:fs';
 
 export interface OpcionesApp {
   config: Config;
@@ -71,7 +74,16 @@ export async function crearApp(op: OpcionesApp) {
   });
   const azar = op.azar ?? azarCrypto;
   const salas = new Salas(io, db, azar, config.MAX_USD_MES);
-  const motor = new MotorDM(db, salas, op.proveedor ?? crearProveedor(config), { maxUsdMes: config.MAX_USD_MES, azar });
+  const proveedor = op.proveedor ?? crearProveedor(config);
+  const motor = new MotorDM(db, salas, proveedor, {
+    maxUsdMes: config.MAX_USD_MES,
+    azar,
+    imagenes: (campanaId) => img.listarImagenes(db, campanaId).map((i) => ({ id: i.id, nombre: i.nombre, tipo: i.tipo, descripcion: i.descripcion, secreta: i.secreta })),
+    revelar: (campanaId, id) => {
+      img.editarImagen(db, id, { secreta: false });
+      salas.avisarImagenes(campanaId);
+    },
+  });
   salas.motor = motor;
   const limite = new LimiteIntentos(5, 15 * 60_000);
   const limiteAcceso = new LimiteIntentos(10, 15 * 60_000);
@@ -86,6 +98,8 @@ export async function crearApp(op: OpcionesApp) {
 
   app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
     if (err instanceof ErrorHttp) return reply.status(err.status).send({ error: err.message });
+    if (err.statusCode === 413) return reply.status(413).send({ error: 'La imagen pesa más de 8 MB' });
+    if (err.statusCode === 415) return reply.status(415).send({ error: 'Solo se aceptan imágenes PNG, JPG o WebP' });
     if (err.statusCode && err.statusCode < 500) return reply.status(err.statusCode).send({ error: err.message });
     app.log.error(err);
     return reply.status(500).send({ error: 'Algo falló en el servidor' });
@@ -213,6 +227,9 @@ export async function crearApp(op: OpcionesApp) {
     if (!r.success) throw new ErrorHttp(400, `Personaje inválido: ${r.error.issues[0].path.join('.')} ${r.error.issues[0].message}`);
     const errores = validarPersonaje(r.data);
     if (errores.length) throw new ErrorHttp(400, errores.join('. '));
+    // Un retrato de otra campaña (por ejemplo, al importar) se descarta.
+    const retrato = r.data.identidad.imagen;
+    if (retrato && img.obtenerImagen(db, retrato)?.campanaId !== campanaId) r.data.identidad.imagen = undefined;
     const anterior = repo.personajeDe(db, campanaId, jugadorId)?.personaje;
     // El estado (vida, condiciones, espacios) lo manda el servidor: se ignora el que envía el navegador.
     const fila = repo.guardarPersonaje(db, campanaId, jugadorId, prepararPersonaje({ ...r.data, estado: undefined }, anterior));
@@ -253,6 +270,128 @@ export async function crearApp(op: OpcionesApp) {
       return { dados, descartado, total: dados.reduce((s, d) => s + d, 0) - descartado };
     });
     return { tiradas };
+  });
+
+  /* ---------- Imágenes ---------- */
+
+  app.addContentTypeParser(['image/png', 'image/jpeg', 'image/webp', 'application/octet-stream'], { parseAs: 'buffer', bodyLimit: MAX_BYTES_IMAGEN + 1024 * 1024 }, (_req, cuerpo, hecho) =>
+    hecho(null, cuerpo),
+  );
+
+  const exigirImagen = (req: FastifyRequest) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    const { img: imgId } = req.params as { img: string };
+    const i = img.obtenerImagen(db, imgId);
+    if (!i || i.campanaId !== campanaId || !img.visiblePara(i, jugador.id)) throw new ErrorHttp(404, 'Esa imagen no existe');
+    const esAnfitrion = repo.obtenerCampana(db, campanaId)?.anfitrion_id === jugador.id;
+    return { campanaId, jugador, imagen: i, puedeEditar: i.subidaPor === jugador.id || esAnfitrion, esAnfitrion };
+  };
+
+  app.get('/api/campanas/:id/imagenes', async (req) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    return { imagenes: img.listarImagenes(db, campanaId).filter((i) => img.visiblePara(i, jugador.id)) };
+  });
+
+  app.post('/api/campanas/:id/imagenes', async (req) => {
+    const { campanaId, jugador } = exigirJugador(req);
+    const q = validar(
+      z.object({ tipo: z.enum([...TIPOS_IMAGEN, 'auto']).default('auto'), secreta: z.enum(['0', '1']).default('0'), nombre: z.string().trim().max(60).optional() }),
+      req.query,
+    );
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new ErrorHttp(400, 'No llegó ninguna imagen');
+    // Margen de 1 MB en el lector para poder responder con un mensaje claro (más allá se corta la conexión).
+    if (req.body.length > MAX_BYTES_IMAGEN) throw new ErrorHttp(413, 'La imagen pesa más de 8 MB');
+    let procesada: img.Procesada;
+    try {
+      procesada = await img.procesar(req.body);
+    } catch (e) {
+      throw new ErrorHttp(415, (e as Error).message);
+    }
+    const tipo: TipoImagen = q.tipo === 'auto' ? 'objeto' : q.tipo;
+    const nueva = img.crearImagen(db, campanaId, {
+      subidaPor: jugador.id,
+      tipo,
+      nombre: q.nombre || 'Imagen nueva',
+      secreta: q.secreta === '1',
+      ancho: procesada.ancho,
+      alto: procesada.alto,
+      estado: 'describiendo',
+    });
+    try {
+      await img.guardarArchivos(config.DATA_DIR, campanaId, nueva.id, procesada);
+    } catch (e) {
+      img.borrarImagen(db, nueva.id);
+      throw e;
+    }
+    salas.avisarImagenes(campanaId);
+    // La IA la describe una sola vez, sin bloquear la respuesta.
+    void img.describir(proveedor, db, campanaId, procesada.paraIA, q.tipo === 'auto' ? null : q.tipo, config.MAX_USD_MES).then((d) => {
+      if (!img.obtenerImagen(db, nueva.id)) return;
+      img.editarImagen(db, nueva.id, {
+        estado: 'lista',
+        ...(d
+          ? {
+              nombre: q.nombre || d.nombre,
+              descripcion: d.descripcion,
+              etiquetas: d.etiquetas,
+              ...(q.tipo === 'auto' && d.tipo ? { tipo: d.tipo } : {}),
+            }
+          : {}),
+      });
+      salas.avisarImagenes(campanaId);
+    });
+    return { imagen: nueva };
+  });
+
+  app.patch('/api/campanas/:id/imagenes/:img', async (req) => {
+    const { campanaId, jugador, imagen, puedeEditar } = exigirImagen(req);
+    if (!puedeEditar) throw new ErrorHttp(403, 'Solo quien la subió o el anfitrión pueden editarla');
+    const cambios = validar(EdicionImagen, req.body);
+    const nueva = img.editarImagen(db, imagen.id, cambios);
+    if (imagen.secreta && cambios.secreta === false) salas.sistema(campanaId, `🖼️ ${jugador.nombre} reveló la imagen «${nueva.nombre}».`);
+    salas.avisarImagenes(campanaId);
+    return { imagen: nueva };
+  });
+
+  app.delete('/api/campanas/:id/imagenes/:img', async (req) => {
+    const { campanaId, imagen, puedeEditar } = exigirImagen(req);
+    if (!puedeEditar) throw new ErrorHttp(403, 'Solo quien la subió o el anfitrión pueden borrarla');
+    if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
+    img.borrarImagen(db, imagen.id);
+    await img.borrarArchivos(config.DATA_DIR, campanaId, imagen.id);
+    const e = repo.leerEstado(db, campanaId);
+    if (e.escena.imagenId === imagen.id) {
+      e.escena.imagenId = undefined;
+      repo.guardarEstado(db, campanaId, e);
+      salas.avisarJuego(campanaId);
+    }
+    salas.avisarImagenes(campanaId);
+    return { ok: true };
+  });
+
+  /** El anfitrión pone una imagen o mapa en la escena (por si el DM no lo hace). */
+  app.post('/api/campanas/:id/imagenes/:img/escena', async (req) => {
+    const { campanaId, imagen, esAnfitrion } = exigirImagen(req);
+    if (!esAnfitrion) throw new ErrorHttp(403, 'Solo el anfitrión puede cambiar la escena');
+    if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
+    const e = repo.leerEstado(db, campanaId);
+    e.escena.imagenId = imagen.id;
+    repo.guardarEstado(db, campanaId, e);
+    if (imagen.secreta) img.editarImagen(db, imagen.id, { secreta: false });
+    salas.avisarJuego(campanaId);
+    salas.avisarImagenes(campanaId);
+    return { ok: true };
+  });
+
+  /** Sirve la imagen solo a jugadores de la campaña que pueden verla. */
+  app.get('/api/imagenes/:img', async (req, reply) => {
+    const { img: imgId } = req.params as { img: string };
+    const i = img.obtenerImagen(db, imgId);
+    const jugadorId = i ? jugadorDe(req, i.campanaId) : null;
+    if (!i || !jugadorId || !img.visiblePara(i, jugadorId)) throw new ErrorHttp(404, 'Esa imagen no existe');
+    const mini = (req.query as { mini?: string }).mini === '1';
+    reply.header('cache-control', 'private, max-age=3600').type('image/webp');
+    return reply.send(createReadStream(img.rutaImagen(config.DATA_DIR, i.campanaId, i.id, mini)));
   });
 
   app.post('/api/campanas/:id/salir', async (req, reply) => {

@@ -2,6 +2,7 @@ import { conjuroPorId, objetoPorId, armaPorId, armaduraPorId } from '../../share
 import { NOMBRE_RECURSO, recursoUsado, recursosMaximos, type Personaje } from '../../shared/personaje';
 import type { EstadoJuego } from '../../shared/juego';
 import { Termino } from './Termino';
+import { urlImagen } from '../api';
 
 export function Inventario({ p }: { p?: Personaje }) {
   if (!p) return <p className="text-stone-400">Aún no tienes personaje.</p>;
@@ -16,7 +17,9 @@ export function Inventario({ p }: { p?: Personaje }) {
           const arma = armaPorId.get(o.id);
           const armadura = armaduraPorId.get(o.id);
           return (
-            <li key={`${o.id}-${i}`} className="px-3 py-2">
+            <li key={`${o.id}-${i}`} className="flex gap-2 px-3 py-2">
+              {o.imagen && <img src={urlImagen(o.imagen, true)} alt="" className="h-12 w-12 shrink-0 rounded object-cover" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+              <div className="min-w-0 flex-1">
               <div className="flex justify-between gap-2">
                 <span>
                   {o.cantidad > 1 && <span className="tabular-nums">{o.cantidad} × </span>}
@@ -31,6 +34,7 @@ export function Inventario({ p }: { p?: Personaje }) {
                   {desc}
                 </p>
               )}
+              </div>
             </li>
           );
         })}

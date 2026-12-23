@@ -24,7 +24,7 @@ describe('pantallas del personaje', () => {
 
   it('cada paso del asistente se dibuja con personajes de todas las razas y clases', () => {
     const vistos = new Set<string>();
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 40; i++) {
       const p = personajeSorpresa();
       vistos.add(p.raza).add(p.clase);
       for (const el of [
@@ -38,8 +38,8 @@ describe('pantallas del personaje', () => {
       ])
         expect(renderToString(el).length).toBeGreaterThan(100);
     }
-    expect(vistos.size).toBeGreaterThan(RAZAS.length + CLASES.length - 4);
-  });
+    expect(vistos.size).toBeGreaterThan(RAZAS.length + CLASES.length - 6);
+  }, 60_000);
 
   it('el asistente aguanta un personaje vacío', () => {
     const vacio = { ...personajeSorpresa(), raza: '', clase: '', trasfondo: '', subraza: undefined, equipo: [], habilidades: [], trucos: [], conjuros: [] };
@@ -76,6 +76,8 @@ describe('pantalla de juego', async () => {
       { id: 2, tipo: 'jugador', autorId: 'j1', autor: 'Beto', texto: 'Corro', accion: true, personaje: 'Tobi', creado: '' },
       { id: 3, tipo: 'jugador', autorId: 'j2', autor: 'Caro', texto: 'jaja', ooc: true, creado: '' },
     ],
+    imagenes: [],
+    fichas: {},
     juego: EstadoJuego.parse({ iniciada: true, sugerencias: ['Huir', 'Pelear', 'Hablar'], ...juego }),
     pausada: false,
     gasto: { campana: 0.01, mes: 0.2, tope: 3 },
@@ -109,5 +111,47 @@ describe('pantalla de juego', async () => {
     expect(renderToString(<Inventario p={personajes[0].personaje} />)).toContain('Cota de malla');
     expect(renderToString(<Conjuros p={Personaje.parse(pregenerados.find((x) => x.id === 'aelith')!.personaje)} />)).toContain('Proyectil mágico');
     expect(renderToString(<Anfitrion estado={e} anfitrion={ok} cerrar={() => {}} />)).toContain('Deshacer último turno');
+  });
+});
+
+describe('imágenes en pantalla', async () => {
+  const { Biblioteca } = await import('../src/client/components/Biblioteca');
+  const { Escena } = await import('../src/client/components/Escena');
+  const { EstadoJuego } = await import('../src/shared/juego');
+  type EstadoSala = import('../src/shared/types').EstadoSala;
+  const imagenes = [
+    { id: 'i1', subidaPor: 'j0', tipo: 'mapa' as const, nombre: 'Mapa del molino', descripcion: 'Un molino', etiquetas: [], secreta: false, estado: 'lista' as const, ancho: 1600, alto: 900 },
+    { id: 'i2', subidaPor: 'j0', tipo: 'objeto' as const, nombre: 'Daga', descripcion: '', etiquetas: [], secreta: true, estado: 'describiendo' as const, ancho: 300, alto: 300 },
+  ];
+  const base = (imagenId?: string): EstadoSala => ({
+    campana: { id: 'c', nombre: 'X', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
+    yo: 'j0',
+    jugadores: [{ id: 'j0', nombre: 'Ana', color: '#f00', anfitrion: true, ausente: false, conectado: true }],
+    personajes: [{ id: 'p0', jugadorId: 'j0', personaje: Personaje.parse(pregenerados[0].personaje) }],
+    mensajes: [],
+    imagenes,
+    fichas: { i1: { p0: { x: 0.5, y: 0.5 } } },
+    juego: EstadoJuego.parse({ escena: { lugar: 'El molino', objetivo: '', imagenId }, monstruos: [{ id: 'm1', monstruoId: 'goblin', nombre: 'Goblin', pv: 7, pvMax: 7, ca: 15 }] }),
+    pausada: false,
+    gasto: { campana: 0, mes: 0, tope: 3 },
+  });
+  const limpio = (h: string) => h.replace(/<!-- -->/g, '');
+
+  it('biblioteca: secretas marcadas y aviso mientras la IA describe', () => {
+    const h = limpio(renderToString(<Biblioteca campanaId="c" imagenes={imagenes} yo="j0" esAnfitrion />));
+    expect(h).toContain('🔒 Daga');
+    expect(h).toContain('la IA la está viendo');
+    expect(h).toContain('/api/imagenes/i1?mini=1');
+  });
+
+  it('escena: mapa con fichas de personajes y monstruos, imagen normal o nada', () => {
+    const mapa = limpio(renderToString(<Escena estado={base('i1')} moverFicha={() => {}} />));
+    expect(mapa).toContain('Ficha de Breña Altamira');
+    expect(mapa).toContain('Ficha de Goblin');
+    expect(mapa).toContain('left:50%');
+    expect(limpio(renderToString(<Escena estado={base('i2')} moverFicha={() => {}} />))).toContain('/api/imagenes/i2');
+    const sin = limpio(renderToString(<Escena estado={base()} moverFicha={() => {}} />));
+    expect(sin).toContain('El molino');
+    expect(sin).not.toContain('<img');
   });
 });

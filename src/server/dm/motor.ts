@@ -17,6 +17,8 @@ export interface OpcionesMotor {
   azar: Azar;
   /** Imágenes de la biblioteca (Fase 4). */
   imagenes?: (campanaId: string) => ImagenParaDM[];
+  /** Quita la marca de secreta cuando el DM muestra una imagen. */
+  revelar?: (campanaId: string, id: string) => void;
 }
 
 /** El DM: arma el contexto, llama a la IA, valida sus herramientas y guarda todo. */
@@ -51,6 +53,7 @@ export class MotorDM {
       imagenes: this.o.imagenes?.(campanaId) ?? [],
       azar: this.o.azar,
       publicar: (m) => this.salas.publicar(campanaId, { autorId: null, ...m }),
+      revelar: (id) => this.o.revelar?.(campanaId, id),
     };
   }
 

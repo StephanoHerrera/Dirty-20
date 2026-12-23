@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { api, subirImagen } from '../../api';
+import type { Imagen } from '../../../shared/imagenes';
+import { Miniatura } from '../../components/Biblioteca';
+import { Retrato } from '../../components/Hoja';
 import {
   ARMADURAS,
   ARMAS,
@@ -382,7 +386,69 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
 
 /* ---------- 6. Identidad ---------- */
 
-export function PasoIdentidad({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
+function SelectorRetrato({ campanaId, p, cambiar }: { campanaId: string; p: Personaje; cambiar: Cambiar }) {
+  const [imagenes, setImagenes] = useState<Imagen[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
+  const archivo = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    api<{ imagenes: Imagen[] }>(`/api/campanas/${campanaId}/imagenes`)
+      .then((r) => setImagenes(r.imagenes.filter((i) => i.tipo === 'personaje')))
+      .catch(() => {});
+  }, [campanaId]);
+
+  async function subir(f: File) {
+    setSubiendo(true);
+    setError(null);
+    try {
+      const nueva = await subirImagen(campanaId, f, { tipo: 'personaje', nombre: p.nombre ? `Retrato de ${p.nombre}` : undefined });
+      setImagenes((xs) => [...xs, nueva]);
+      cambiar({ identidad: { ...p.identidad, imagen: nueva.id } });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSubiendo(false);
+    }
+  }
+
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-medium text-stone-300">Retrato (opcional)</h3>
+      <div className="flex flex-wrap items-center gap-3">
+        <Retrato nombre={p.nombre || '?'} tam="lg" color="#fbbf24" imagen={p.identidad.imagen} />
+        <input ref={archivo} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && subir(e.target.files[0])} />
+        <Boton variante="secundario" disabled={subiendo} onClick={() => archivo.current?.click()}>
+          {subiendo ? 'Subiendo…' : '📷 Subir retrato'}
+        </Boton>
+        {p.identidad.imagen && (
+          <Boton variante="fantasma" onClick={() => cambiar({ identidad: { ...p.identidad, imagen: undefined } })}>
+            Quitar
+          </Boton>
+        )}
+      </div>
+      {imagenes.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Retratos de la biblioteca">
+          {imagenes.map((i) => (
+            <button
+              key={i.id}
+              type="button"
+              role="radio"
+              aria-checked={p.identidad.imagen === i.id}
+              title={i.nombre}
+              onClick={() => cambiar({ identidad: { ...p.identidad, imagen: i.id } })}
+              className={`overflow-hidden rounded-lg border-2 ${p.identidad.imagen === i.id ? 'border-amber-400' : 'border-transparent'}`}
+            >
+              <Miniatura imagen={i} className="h-16 w-16" />
+            </button>
+          ))}
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+    </section>
+  );
+}
+
+export function PasoIdentidad({ p, cambiar, campanaId }: { p: Personaje; cambiar: Cambiar; campanaId?: string }) {
   const t = trasfondoPorId.get(p.trasfondo);
   const campo = (k: 'personalidad' | 'ideal' | 'vinculo' | 'defecto', etiqueta: string) => (
     <div className="flex items-end gap-2">
@@ -421,7 +487,7 @@ export function PasoIdentidad({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
           placeholder="¿De dónde vienes? ¿Por qué sales de aventuras?"
         />
       </label>
-      <p className="text-sm text-stone-400">Imagen: por ahora tu retrato usa tus iniciales. Podrás subir una imagen cuando esté lista la biblioteca de imágenes.</p>
+      {campanaId && <SelectorRetrato campanaId={campanaId} p={p} cambiar={cambiar} />}
     </div>
   );
 }

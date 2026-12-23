@@ -13,6 +13,8 @@ import { BarraAcciones } from '../components/BarraAcciones';
 import { Conjuros, Diario, Inventario } from '../components/Paneles';
 import { Anfitrion } from '../components/Anfitrion';
 import { NOMBRE_TONO } from '../../shared/juego';
+import { Escena } from '../components/Escena';
+import { Biblioteca } from '../components/Biblioteca';
 
 interface InfoCampana {
   id: string;
@@ -161,10 +163,7 @@ function Sala({ campanaId }: { campanaId: string }) {
         </aside>
 
         <section className="flex min-h-0 flex-1 flex-col" aria-label="Mesa">
-          <div className="border-b border-stone-800 bg-stone-900/50 px-4 py-2">
-            <p className="font-serif text-lg text-amber-100">📍 {estado.juego.escena.lugar}</p>
-            {estado.juego.escena.objetivo && <p className="text-sm text-stone-300">🎯 {estado.juego.escena.objetivo}</p>}
-          </div>
+          <Escena estado={estado} moverFicha={sala.moverFicha} />
           {verResumen && anteriormente && (
             <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/30 p-3">
               <div className="flex items-start justify-between gap-2">
@@ -228,6 +227,7 @@ function Sala({ campanaId }: { campanaId: string }) {
             {pestana === 'inventario' && <Inventario p={miPersonaje} />}
             {pestana === 'conjuros' && <Conjuros p={miPersonaje} />}
             {pestana === 'diario' && <Diario juego={estado.juego} />}
+            {pestana === 'imagenes' && <Biblioteca campanaId={campanaId} imagenes={estado.imagenes} yo={estado.yo} esAnfitrion={esAnfitrion} />}
             {pestana === 'dados' && <Dados tirar={sala.tirar} />}
           </div>
         </aside>
@@ -236,11 +236,12 @@ function Sala({ campanaId }: { campanaId: string }) {
   );
 }
 
-type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'dados';
+type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'imagenes' | 'dados';
 const PESTANAS: [Pestana, string][] = [
   ['hoja', 'Mi hoja'],
   ['inventario', 'Inventario'],
   ['conjuros', 'Conjuros'],
   ['diario', 'Diario'],
+  ['imagenes', 'Imágenes'],
   ['dados', 'Dados'],
 ];

@@ -23,7 +23,7 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
                 className={`min-w-52 flex-1 rounded-lg px-3 py-2 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
               >
                 <div className="flex items-center gap-2">
-                  <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" />
+                  <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" imagen={pj?.identidad.imagen} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${j.conectado ? 'bg-green-400' : 'bg-stone-600'}`} title={j.conectado ? 'conectado' : 'desconectado'} />

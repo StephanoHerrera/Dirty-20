@@ -27,6 +27,7 @@ export interface ImagenParaDM {
   nombre: string;
   tipo: string;
   descripcion: string;
+  secreta?: boolean;
 }
 
 export interface Contexto {
@@ -36,6 +37,7 @@ export interface Contexto {
   imagenes: ImagenParaDM[];
   azar: Azar;
   publicar: (m: { tipo: TipoMensaje; autor: string; autorId?: string | null; texto: string; tirada?: ResultadoTirada }) => void;
+  revelar?: (imagenId: string) => void;
 }
 
 /** Error que se devuelve a la IA para que corrija su llamada. */
@@ -417,9 +419,11 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
       nombre: z.string().trim().min(1).max(60),
       cantidad: z.number().int().min(1).max(100).default(1),
       descripcion: z.string().max(300).optional(),
+      imagen: z.string().max(40).optional().describe('id de una imagen de la biblioteca que muestre el objeto'),
     }),
     aplicar(ctx, a) {
       const pj = buscarPJ(ctx, a.personaje);
+      if (a.imagen && !ctx.imagenes.some((i) => i.id === a.imagen)) falla(`No existe la imagen ${a.imagen}`);
       const n = normalizar(a.nombre);
       const idCatalogo = [...armaPorId.keys(), ...armaduraPorId.keys(), ...objetoPorId.keys()].find((id) => id === a.nombre || normalizar(nombreObjeto(id)!) === n);
       const ya = pj.personaje.equipo.find((o) => (idCatalogo ? o.id === idCatalogo : normalizar(o.nombre) === n));
@@ -430,6 +434,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
           nombre: idCatalogo ? nombreObjeto(idCatalogo)! : a.nombre,
           cantidad: a.cantidad,
           ...(a.descripcion ? { descripcion: a.descripcion } : {}),
+          ...(a.imagen ? { imagen: a.imagen } : {}),
         });
       ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🎁 ${pj.personaje.nombre} obtiene ${a.cantidad > 1 ? `${a.cantidad} × ` : ''}${a.nombre}.` });
       return `${pj.personaje.nombre} ahora tiene ${a.nombre} (×${(ya?.cantidad ?? a.cantidad)}).`;
@@ -558,12 +563,17 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
 
   h({
     nombre: 'mostrar_imagen',
-    descripcion: 'Muestra a todos una imagen de la biblioteca de la campaña por su id.',
+    descripcion: 'Muestra a todos una imagen de la biblioteca por su id (un mapa, un lugar, un PNJ, un tesoro). Si era secreta, queda revelada.',
     esquema: z.object({ id: z.string().max(40) }),
     aplicar(ctx, a) {
       const img = ctx.imagenes.find((i) => i.id === a.id) ?? falla(ctx.imagenes.length ? `No existe la imagen ${a.id}` : 'La biblioteca está vacía: usa pedir_imagen');
       ctx.estado.escena.imagenId = img!.id;
-      return `Mostrando «${img!.nombre}».`;
+      if (img!.secreta) {
+        ctx.revelar?.(img!.id);
+        img!.secreta = false;
+        ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🖼️ Se revela «${img!.nombre}».` });
+      }
+      return `Mostrando «${img!.nombre}» a todos.`;
     },
   }),
 

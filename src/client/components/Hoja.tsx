@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { urlImagen } from '../api';
 import { CARS, NOMBRE_CAR, HABILIDADES, clasePorId, conjuroPorId, razaPorId, trasfondoPorId } from '../../shared/contenido';
 import { calcular, conSigno, type Personaje } from '../../shared/personaje';
 import { Termino } from './Termino';
 
-export function Retrato({ nombre, color = '#a8a29e', tam = 'md' }: { nombre: string; color?: string; tam?: 'sm' | 'md' | 'lg' }) {
+export function Retrato({ nombre, color = '#a8a29e', tam = 'md', imagen }: { nombre: string; color?: string; tam?: 'sm' | 'md' | 'lg'; imagen?: string }) {
+  const [fallo, setFallo] = useState(false);
   const iniciales = nombre
     .split(/\s+/)
     .filter((w) => /^\p{L}/u.test(w))
@@ -12,6 +14,8 @@ export function Retrato({ nombre, color = '#a8a29e', tam = 'md' }: { nombre: str
     .join('')
     .toUpperCase();
   const t = { sm: 'h-9 w-9 text-sm', md: 'h-12 w-12 text-lg', lg: 'h-16 w-16 text-2xl' }[tam];
+  if (imagen && !fallo)
+    return <img src={urlImagen(imagen, true)} alt="" onError={() => setFallo(true)} className={`shrink-0 rounded-full border-2 object-cover ${t}`} style={{ borderColor: color }} />;
   return (
     <span
       aria-hidden
@@ -68,7 +72,7 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
   return (
     <div className="space-y-4 text-stone-100">
       <header className="flex items-center gap-3">
-        <Retrato nombre={p.nombre || '?'} tam="lg" color="#fbbf24" />
+        <Retrato nombre={p.nombre || '?'} tam="lg" color="#fbbf24" imagen={p.identidad.imagen} />
         <div className="min-w-0">
           <h2 className="truncate font-serif text-2xl text-amber-200">{p.nombre || 'Sin nombre'}</h2>
           <p className="text-sm text-stone-300">

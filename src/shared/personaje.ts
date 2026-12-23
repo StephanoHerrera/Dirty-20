@@ -31,6 +31,7 @@ export const ObjetoInventario = z.object({
   cantidad: z.number().int().min(0).max(9999),
   equipado: z.boolean().optional(),
   descripcion: z.string().max(300).optional(),
+  imagen: z.string().max(40).optional(),
 });
 export type ObjetoInventario = z.infer<typeof ObjetoInventario>;
 

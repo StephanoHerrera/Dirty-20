@@ -1,5 +1,5 @@
 /** Llamadas HTTP al servidor. Lanza Error con el mensaje en español del servidor. */
-export async function api<T = unknown>(ruta: string, cuerpo?: unknown, metodo?: 'PUT' | 'DELETE'): Promise<T> {
+export async function api<T = unknown>(ruta: string, cuerpo?: unknown, metodo?: 'PUT' | 'PATCH' | 'DELETE'): Promise<T> {
   const r = await fetch(ruta, {
     method: metodo ?? (cuerpo === undefined ? 'GET' : 'POST'),
     headers: cuerpo === undefined ? {} : { 'content-type': 'application/json' },
@@ -44,3 +44,25 @@ export function recordarCampana(c: CampanaReciente) {
   const lista = local.leer<CampanaReciente[]>('campanas', []).filter((x) => x.id !== c.id);
   local.guardar('campanas', [c, ...lista].slice(0, 10));
 }
+
+const TIPOS_ACEPTADOS = ['image/png', 'image/jpeg', 'image/webp'];
+
+/** Sube una imagen a la biblioteca. Revisa tipo y tamaño antes de mandarla. */
+export async function subirImagen(campanaId: string, archivo: File | Blob, opciones: { tipo?: string; secreta?: boolean; nombre?: string } = {}) {
+  if (archivo.type && !TIPOS_ACEPTADOS.includes(archivo.type)) throw new Error('Solo se aceptan imágenes PNG, JPG o WebP');
+  if (archivo.size > 8 * 1024 * 1024) throw new Error('La imagen pesa más de 8 MB');
+  const q = new URLSearchParams({ tipo: opciones.tipo ?? 'auto', secreta: opciones.secreta ? '1' : '0', ...(opciones.nombre ? { nombre: opciones.nombre } : {}) });
+  const r = await fetch(`/api/campanas/${campanaId}/imagenes?${q}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/octet-stream' },
+    body: archivo,
+    credentials: 'same-origin',
+  }).catch(() => {
+    throw new Error('No se pudo subir la imagen');
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error ?? 'No se pudo subir la imagen');
+  return datos.imagen as import('../shared/imagenes').Imagen;
+}
+
+export const urlImagen = (id: string, mini = false) => `/api/imagenes/${id}${mini ? '?mini=1' : ''}`;

@@ -88,6 +88,24 @@ const MIGRACIONES: string[] = [
   );
   CREATE INDEX llm_usage_fecha ON llm_usage (creado);
   `,
+  `
+  CREATE TABLE images (
+    id TEXT PRIMARY KEY,
+    campana_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    subida_por TEXT NOT NULL,
+    tipo TEXT NOT NULL,
+    nombre TEXT NOT NULL,
+    descripcion TEXT NOT NULL DEFAULT '',
+    etiquetas_json TEXT NOT NULL DEFAULT '[]',
+    secreta INTEGER NOT NULL DEFAULT 0,
+    estado TEXT NOT NULL DEFAULT 'lista',
+    ancho INTEGER NOT NULL,
+    alto INTEGER NOT NULL,
+    creada TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX images_campana ON images (campana_id);
+  ALTER TABLE campaigns ADD COLUMN fichas_json TEXT NOT NULL DEFAULT '{}';
+  `,
 ];
 
 export function abrirDB(ruta: string): DB {

@@ -191,7 +191,7 @@ export function Asistente({ campanaId }: { campanaId: string }) {
           {paso === 2 && <PasoCaracteristicas p={p} cambiar={cambiar} tiradas={tiradas} setTiradas={setTiradas} />}
           {paso === 3 && <PasoTrasfondo p={p} cambiar={cambiar} />}
           {paso === 4 && <PasoEquipo p={p} cambiar={cambiar} />}
-          {paso === 5 && <PasoIdentidad p={p} cambiar={cambiar} />}
+          {paso === 5 && <PasoIdentidad p={p} cambiar={cambiar} campanaId={campanaId} />}
           {paso === 6 && <PasoResumen p={p} />}
 
           <AvisoError texto={error} />

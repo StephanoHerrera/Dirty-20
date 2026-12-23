@@ -9,6 +9,8 @@ import { ObjetoInventario, calcular } from '../../shared/personaje';
 import type { EstadoSala, JugadorPublico, ResultadoTirada, TipoMensaje } from '../../shared/types';
 import type { MotorDM } from '../dm/motor';
 import * as repo from './repo';
+import * as img from '../imagenes';
+import { Ficha } from '../../shared/imagenes';
 
 export const azarCrypto: Azar = (caras) => randomInt(1, caras + 1);
 
@@ -74,8 +76,19 @@ export class Salas {
       jugadores: this.jugadoresPublicos(campanaId),
       personajes: repo.listarPersonajes(this.db, campanaId),
       mensajes: repo.ultimosMensajes(this.db, campanaId),
+      imagenes: this.imagenesPara(campanaId, jugadorId),
+      fichas: img.leerFichas(this.db, campanaId),
       ...this.juegoPublico(campanaId),
     };
+  }
+
+  private imagenesPara(campanaId: string, jugadorId: string) {
+    return img.listarImagenes(this.db, campanaId).filter((i) => img.visiblePara(i, jugadorId));
+  }
+
+  /** Cada quien recibe solo las imágenes que puede ver (las secretas, solo quien las subió). */
+  async avisarImagenes(campanaId: string) {
+    for (const s of await this.io.in(campanaId).fetchSockets()) s.emit('imagenes', this.imagenesPara(campanaId, s.data.jugadorId));
   }
 
   private juegoPublico(campanaId: string) {
@@ -163,6 +176,18 @@ export class Salas {
         if (d.ooc) return this.publicar(campanaId, { tipo: 'jugador', autorId: jugador.id, autor: jugador.nombre, texto: d.texto, extra: { ooc: true } });
         if (!repo.personajeDe(this.db, campanaId, jugadorId)) throw new Error('Primero crea o elige tu personaje');
         this.motor.accion(campanaId, jugadorId, d.texto);
+      }),
+    );
+
+    socket.on(
+      'mover_ficha',
+      manejar(z.object({ mapa: z.string().max(20), id: z.string().max(30), x: Ficha.shape.x, y: Ficha.shape.y }), (d) => {
+        const mapa = img.obtenerImagen(this.db, d.mapa);
+        if (!mapa || mapa.campanaId !== campanaId) throw new Error('Ese mapa no existe');
+        const fichas = img.leerFichas(this.db, campanaId);
+        fichas[d.mapa] = { ...fichas[d.mapa], [d.id]: { x: d.x, y: d.y } };
+        img.guardarFichas(this.db, campanaId, fichas);
+        socket.broadcast.to(campanaId).emit('ficha', d);
       }),
     );
 

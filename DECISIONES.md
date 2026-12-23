@@ -51,3 +51,17 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Partida rápida**: usa «El Molino de los Susurros» y reparte pregenerados distintos a quien entra, hasta 6.
 - **«Anteriormente…»**: muestra el resumen de la historia (o la última narración si aún no hay resumen) al abrir la campaña, una vez por sesión del navegador.
 - **Salvaciones de muerte**: por ahora, el daño a un personaje que ya está a 0 PG suma un fallo; el flujo completo (tirar al empezar el turno) llega en la Fase 5.
+
+## Fase 4 — Imágenes
+- **Cuatro tipos**: personaje, mapa, objeto y «lugar o criatura» (uno solo, como dice la especificación).
+- **Subida como binario** (`application/octet-stream`), sin formularios multipart: una dependencia menos.
+- **Tipo real por los primeros bytes** (PNG, JPG, WebP); el nombre o el content-type no cuentan. GIF y todo lo demás se rechaza.
+- **Procesado con `sharp`**: WebP a 1600 px máximo (calidad 82), miniatura de 320 px, y una copia de 768 px que solo se manda a la IA para describirla. Los metadatos (EXIF, GPS) se eliminan; antes se endereza la foto según su orientación.
+- **Tope de 8 MB**: el servidor lee hasta 9 MB para poder responder con un mensaje claro; el navegador revisa el tamaño antes de subir.
+- **Descripción por IA una sola vez**, en segundo plano. Si la IA falla o se acabó el presupuesto, la imagen queda lista con el nombre que puso el jugador y sin descripción: nunca bloquea.
+- **Tipo «que lo decida la IA»** por defecto al subir; el jugador corrige nombre, tipo, descripción y etiquetas.
+- **Secretas**: solo las ven quien la subió y el DM (la IA). El anfitrión tampoco, porque no es el DM. Se revelan a mano o cuando el DM las muestra.
+- **El anfitrión puede poner una imagen en la escena** (además del DM), para poder usar un mapa aunque la IA no lo muestre.
+- **Fichas**: cualquiera puede mover cualquier ficha (es una mesa entre amigos). Las posiciones se guardan por mapa, aparte del estado del juego, para que mover fichas no choque con el turno del DM. Con teclado: flechas.
+- **Retrato del personaje**: se sube desde el asistente (paso Identidad) o se elige de la biblioteca. Un retrato de otra campaña (al importar) se descarta.
+- **`dar_objeto` acepta una imagen**, para que una espada subida aparezca como tesoro en el inventario.

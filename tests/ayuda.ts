@@ -1,5 +1,8 @@
 import { io as conectar, type Socket } from 'socket.io-client';
 import type { AddressInfo } from 'node:net';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { abrirDB } from '../src/server/db';
 import { crearApp } from '../src/server/app';
 import type { Config } from '../src/server/config';
@@ -21,7 +24,9 @@ export const config: Config = {
 /** Levanta el servidor real en un puerto libre con base de datos en memoria. */
 export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
   const db = abrirDB(':memory:');
-  const ctx = await crearApp({ config, db, cliente: 'ninguno', azar, proveedor });
+  // Las imágenes de prueba van a una carpeta temporal, nunca a data/.
+  const dataDir = mkdtempSync(join(tmpdir(), 'mesa-prueba-'));
+  const ctx = await crearApp({ config: { ...config, DATA_DIR: dataDir }, db, cliente: 'ninguno', azar, proveedor });
   await ctx.app.listen({ port: 0, host: '127.0.0.1' });
   const url = `http://127.0.0.1:${(ctx.app.server.address() as AddressInfo).port}`;
   const sockets: Socket[] = [];
@@ -33,17 +38,19 @@ export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
       return [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
     }
     async pedir(ruta: string, cuerpo?: unknown, metodo?: string) {
+      const binario = Buffer.isBuffer(cuerpo);
       const r = await fetch(url + ruta, {
         method: metodo ?? (cuerpo === undefined ? 'GET' : 'POST'),
-        headers: { cookie: this.cookie, ...(cuerpo === undefined ? {} : { 'content-type': 'application/json' }) },
-        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+        headers: { cookie: this.cookie, ...(cuerpo === undefined ? {} : { 'content-type': binario ? 'application/octet-stream' : 'application/json' }) },
+        body: cuerpo === undefined ? undefined : binario ? new Uint8Array(cuerpo as Buffer) : JSON.stringify(cuerpo),
       });
+      if (r.headers.get('content-type')?.startsWith('image/')) return { status: r.status, datos: Buffer.from(await r.arrayBuffer()) as unknown as Record<string, any> };
       for (const c of r.headers.getSetCookie()) {
         const [par] = c.split(';');
         const i = par.indexOf('=');
         this.cookies.set(par.slice(0, i), par.slice(i + 1));
       }
-      return { status: r.status, datos: await r.json() };
+      return { status: r.status, datos: (await r.json()) as Record<string, any> };
     }
     sala(campanaId: string) {
       const s = conectar(url, { auth: { campanaId }, extraHeaders: { cookie: this.cookie }, transports: ['websocket'], forceNew: true });
@@ -55,12 +62,14 @@ export async function levantar(azar?: Azar, proveedor = new ProveedorMock()) {
   return {
     ...ctx,
     db,
+    dataDir,
     proveedor,
     url,
     Cliente,
     cerrar: async () => {
       sockets.forEach((s) => s.disconnect());
       await ctx.app.close();
+      rmSync(dataDir, { recursive: true, force: true });
     },
   };
 }

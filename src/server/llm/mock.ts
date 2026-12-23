@@ -42,7 +42,10 @@ const SUGERENCIAS = '\nSUGERENCIAS:\n- Mirar alrededor con cuidado\n- Hablar con
 
 function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const ultimo = p.mensajes.at(-1)!;
-  if (p.json) return { contenido: JSON.stringify({ resumen: 'El grupo sigue su aventura.' }) };
+  if (p.json)
+    return {
+      contenido: JSON.stringify({ nombre: 'Imagen misteriosa', descripcion: 'Una escena en tonos oscuros con detalles difíciles de distinguir.', etiquetas: ['misterio', 'fantasía'], tipo: 'lugar' }),
+    };
   if (!p.herramientas) return { contenido: 'Resumen: el grupo avanza en su aventura, con heridas y alguna pista nueva.' };
 
   // Tras ejecutar herramientas: narra lo que pasó.

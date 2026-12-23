@@ -156,7 +156,8 @@ MONSTRUOS EN JUEGO:
 ${monstruos || '(ninguno)'}
 TIRADAS PENDIENTES: ${e.tiradasPendientes.map((t) => `${t.nombre}: ${t.etiqueta}`).join('; ') || 'ninguna'}
 DIARIO: ${e.diario.map((d) => `(${d.tipo}) ${d.texto}`).join(' | ') || '—'}
-IMÁGENES DISPONIBLES: ${o.imagenes.map((i) => `${i.id} [${i.tipo}] ${i.nombre}: ${i.descripcion}`).join(' | ') || 'ninguna'}
+IMÁGENES DE LA BIBLIOTECA (úsalas con mostrar_imagen o en dar_objeto cuando encajen): ${o.imagenes.map((i) => `${i.id} [${i.tipo}${i.secreta ? ', secreta: revélala solo cuando toque' : ''}] ${i.nombre}: ${i.descripcion}`).join(' | ') || 'ninguna (si una imagen ayudaría, usa pedir_imagen)'}
+Imagen en escena: ${o.estado.escena.imagenId ?? 'ninguna'}
 
 ## HISTORIAL RECIENTE
 ${o.historial.map(lineaMensaje).join('\n') || '(vacío)'}

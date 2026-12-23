@@ -1,6 +1,7 @@
 import type { Caras } from './schemas';
 import type { Personaje } from './personaje';
 import type { EstadoJuego, Gasto, Tono } from './juego';
+import type { Fichas, Imagen } from './imagenes';
 
 export interface ResultadoTirada {
   formula: string; // "1d20+3 con ventaja"
@@ -50,6 +51,8 @@ export interface EstadoSala {
   jugadores: JugadorPublico[];
   personajes: PersonajeEnMesa[];
   mensajes: Mensaje[];
+  imagenes: Imagen[];
+  fichas: Fichas;
   juego: EstadoJuego;
   pausada: boolean;
   gasto: Gasto;
