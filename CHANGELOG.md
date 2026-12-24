@@ -11,6 +11,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Dado que rueda en pantalla para tus tiradas (y para cualquier 20 o 1 natural), con brillo dorado o grieta.
 - Título de capítulo al llegar a un lugar nuevo, y movimiento lento en la imagen de la escena.
 - 🏕️ Sala de espera antes de empezar: quién llegó, con qué personaje, «✅ Estoy listo» y código QR para invitar.
+- ⚠️ Riesgo anunciado: antes de una prueba o salvación, el DM dice qué pasa si fallas, y el servidor se lo recuerda al narrar.
+- ✨ Inspiración: el DM la da por una buena idea o un buen momento; el jugador la gasta para tirar con ventaja.
+- Ventaja y desventaja automáticas por condiciones (envenenado, derribado, invisible, paralizado…), con el porqué a la vista antes y después de tirar.
+- Condiciones que se quitan solas: por rondas, al terminar el combate o al descansar; quien está derribado se levanta en su turno.
+- 🧭 Sesión cero: dificultad (tranquila, donde nadie muere; heroica; letal), qué le gusta al grupo y temas a evitar, anónimos.
 
 ## [1.0.0] - 2026-12-24
 

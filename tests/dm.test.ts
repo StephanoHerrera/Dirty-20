@@ -107,7 +107,7 @@ describe('turnos del DM', () => {
     let nombre = '';
     const m = await mesa((p, n) => {
       if (n === 1) return narrar('Empieza.');
-      if (n === 2) return herramienta('pedir_tirada', { personaje: nombre, tipo: 'prueba', habilidad: 'percepcion', cd: 10, motivo: 'oír' });
+      if (n === 2) return herramienta('pedir_tirada', { personaje: nombre, tipo: 'prueba', habilidad: 'percepcion', cd: 10, motivo: 'oír', riesgo: 'no oye nada' });
       if (n === 3) return narrar('Algo cruje… ¡tira!');
       return narrar(`Resultado narrado: ${(p.mensajes[1].content as string).includes('RESULTADOS DE TIRADAS') ? 'sí' : 'no'}`);
     });

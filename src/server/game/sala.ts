@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { DB } from '../db';
 import { MensajeChat, PeticionTirada } from '../../shared/schemas';
 import { tirar, type Azar } from '../../shared/dice';
-import { CONDICIONES } from '../../shared/juego';
+import { CONDICIONES, DIFICULTADES, ENFOQUES } from '../../shared/juego';
 import { ObjetoInventario, calcular } from '../../shared/personaje';
 import type { EstadoSala, JugadorPublico, ResultadoTirada, TipoMensaje, Votacion } from '../../shared/types';
 import { idCorto } from '../auth';
@@ -313,7 +313,36 @@ export class Salas {
       }),
     );
     socket.on('reintentar', manejar(z.object({}), () => this.motor.reintentar(campanaId)));
-    socket.on('tirar_pendiente', manejar(z.object({ id: z.string().max(40) }), (d) => this.motor.tirarPendiente(campanaId, jugadorId, d.id)));
+    socket.on(
+      'tirar_pendiente',
+      manejar(z.object({ id: z.string().max(40), inspiracion: z.boolean().default(false) }), (d) => this.motor.tirarPendiente(campanaId, jugadorId, d.id, d.inspiracion)),
+    );
+
+    // Sesión cero: dificultad y enfoque los decide el anfitrión; temas a evitar los agrega cualquiera, sin nombre.
+    socket.on(
+      'sesion_cero',
+      manejar(
+        z.object({
+          dificultad: z.enum(DIFICULTADES).optional(),
+          enfoque: z.array(z.enum(ENFOQUES)).max(4).optional(),
+          agregarEvitar: z.string().trim().min(1, 'Escribe el tema').max(60).optional(),
+          quitarEvitar: z.number().int().min(0).max(19).optional(),
+        }),
+        (d) => {
+          const esAnfitrion = repo.obtenerCampana(this.db, campanaId)?.anfitrion_id === jugadorId;
+          if ((d.dificultad || d.enfoque || d.quitarEvitar !== undefined) && !esAnfitrion) throw new Error('Eso lo decide el anfitrión');
+          if (d.agregarEvitar && repo.leerEstado(this.db, campanaId).sesionCero.evitar.length >= 20) throw new Error('Ya hay 20 temas: quita alguno');
+          this.motor.ajustarSesionCero(campanaId, (s) => {
+            if (d.dificultad) s.dificultad = d.dificultad;
+            if (d.enfoque) s.enfoque = [...new Set(d.enfoque)];
+            if (d.agregarEvitar && !s.evitar.some((x) => x.toLowerCase() === d.agregarEvitar!.toLowerCase())) s.evitar.push(d.agregarEvitar);
+            if (d.quitarEvitar !== undefined) s.evitar.splice(d.quitarEvitar, 1);
+          });
+          if (d.dificultad) this.sistema(campanaId, `🧭 Dificultad de la mesa: ${d.dificultad}.`);
+          if (d.agregarEvitar) this.sistema(campanaId, '🛡️ Alguien agregó un tema a evitar. El DM lo respetará.');
+        },
+      ),
+    );
 
     // Tiro libre (no lo pidió el DM).
     socket.on(
@@ -346,7 +375,7 @@ export class Salas {
           if (!fila) throw new Error('Ese personaje no existe');
           const p = fila.personaje;
           const max = calcular(p).pvMax;
-          p.estado ??= { pv: max, pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {} };
+          p.estado ??= { pv: max, pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false };
           if (d.pv !== undefined) p.estado.pv = Math.min(max, d.pv);
           if (d.pvTemp !== undefined) p.estado.pvTemp = d.pvTemp;
           if (d.condiciones) p.estado.condiciones = d.condiciones;

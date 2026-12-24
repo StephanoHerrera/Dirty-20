@@ -111,7 +111,7 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
       if (monstruo) return { contenido: '', llamadas: [llamada('pedir_tirada', { personaje: a.personaje, tipo: 'ataque', objetivo: monstruo, motivo: 'ataque' })] };
     }
     if (/busc|investig|examin|revis/i.test(a.texto))
-      return { contenido: '', llamadas: [llamada('pedir_tirada', { personaje: a.personaje, tipo: 'prueba', habilidad: 'investigacion', cd: 12, motivo: 'buscar pistas' })] };
+      return { contenido: '', llamadas: [llamada('pedir_tirada', { personaje: a.personaje, tipo: 'prueba', habilidad: 'investigacion', cd: 12, motivo: 'buscar pistas', riesgo: 'pierden tiempo y algo se complica' })] };
     if (/descans/i.test(a.texto)) return { contenido: '', llamadas: [llamada('descansar', { tipo: 'corto' })] };
   }
   const quien = acciones.map((a) => a.personaje).join(', ') || 'el grupo';

@@ -17,6 +17,8 @@ export interface ResultadoTirada {
   pedidaPorDm: boolean;
   cd?: number;
   exito?: boolean;
+  /** Por qué se tiró con ventaja o desventaja: «desventaja: 🤢 envenenado». */
+  razon?: string;
 }
 
 export type TipoMensaje = 'jugador' | 'narracion' | 'tirada' | 'sistema';

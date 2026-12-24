@@ -1,7 +1,7 @@
 import { HABILIDADES, NOMBRE_CAR, CARS, clasePorId, conjuroPorId, razaPorId } from '../../shared/contenido';
 import { MONSTRUOS, monstruoPorId } from '../../shared/monstruos';
 import { calcular, conSigno, recursoUsado, recursosMaximos, NOMBRE_RECURSO } from '../../shared/personaje';
-import type { EstadoJuego, Tono } from '../../shared/juego';
+import type { EstadoJuego, SesionCero, Tono } from '../../shared/juego';
 import type { Mensaje } from '../../shared/types';
 import type { FilaPersonaje, Jugador } from '../game/repo';
 import type { ImagenParaDM } from './herramientas';
@@ -49,6 +49,10 @@ REGLA DE ORO: TÚ NARRAS, EL SERVIDOR MANDA
 - Cuando el grupo encuentre o compre algo: dar_objeto / dar_oro. Cuando gaste algo: quitar_objeto.
 - Usa los números del ESTADO tal como vienen. Si una herramienta devuelve ERROR, corrige la llamada; si no puedes, sigue narrando sin ella.
 - Si en la ENTRADA vienen RESULTADOS DE TIRADAS, nárralos con fidelidad: éxito o fallo y el daño exacto que indica el servidor.
+- RIESGO ANUNCIADO: antes de una prueba o salvación, di en tu narración qué está en juego («Si fallas, caes al río») y ponlo en "riesgo" de pedir_tirada. Si fallan, cumple ese riesgo; no inventes un castigo peor. Así cualquiera puede intentar locuras sabiendo el precio.
+- Ventaja y desventaja por condiciones (envenenado, derribado, invisible…) las aplica el servidor solo: no las pidas tú por eso. Pide ventaja o desventaja solo por la situación (posición, ayuda, una buena idea).
+- Cuando pongas una condición que dura un tiempo conocido, dale duración ("rondas": 1 minuto = 10, o "hasta"): el servidor la quitará sola.
+- ✨ INSPIRACIÓN: cuando alguien tenga una idea creativa, interprete muy bien a su personaje o haga reír a la mesa, dale dar_inspiracion y dile por qué. Más o menos una por jugador por sesión.
 
 COMBATE
 - iniciar_combate usando los ids del catálogo. El servidor tira la iniciativa de todos.
@@ -92,7 +96,7 @@ function lineaPersonaje(pj: FilaPersonaje, jugador: Jugador | undefined, turnosS
     .map((r) => `${NOMBRE_RECURSO[r]} ${max[r] - recursoUsado(p, r)}/${max[r]}`)
     .join(', ');
   const lineas = [
-    `[pj ${p.nombre}] jugador ${jugador?.nombre ?? '?'}${jugador?.ausente ? ' (AUSENTE)' : ''} · ${sub?.nombre ?? raza?.nombre} ${clasePorId.get(p.clase)?.nombre} ${p.nivel} · PV ${e?.pv ?? h.pvMax}/${h.pvMax}${e?.pvTemp ? ` (+${e.pvTemp} temp.)` : ''} · CA ${h.ca} · condiciones: ${e?.condiciones.join(', ') || '—'} · turnos sin actuar: ${turnosSinActuar}`,
+    `[pj ${p.nombre}] jugador ${jugador?.nombre ?? '?'}${jugador?.ausente ? ' (AUSENTE)' : ''} · ${sub?.nombre ?? raza?.nombre} ${clasePorId.get(p.clase)?.nombre} ${p.nivel} · PV ${e?.pv ?? h.pvMax}/${h.pvMax}${e?.pvTemp ? ` (+${e.pvTemp} temp.)` : ''} · CA ${h.ca} · condiciones: ${e?.condiciones.join(', ') || '—'} · turnos sin actuar: ${turnosSinActuar}${e?.inspirado ? ' · ✨ tiene inspiración' : ''}`,
     `  Características: ${CARS.map((c) => `${c.toUpperCase()} ${h.puntuaciones[c]} (${conSigno(h.mods[c])})`).join(', ')}. Salvaciones competentes: ${CARS.filter((c) => h.salvaciones[c].competente).map((c) => NOMBRE_CAR[c]).join(', ')}`,
     `  Habilidades: ${destacadas || '—'} · Percepción pasiva ${h.percepcionPasiva}`,
     `  Ataques: ${h.ataques.map((a) => `${a.id} (${conSigno(a.bono)}, ${a.dano} ${a.tipoDano})`).join('; ') || '—'}`,
@@ -124,6 +128,25 @@ function lineaMensaje(m: Mensaje): string {
   if (m.tipo === 'tirada') return m.tirada && !m.tirada.pedidaPorDm && m.autorId ? `[Tiro libre de ${m.autor}, no es una tirada pedida] ${m.texto}` : `[Tirada] ${m.texto}`;
   if (m.tipo === 'sistema') return `[Mesa] ${m.texto}`;
   return `[${limpiar(m.autor)}${m.personaje ? ` como ${limpiar(m.personaje)}` : ''}] ${limpiar(m.texto)}${m.accion ? notaDado(m.texto) : ''}`;
+}
+
+const DIFICULTAD: Record<SesionCero['dificultad'], string> = {
+  tranquila: 'TRANQUILA: nadie muere (el servidor lo garantiza: a 0 PG quedan a salvo). Enemigos poco agresivos, más salidas por el diálogo y CD bajas (10 a 13).',
+  heroica: 'HEROICA: riesgo real pero justo, CD normales. Morir es posible pero raro: avisa antes de un peligro mortal.',
+  letal: 'LETAL: los enemigos pelean con inteligencia y rematan si tiene sentido; las malas decisiones cuestan caro. CD normales o altas.',
+};
+const ENFOQUE: Record<string, string> = { combate: 'combates', misterio: 'misterios y pistas', charla: 'conversar e interpretar', exploracion: 'explorar lugares' };
+
+function acuerdos(s: SesionCero): string {
+  return [
+    `Dificultad: ${DIFICULTAD[s.dificultad]}`,
+    s.enfoque.length ? `Al grupo le gustan sobre todo: ${s.enfoque.map((x) => ENFOQUE[x]).join(', ')}. Dale más de eso.` : '',
+    s.evitar.length
+      ? `TEMAS PROHIBIDOS (nunca los incluyas, ni de forma indirecta; si la aventura los trae, cámbialos con naturalidad y sin mencionarlo): ${s.evitar.map(limpiar).join('; ')}.`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 export type Entrada = { tipo: 'inicio' } | { tipo: 'acciones' } | { tipo: 'resultados' } | { tipo: 'continuar' };
@@ -158,7 +181,10 @@ export function promptTurno(o: {
       e.resultados.length ? `\nRESULTADOS DE TIRADAS:\n${e.resultados.join('\n')}` : ''
     }`;
 
-  return `## RESUMEN DE LA HISTORIA HASTA AHORA
+  return `## ACUERDOS DE LA MESA (sesión cero: respétalos siempre)
+${acuerdos(e.sesionCero)}
+
+## RESUMEN DE LA HISTORIA HASTA AHORA
 ${o.resumen || '(la historia apenas comienza)'}
 
 ## ESTADO ACTUAL
@@ -168,7 +194,8 @@ GRUPO:
 ${o.personajes.map((p) => lineaPersonaje(p, o.jugadores.find((j) => j.id === p.jugadorId), e.turnos - (e.ultimaAccion[p.jugadorId] ?? 0))).join('\n') || '(sin personajes)'}
 MONSTRUOS EN JUEGO:
 ${monstruos || '(ninguno)'}
-TIRADAS PENDIENTES: ${e.tiradasPendientes.map((t) => `${t.nombre}: ${t.etiqueta}`).join('; ') || 'ninguna'}
+TIRADAS PENDIENTES: ${e.tiradasPendientes.map((t) => `${t.nombre}: ${t.etiqueta}${t.riesgo ? ` (si falla: ${t.riesgo})` : ''}`).join('; ') || 'ninguna'}
+CONDICIONES CON DURACIÓN: ${e.duraciones.map((d) => `${d.nombre} ${d.condicion} (${d.rondas ? `quedan ${d.rondas} rondas` : d.hasta})`).join('; ') || 'ninguna'}
 DIARIO: ${e.diario.map((d) => `(${d.tipo}) ${d.texto}`).join(' | ') || '—'}
 IMÁGENES DE LA BIBLIOTECA (úsalas con mostrar_imagen o en dar_objeto cuando encajen): ${o.imagenes.map((i) => `${i.id} [${i.tipo}${i.secreta ? ', secreta: revélala solo cuando toque' : ''}] ${i.nombre}: ${i.descripcion}`).join(' | ') || 'ninguna (si una imagen ayudaría, usa pedir_imagen)'}
 Imagen en escena: ${o.estado.escena.imagenId ?? 'ninguna'}

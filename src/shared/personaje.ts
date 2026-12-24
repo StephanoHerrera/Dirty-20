@@ -45,6 +45,8 @@ export const EstadoPersonaje = z.object({
   dadosGolpeUsados: z.number().int().min(0).max(20).default(0),
   salvacionesMuerte: z.object({ exitos: z.number().int().min(0).max(3), fallos: z.number().int().min(0).max(3) }).default({ exitos: 0, fallos: 0 }),
   recursos: z.record(z.string().max(30), z.number().int().min(0).max(99)).default({}),
+  /** ✨ Inspiración que da el DM por una buena idea: se gasta para tirar con ventaja. */
+  inspirado: z.boolean().default(false),
 });
 export type EstadoPersonaje = z.infer<typeof EstadoPersonaje>;
 

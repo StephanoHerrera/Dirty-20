@@ -3,6 +3,8 @@ import type { EstadoSala, Votacion } from '../../shared/types';
 import type { PeticionTirada } from '../../shared/schemas';
 import { CARAS } from '../../shared/schemas';
 import { conSigno } from '../../shared/personaje';
+import { combinarModo, influencias, type Modo, type TipoTirada } from '../../shared/condiciones';
+import type { TiradaPendiente } from '../../shared/juego';
 import { local } from '../api';
 import { Boton } from '../ui';
 import type { Respuesta } from '../useSala';
@@ -23,7 +25,7 @@ interface Props {
   esAnfitrion: boolean;
   tengoPersonaje: boolean;
   accion: (texto: string, ooc?: boolean) => Promise<Respuesta>;
-  tirarPendiente: (id: string) => Promise<Respuesta>;
+  tirarPendiente: (id: string, inspiracion?: boolean) => Promise<Respuesta>;
   forzar: () => Promise<Respuesta>;
   reintentar: () => Promise<Respuesta>;
   iniciar: () => Promise<Respuesta>;
@@ -167,11 +169,19 @@ export function BarraAcciones({
 
       {/* Tiradas pedidas por el DM */}
       {misTiradas.map((t) => (
-        <Boton key={t.id} className="w-full py-3 text-xl" disabled={ocupado} onClick={() => ejecutar(() => tirarPendiente(t.id))}>
-          🎲 {t.etiqueta} ({conSigno(t.bono)}){t.modo !== 'normal' ? ` con ${t.modo}` : ''}
-        </Boton>
+        <TiradaPedida key={t.id} t={t} estado={estado} ocupado={ocupado} tirar={(insp) => ejecutar(() => tirarPendiente(t.id, insp))} />
       ))}
-      {otrasTiradas.length > 0 && <p className="text-sm text-stone-300">⏳ Esperando tirada: {otrasTiradas.map((t) => `${t.nombre} (${t.etiqueta.replace('Tira ', '')})`).join(', ')}</p>}
+      {otrasTiradas.length > 0 && (
+        <div className="space-y-0.5 text-sm text-stone-300">
+          {otrasTiradas.map((t) => (
+            <p key={t.id}>
+              ⏳ Esperando a {t.nombre}: {t.etiqueta.replace('Tira ', '')}
+              {t.cd ? `, CD ${t.cd}` : ''}
+              {t.riesgo && <span className="text-amber-200"> · ⚠️ si falla: {t.riesgo}</span>}
+            </p>
+          ))}
+        </div>
+      )}
 
       {/* Sugerencias del DM: una sola fila que se desliza */}
       {j.iniciada && (j.sugerencias.length > 0 || tengoPersonaje) && (
@@ -297,6 +307,41 @@ export function BarraAcciones({
         <p role="alert" className="text-sm text-red-300">
           ⚠️ {error}
         </p>
+      )}
+    </div>
+  );
+}
+
+/** Modo con el que se tirará, igual que lo calcula el servidor (condiciones propias y del objetivo). */
+export function modoPrevisto(estado: EstadoSala, t: TiradaPendiente, inspiracion: boolean) {
+  const pj = estado.personajes.find((p) => p.id === t.personajeId)?.personaje;
+  const objetivo = t.objetivo ? (estado.juego.monstruos.find((m) => m.id === t.objetivo)?.condiciones ?? []) : [];
+  const inf = influencias(t.tipo as TipoTirada, pj?.estado?.condiciones ?? [], objetivo, t.caracteristica);
+  if (inspiracion) inf.ventaja.push('✨ inspiración');
+  return { ...combinarModo(t.modo as Modo, inf), fallaSola: inf.fallaSola };
+}
+
+/** La tirada que pidió el DM: qué se arriesga, con qué ventaja o desventaja, y la opción de gastar inspiración. */
+function TiradaPedida({ t, estado, ocupado, tirar }: { t: TiradaPendiente; estado: EstadoSala; ocupado: boolean; tirar: (inspiracion: boolean) => void }) {
+  const [usar, setUsar] = useState(false);
+  const inspirado = !!estado.personajes.find((p) => p.id === t.personajeId)?.personaje.estado?.inspirado;
+  const { modo, razon, fallaSola } = modoPrevisto(estado, t, usar && inspirado);
+  return (
+    <div className="space-y-1.5 rounded-lg border border-amber-500/70 bg-amber-950/30 p-2">
+      <Boton className="w-full py-3 text-xl" disabled={ocupado} onClick={() => tirar(usar && inspirado)}>
+        🎲 {t.etiqueta} ({conSigno(t.bono)}){modo !== 'normal' ? ` con ${modo}` : ''}
+      </Boton>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        {t.cd !== undefined && <span className="text-stone-300">🎯 CD {t.cd}</span>}
+        {t.riesgo && <span className="text-amber-100">⚠️ Si fallas: {t.riesgo}</span>}
+        {razon && <span className="text-sky-200">ℹ️ {razon}</span>}
+        {fallaSola && <span className="text-red-300">✖️ Fallas sola: estás {fallaSola}</span>}
+      </div>
+      {inspirado && (
+        <label className="flex items-center gap-2 text-sm text-amber-200">
+          <input type="checkbox" className="accent-amber-400" checked={usar} onChange={(e) => setUsar(e.target.checked)} />
+          ✨ Gastar mi inspiración para tirar con ventaja
+        </label>
       )}
     </div>
   );

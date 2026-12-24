@@ -319,7 +319,7 @@ function Sala({ campanaId }: { campanaId: string }) {
               />
             )}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-              {!estado.juego.iniciada && <SalaEspera estado={estado} enlace={enlace} marcarListo={(v) => void sala.marcarListo(v)} />}
+              {!estado.juego.iniciada && <SalaEspera estado={estado} enlace={enlace} marcarListo={(v) => void sala.marcarListo(v)} ajustarSesion={sala.ajustarSesion} />}
               <Chat
                 mensajes={estado.mensajes}
                 jugadores={estado.jugadores}

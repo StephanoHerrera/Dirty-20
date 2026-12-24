@@ -126,6 +126,7 @@ function TarjetaTirada({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo:
           )}
         </div>
       )}
+      {t.razon && <div className="text-xs text-sky-200">ℹ️ {t.razon}</div>}
       {dano && <div className="mt-0.5 text-sm text-stone-300">🩸 {dano}</div>}
       {especial === 'veinte' && !(esAtaque && t.exito) && <div className="text-sm font-semibold text-amber-300">✨ ¡20 natural!</div>}
       {especial === 'uno' && <div className="text-sm font-semibold text-red-300">💀 1 natural… algo sale muy mal</div>}

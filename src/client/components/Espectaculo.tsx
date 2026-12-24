@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import type { EstadoSala, ResultadoTirada } from '../../shared/types';
+import { DIFICULTADES, ENFOQUES } from '../../shared/juego';
 import { clasePorId } from '../../shared/contenido';
 import { pocoMovimiento } from '../efectos';
 import { Boton } from '../ui';
@@ -106,7 +107,17 @@ export function CodigoQR({ texto, tam = 148 }: { texto: string; tam?: number }) 
  * Antes de empezar: quién llegó, con qué personaje y si ya está listo. El anfitrión ve el código QR
  * para que quien esté al lado entre escaneándolo.
  */
-export function SalaEspera({ estado, enlace, marcarListo }: { estado: EstadoSala; enlace: string | null; marcarListo: (v: boolean) => void }) {
+export function SalaEspera({
+  estado,
+  enlace,
+  marcarListo,
+  ajustarSesion,
+}: {
+  estado: EstadoSala;
+  enlace: string | null;
+  marcarListo: (v: boolean) => void;
+  ajustarSesion?: (datos: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
+}) {
   const [verQR, setVerQR] = useState(false);
   const yo = estado.jugadores.find((j) => j.id === estado.yo);
   const presentes = estado.jugadores.filter((j) => j.conectado && !j.ausente);
@@ -143,6 +154,7 @@ export function SalaEspera({ estado, enlace, marcarListo }: { estado: EstadoSala
           );
         })}
       </ul>
+      {ajustarSesion && <SesionCeroPanel estado={estado} ajustar={ajustarSesion} />}
       {enlace && (
         <div className="mt-2">
           <button className="text-sm text-amber-300 underline" onClick={() => setVerQR((x) => !x)} aria-expanded={verQR}>
@@ -157,5 +169,128 @@ export function SalaEspera({ estado, enlace, marcarListo }: { estado: EstadoSala
         </div>
       )}
     </section>
+  );
+}
+
+/* ---------- Sesión cero ---------- */
+
+const DIFICULTAD: Record<(typeof DIFICULTADES)[number], [string, string]> = {
+  tranquila: ['🌱 Tranquila', 'Nadie muere. Ideal para quien empieza.'],
+  heroica: ['⚔️ Heroica', 'Riesgo real pero justo.'],
+  letal: ['💀 Letal', 'Los enemigos no perdonan.'],
+};
+const ENFOQUE: Record<(typeof ENFOQUES)[number], string> = { combate: '⚔️ Combate', misterio: '🔍 Misterio', charla: '💬 Charla', exploracion: '🧭 Exploración' };
+const SUGERENCIAS_EVITAR = ['Arañas', 'Violencia muy gráfica', 'Daño a niños', 'Daño a animales', 'Terror intenso', 'Temas sexuales'];
+
+/**
+ * Lo que acuerda el grupo antes de jugar. La dificultad y el enfoque los elige el anfitrión;
+ * cualquiera agrega temas a evitar y nadie sabe quién fue.
+ */
+export function SesionCeroPanel({ estado, ajustar }: { estado: EstadoSala; ajustar: (datos: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }> }) {
+  const s = estado.juego.sesionCero;
+  const esAnfitrion = estado.campana.anfitrionId === estado.yo;
+  const [tema, setTema] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const pedir = async (datos: Record<string, unknown>) => {
+    const r = await ajustar(datos);
+    setError(r.ok ? null : (r.error ?? 'No se pudo guardar'));
+    return r.ok;
+  };
+  const agregar = async (t: string) => {
+    if (t.trim() && (await pedir({ agregarEvitar: t.trim() }))) setTema('');
+  };
+  return (
+    <div className="mt-3 space-y-3 border-t border-amber-800/40 pt-3" aria-label="Sesión cero">
+      <h3 className="font-serif text-base text-amber-200">🧭 Antes de empezar, pónganse de acuerdo</h3>
+
+      <fieldset>
+        <legend className="mb-1 text-sm text-stone-300">Dificultad {!esAnfitrion && <span className="text-xs text-stone-400">(la elige el anfitrión)</span>}</legend>
+        <div className="grid gap-1.5 sm:grid-cols-3">
+          {DIFICULTADES.map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={!esAnfitrion}
+              aria-pressed={s.dificultad === d}
+              onClick={() => void pedir({ dificultad: d })}
+              className={`rounded-lg border px-2 py-1.5 text-left text-sm ${s.dificultad === d ? 'border-amber-400 bg-amber-950/50 text-amber-50' : 'border-stone-700 bg-stone-900/70 text-stone-300'} ${esAnfitrion ? 'hover:border-amber-300' : 'cursor-default'}`}
+            >
+              <strong className="block">{DIFICULTAD[d][0]}</strong>
+              <span className="text-xs text-stone-400">{DIFICULTAD[d][1]}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-1 text-sm text-stone-300">¿Qué les gusta más? {!esAnfitrion && <span className="text-xs text-stone-400">(lo elige el anfitrión)</span>}</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {ENFOQUES.map((e) => {
+            const activo = s.enfoque.includes(e);
+            return (
+              <button
+                key={e}
+                type="button"
+                disabled={!esAnfitrion}
+                aria-pressed={activo}
+                onClick={() => void pedir({ enfoque: activo ? s.enfoque.filter((x) => x !== e) : [...s.enfoque, e] })}
+                className={`rounded-full border px-3 py-1 text-sm ${activo ? 'border-amber-400 bg-amber-950/50 text-amber-50' : 'border-stone-700 text-stone-300'} ${esAnfitrion ? 'hover:border-amber-300' : 'cursor-default'}`}
+              >
+                {ENFOQUE[e]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div>
+        <p className="mb-1 text-sm text-stone-300">🛡️ Temas a evitar <span className="text-xs text-stone-400">(anónimo: nadie sabe quién los puso, y el DM los respeta)</span></p>
+        {s.evitar.length > 0 && (
+          <ul className="mb-1.5 flex flex-wrap gap-1.5">
+            {s.evitar.map((t, i) => (
+              <li key={t} className="flex items-center gap-1 rounded-full bg-red-950/50 px-2.5 py-0.5 text-sm text-red-100">
+                🚫 {t}
+                {esAnfitrion && (
+                  <button type="button" onClick={() => void pedir({ quitarEvitar: i })} className="text-red-300 hover:text-red-100" aria-label={`Quitar ${t}`}>
+                    ✕
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <form
+          className="flex gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void agregar(tema);
+          }}
+        >
+          <input
+            value={tema}
+            onChange={(e) => setTema(e.target.value)}
+            maxLength={60}
+            placeholder="Algo que prefieran no ver en la historia…"
+            aria-label="Tema a evitar"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3 text-sm"
+          />
+          <Boton type="submit" variante="secundario" className="py-1 text-sm" disabled={!tema.trim()}>
+            Agregar
+          </Boton>
+        </form>
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {SUGERENCIAS_EVITAR.filter((x) => !s.evitar.some((y) => y.toLowerCase() === x.toLowerCase())).map((x) => (
+            <button key={x} type="button" onClick={() => void agregar(x)} className="rounded-full border border-stone-700 px-2 py-0.5 text-xs text-stone-400 hover:border-stone-500 hover:text-stone-200">
+              + {x}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-red-300">
+          ⚠️ {error}
+        </p>
+      )}
+    </div>
   );
 }

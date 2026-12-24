@@ -105,6 +105,11 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
           <p className="text-sm text-stone-300">
             {[sub?.nombre ?? raza?.nombre, clase && `${clase.nombre} nivel ${p.nivel}`, trasfondo?.nombre].filter(Boolean).join(' · ') || 'Elige raza y clase'}
           </p>
+          {p.estado?.inspirado && (
+            <p className="mt-1 inline-block rounded-full border border-amber-400/70 bg-amber-950/40 px-2 py-0.5 text-xs text-amber-200">
+              ✨ Tienes inspiración: úsala en una tirada del DM para tener ventaja
+            </p>
+          )}
         </div>
       </header>
 

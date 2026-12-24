@@ -80,3 +80,48 @@ describe('mesa más viva', () => {
     }
   });
 });
+
+describe('mecánicas en pantalla', async () => {
+  const { BarraAcciones } = await import('../src/client/components/BarraAcciones');
+  const { SesionCeroPanel } = await import('../src/client/components/Espectaculo');
+  const ok = async () => ({ ok: true as const });
+  const base = (juego: object, estadoPj: object = {}): EstadoSala => ({
+    campana: { id: 'c', nombre: 'P', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
+    yo: 'j0',
+    jugadores: [{ id: 'j0', nombre: 'Ana', color: '#f00', anfitrion: true, ausente: false, conectado: true, listo: false }],
+    personajes: [{ id: 'p0', jugadorId: 'j0', personaje: { ...p, estado: { pv: 10, pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false, ...estadoPj } } }],
+    mensajes: [],
+    imagenes: [],
+    fichas: {},
+    juego: EstadoJuego.parse({ iniciada: true, ...juego }),
+    pausada: false,
+    gasto: { campana: 0, mes: 0, tope: 3 },
+    votacion: null,
+  });
+  const tirada = { id: 't1', personajeId: 'p0', jugadorId: 'j0', nombre: 'Breña', tipo: 'prueba', habilidad: 'atletismo', modo: 'normal', motivo: 'x', etiqueta: 'Tira Atletismo', bono: 5, cd: 15, riesgo: 'cae al río' };
+  const barra = (e: EstadoSala) => limpio(renderToString(<BarraAcciones estado={e} esAnfitrion tengoPersonaje accion={ok} tirarPendiente={ok} forzar={ok} reintentar={ok} iniciar={ok} />));
+
+  it('la tirada pedida dice qué se arriesga, avisa la desventaja y ofrece gastar inspiración', () => {
+    const normal = barra(base({ tiradasPendientes: [tirada] }));
+    expect(normal).toContain('Si fallas: cae al río');
+    expect(normal).toContain('CD 15');
+    expect(normal).not.toContain('Gastar mi inspiración');
+    const envenenada = barra(base({ tiradasPendientes: [tirada] }, { condiciones: ['envenenado'], inspirado: true }));
+    expect(envenenada).toContain('con desventaja');
+    expect(envenenada).toContain('desventaja: 🤢 envenenado');
+    expect(envenenada).toContain('Gastar mi inspiración');
+  });
+
+  it('sesión cero: el anfitrión elige; los demás solo ven y agregan temas', () => {
+    const e = base({ iniciada: false, sesionCero: { dificultad: 'tranquila', enfoque: ['misterio'], evitar: ['Arañas'] } });
+    const host = limpio(renderToString(<SesionCeroPanel estado={e} ajustar={ok} />));
+    expect(host).toContain('🌱 Tranquila');
+    expect(host).toContain('🚫 Arañas');
+    expect(host).toContain('Quitar Arañas');
+    expect(host).not.toContain('+ Arañas');
+    const otro = limpio(renderToString(<SesionCeroPanel estado={{ ...e, yo: 'j1' }} ajustar={ok} />));
+    expect(otro).toContain('la elige el anfitrión');
+    expect(otro).not.toContain('Quitar Arañas');
+    expect(otro).toContain('Tema a evitar');
+  });
+});

@@ -50,6 +50,8 @@ export const TiradaPendiente = z.object({
   motivo: z.string(),
   etiqueta: z.string(), // "Tira Percepción"
   bono: z.number().int(),
+  /** Lo que se arriesga si falla, anunciado antes de tirar: «caes al río». */
+  riesgo: z.string().optional(),
 });
 export type TiradaPendiente = z.infer<typeof TiradaPendiente>;
 
@@ -59,6 +61,26 @@ export const EntradaCombate = z.object({
   nombre: z.string(),
   iniciativa: z.number().int(),
 });
+
+export const Duracion = z.object({
+  objetivo: z.string(), // id de personaje o de monstruo
+  nombre: z.string(),
+  condicion: z.string(),
+  /** Rondas que faltan (1 minuto = 10). Fuera de combate, cada turno del DM cuenta como 10. */
+  rondas: z.number().int().min(1).optional(),
+  hasta: z.enum(['fin_combate', 'descanso_corto', 'descanso_largo']).optional(),
+});
+export type Duracion = z.infer<typeof Duracion>;
+
+export const DIFICULTADES = ['tranquila', 'heroica', 'letal'] as const;
+export const ENFOQUES = ['combate', 'misterio', 'charla', 'exploracion'] as const;
+export const SesionCero = z.object({
+  dificultad: z.enum(DIFICULTADES).default('heroica'),
+  enfoque: z.array(z.enum(ENFOQUES)).max(4).default([]),
+  /** Temas que el grupo no quiere en la historia (anónimos). */
+  evitar: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
+});
+export type SesionCero = z.infer<typeof SesionCero>;
 
 export const EstadoJuego = z.object({
   // imagenId: lo que se muestra ahora; fondoId: imagen fija del lugar, de fondo detrás del chat.
@@ -83,6 +105,10 @@ export const EstadoJuego = z.object({
   ultimaAccion: z.record(z.string(), z.number().int()).default({}), // jugadorId → nº de turno en que actuó
   siguienteMonstruo: z.number().int().default(1),
   rapida: z.boolean().default(false),
+  /** Condiciones con duración: se quitan solas al pasar las rondas o al descansar. */
+  duraciones: z.array(Duracion).default([]),
+  /** Lo que acordó el grupo antes de jugar. */
+  sesionCero: SesionCero.default({ dificultad: 'heroica', enfoque: [], evitar: [] }),
 });
 export type EstadoJuego = z.infer<typeof EstadoJuego>;
 

@@ -114,3 +114,11 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Tirar desde la hoja** usa el tiro libre con etiqueta: no resuelve nada en la historia (las tiradas que cuentan las pide el DM), así no se abre la puerta a dados «a conveniencia».
 - **Dado animado** en SVG y CSS, sin biblioteca 3D: pesa nada y funciona en cualquier celular. Solo para tus tiradas y los 20/1 naturales de cualquiera, para no saturar. Respeta «reducir movimiento».
 - **Sala de espera** con «Estoy listo» en memoria (no hace falta guardarlo). **QR** con `qrcode-generator` (MIT, sin dependencias): hacer un codificador QR propio no valía la pena.
+
+## Reglas automáticas con libertad (pedido del dueño)
+
+- **Riesgo anunciado obligatorio** en pruebas y salvaciones (`riesgo` en `pedir_tirada`): sin él, la herramienta devuelve error para que la IA lo corrija. En ataques no hace falta (el riesgo es obvio). Si fallan, el resultado le recuerda a la IA el riesgo para que no invente un castigo peor.
+- **Ventaja/desventaja por condiciones** con reglas del SRD simplificadas para zonas: «derribado» siempre da ventaja a quien ataca (no se distingue cuerpo a cuerpo de distancia). Paralizado, aturdido, inconsciente y petrificado fallan solas las salvaciones de Fuerza y Destreza. La misma función calcula el modo en el servidor y lo muestra en la pantalla antes de tirar.
+- **Inspiración** como sí/no por personaje (como en el SRD), solo para tiradas que pide el DM. Se llama «inspiración» a secas para no confundirla con la Inspiración bárdica.
+- **Duraciones** en el estado del juego, no en cada personaje. Fuera de combate, cada turno del DM cuenta como 10 rondas (un minuto, aprox.). Un descanso vence todo lo que dure rondas.
+- **Sesión cero** en el estado del juego: dificultad y enfoque solo los cambia el anfitrión; temas a evitar los agrega cualquiera y el aviso a la mesa no dice quién. En «tranquila», el tercer fallo de muerte deja al personaje estable en vez de muerto (lo hace el servidor, no la IA).

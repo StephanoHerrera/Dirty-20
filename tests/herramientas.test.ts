@@ -160,7 +160,7 @@ describe('combate y tiradas', () => {
   it('pedir_tirada crea el botón con el bono correcto y el servidor resuelve contra la CD', () => {
     const c = ctx([12]);
     expect(() => run(c, 'pedir_tirada', { personaje: 'Tobi', tipo: 'prueba', habilidad: 'sigilo', motivo: 'x' })).toThrow('CD');
-    run(c, 'pedir_tirada', { personaje: 'Tobi', tipo: 'prueba', habilidad: 'percepcion', cd: 15, motivo: 'escuchar' });
+    run(c, 'pedir_tirada', { personaje: 'Tobi', tipo: 'prueba', habilidad: 'percepcion', cd: 15, motivo: 'escuchar', riesgo: 'la descubren' });
     const t = c.estado.tiradasPendientes[0];
     expect(t).toMatchObject({ etiqueta: 'Tira Percepción', bono: 5, cd: 15 });
     expect(() => run(c, 'pedir_tirada', { personaje: 'Tobi', tipo: 'salvacion', caracteristica: 'des', cd: 10, motivo: 'y' })).toThrow('ya tiene una tirada');

@@ -3,9 +3,9 @@ import * as repo from '../game/repo';
 import type { Salas } from '../game/sala';
 import type { Azar } from '../../shared/dice';
 import { ErrorLLM, costo, type MensajeLLM, type ProveedorLLM } from '../llm';
-import { DEFINICIONES, ErrorHerramienta, ejecutar, resolverTirada, type Contexto, type ImagenParaDM } from './herramientas';
+import { DEFINICIONES, ErrorHerramienta, ejecutar, pasarRondas, resolverTirada, type Contexto, type ImagenParaDM } from './herramientas';
 import { promptResumen, promptSistema, promptTurno, separarSugerencias, type Entrada } from './prompt';
-import type { EstadoJuego } from '../../shared/juego';
+import type { EstadoJuego, SesionCero } from '../../shared/juego';
 
 const MAX_PASOS = 8; // rondas de herramientas por turno
 const MAX_ERRORES = 2; // reintentos permitidos ante llamadas inválidas
@@ -129,6 +129,12 @@ export class MotorDM {
     if (e.iniciada && e.dm === 'libre' && !e.tiradasPendientes.length) void this.turno(campanaId, { tipo: 'acciones' });
   }
 
+  /** Cambia lo acordado en la sesión cero (espera a que termine el DM para no pisar su turno). */
+  ajustarSesionCero(campanaId: string, cambio: (s: SesionCero) => void) {
+    if (this.encolar(campanaId, () => this.ajustarSesionCero(campanaId, cambio))) return;
+    this.cambiarEstado(campanaId, (e) => cambio(e.sesionCero));
+  }
+
   /** "Que actúe el DM ya", sin esperar a los demás. */
   forzar(campanaId: string) {
     const e = repo.leerEstado(this.db, campanaId);
@@ -139,13 +145,18 @@ export class MotorDM {
   }
 
   /** El jugador pulsa el botón de la tirada que pidió el DM. */
-  tirarPendiente(campanaId: string, jugadorId: string, tiradaId: string) {
-    if (this.encolar(campanaId, () => this.tirarPendiente(campanaId, jugadorId, tiradaId))) return;
+  tirarPendiente(campanaId: string, jugadorId: string, tiradaId: string, usarInspiracion = false) {
+    if (this.encolar(campanaId, () => this.tirarPendiente(campanaId, jugadorId, tiradaId, usarInspiracion))) return;
     const ctx = this.contexto(campanaId);
     const t = ctx.estado.tiradasPendientes.find((x) => x.id === tiradaId);
     if (!t) throw new Error('Esa tirada ya no está pendiente');
     if (t.jugadorId !== jugadorId) throw new Error('Esa tirada le toca a otra persona');
-    resolverTirada(ctx, t);
+    try {
+      resolverTirada(ctx, t, usarInspiracion);
+    } catch (e) {
+      if (e instanceof ErrorHerramienta) throw new Error(e.message);
+      throw e;
+    }
     this.guardar(ctx);
     if (!ctx.estado.tiradasPendientes.length) void this.turno(campanaId, { tipo: ctx.estado.acciones.length ? 'acciones' : 'resultados' });
   }
@@ -319,6 +330,8 @@ export class MotorDM {
     // Los resultados ya narrados se limpian; los de tiradas nuevas (pedidas en este turno) aún no existen.
     e.resultados = [];
     e.iniciada = true;
+    // Fuera de combate, cada turno del DM es más o menos un minuto: pasan 10 rondas de efectos.
+    if (!e.combate && entrada.tipo !== 'inicio') pasarRondas(ctx, 10);
     e.turnos++;
     e.turnosDesdeResumen++;
     e.dm = 'libre';

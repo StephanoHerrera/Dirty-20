@@ -3,6 +3,7 @@ import { calcular } from '../../shared/personaje';
 import type { EstadoSala } from '../../shared/types';
 import { BarraVida, Retrato } from './Hoja';
 import { Termino } from './Termino';
+import { EMOJI_CONDICION } from '../../shared/condiciones';
 
 export function Grupo({ estado }: { estado: EstadoSala }) {
   const c = estado.juego.combate;
@@ -30,6 +31,11 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
                       <span className="truncate font-semibold" style={{ color: j.color }} title={pj?.nombre ?? j.nombre}>
                         {pj?.nombre ?? j.nombre}
                       </span>
+                      {pj?.estado?.inspirado && (
+                        <span className="flex-none" title="Tiene inspiración: puede tirar con ventaja una vez" aria-label="Tiene inspiración">
+                          ✨
+                        </span>
+                      )}
                     </div>
                     <div className="truncate text-xs text-stone-400" title={`${pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}${j.nombre}${j.anfitrion ? ' · anfitrión' : ''}`}>
                       {pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}
@@ -49,7 +55,7 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
                 {pj && hoja && (
                   <div className="mt-1.5">
                     <BarraVida pv={pj.estado?.pv ?? hoja.pvMax} max={hoja.pvMax} temp={pj.estado?.pvTemp} />
-                    {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.map((c) => <Termino key={c} id={c}>{c}</Termino>).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ', ', x] : [x]), [])}</div>}
+                    {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.map((c) => <Termino key={c} id={c}>{`${EMOJI_CONDICION[c] ?? ''} ${c}`.trim()}</Termino>).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ', ', x] : [x]), [])}</div>}
                     {pj.estado?.pv === 0 && !pj.estado.condiciones.includes('estable') && !pj.estado.condiciones.includes('muerto') && (
                       <div className="mt-1 text-xs text-stone-300" aria-label={`Salvaciones de muerte: ${pj.estado.salvacionesMuerte.exitos} éxitos, ${pj.estado.salvacionesMuerte.fallos} fallos`}>
                         <Termino id="salvacion-muerte">💀 Muerte</Termino>: ✔ {'●'.repeat(pj.estado.salvacionesMuerte.exitos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.exitos)} ✘ {'●'.repeat(pj.estado.salvacionesMuerte.fallos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.fallos)}
