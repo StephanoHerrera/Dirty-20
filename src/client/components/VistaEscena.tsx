@@ -101,7 +101,7 @@ export function VistaEscena({
               🖼️
             </span>
             <p>Aún no hay imagen en la escena.</p>
-            <p className="text-sm">Suban retratos, lugares o lo que está pasando (hechos con cualquier generador de imágenes) y muéstrenlos a todos.</p>
+            <p className="text-sm">Súbanla con ➕ y muéstrenla a todos.</p>
           </div>
         ) : imagen.tipo === 'mapa' ? (
           <div className="w-full">

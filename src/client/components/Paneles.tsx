@@ -9,7 +9,7 @@ export function Inventario({ p }: { p?: Personaje }) {
   return (
     <div className="space-y-3">
       <p className="text-lg">
-        🪙 <Termino id="oro">Oro</Termino>: <strong>{p.oro} po</strong>
+        💰 <Termino id="oro">Oro</Termino>: <strong>{p.oro} po</strong>
       </p>
       <ul className="divide-y divide-stone-800 rounded-lg border border-stone-700">
         {p.equipo.map((o, i) => {

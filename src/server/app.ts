@@ -561,6 +561,11 @@ async function montarCliente(app: ReturnType<typeof Fastify>, modo: OpcionesApp[
     throw new Error('No existe dist/client. Corre "npm run build" antes de "npm start".');
   }
   const estatico = (await import('@fastify/static')).default;
-  await app.register(estatico, { root: dist, wildcard: false });
-  app.setNotFoundHandler(async (_req: FastifyRequest, reply: FastifyReply) => reply.sendFile('index.html'));
+  // wildcard: busca cada archivo al pedirlo, así una página reconstruida funciona sin reiniciar el servidor.
+  await app.register(estatico, { root: dist, wildcard: true });
+  app.setNotFoundHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+    // Un archivo de la página que no existe es un 404 de verdad (no la página, que el navegador no sabría leer).
+    if (req.url.startsWith('/assets/') || req.url.startsWith('/api/')) return reply.status(404).send({ error: 'No existe' });
+    return reply.sendFile('index.html');
+  });
 }

@@ -114,7 +114,7 @@ export function Biblioteca({
       </div>
 
       {imagenes.length === 0 ? (
-        <p className="text-sm text-stone-400">La biblioteca está vacía. Suban mapas, retratos, objetos o lugares: el DM los usará en la historia.</p>
+        <p className="text-sm text-stone-400">Aún no hay imágenes. El DM usa las que suban (mapas, retratos, objetos, lugares) en la historia.</p>
       ) : (
         <ul className="grid grid-cols-2 gap-2">
           {imagenes.map((i) => (

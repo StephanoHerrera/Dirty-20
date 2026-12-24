@@ -127,8 +127,8 @@ function Sala({ campanaId }: { campanaId: string }) {
   const miPersonaje = estado.personajes.find((x) => x.jugadorId === estado.yo)?.personaje;
   // Con URL_PUBLICA el enlace sirve aunque el anfitrión abra la mesa como localhost.
   const enlace = estado.campana.invitacion ? `${estado.campana.urlPublica ?? location.origin}/unirse/${estado.campana.invitacion}` : null;
-  const ultimaNarracion = [...estado.mensajes].reverse().find((m) => m.tipo === 'narracion');
-  const anteriormente = estado.campana.resumen || (estado.juego.turnos > 3 ? ultimaNarracion?.texto : '');
+  // Solo el resumen de verdad: la última narración ya se ve en el chat.
+  const anteriormente = estado.campana.resumen;
   // Fondo fijo del lugar: se ve tenue detrás del chat.
   const fondo = estado.imagenes.find((i) => i.id === estado.juego.escena.fondoId && i.tipo !== 'mapa');
 
@@ -142,9 +142,6 @@ function Sala({ campanaId }: { campanaId: string }) {
           {estado.campana.nombre} <span className="hidden text-sm text-stone-400 sm:inline">· {NOMBRE_TONO[estado.campana.tono]}</span>
         </h1>
         {!conectado && <span className="rounded bg-red-900 px-2 py-0.5 text-sm">Reconectando…</span>}
-        <span className="hidden text-xs text-stone-400 sm:inline" title="Costo estimado de la IA">
-          IA: US${estado.gasto.campana.toFixed(3)} · mes US${estado.gasto.mes.toFixed(2)}/{estado.gasto.tope}
-        </span>
         <button
           onClick={() => {
             sonido.alternar();

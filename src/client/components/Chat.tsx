@@ -53,38 +53,7 @@ function Burbuja({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo: boole
 
   if (m.tipo === 'sistema') return <p className="text-center text-sm text-stone-400">{m.texto}</p>;
 
-  if (m.tipo === 'tirada' && m.tirada) {
-    const t = m.tirada;
-    const especial = t.natural20 ? 'veinte' : t.natural1 ? 'uno' : null;
-    return (
-      <div
-        className={`mx-auto max-w-md rounded-xl border p-3 text-center ${
-          especial === 'veinte' ? 'border-amber-400 bg-amber-950/50' : especial === 'uno' ? 'border-red-700 bg-red-950/50' : 'border-stone-700 bg-stone-900'
-        } ${nuevo ? 'anim-rodar' : ''} ${nuevo && especial === 'veinte' ? 'anim-brillo' : ''}`}
-      >
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="font-semibold" style={{ color: color ?? '#fca5a5' }}>
-            {m.autor}
-          </span>
-          <span className={`rounded px-1.5 text-xs ${t.pedidaPorDm ? 'bg-amber-400 text-stone-950' : 'bg-stone-700 text-stone-300'}`}>
-            {t.pedidaPorDm ? 'pedida por el DM' : 'tiro libre'}
-          </span>
-        </div>
-        {t.etiqueta && <div className="text-sm text-stone-300">{t.etiqueta}</div>}
-        <div className={`font-serif text-4xl font-bold ${especial === 'uno' && nuevo ? 'anim-temblor' : ''}`}>{t.total}</div>
-        <div className="text-stone-300 tabular-nums">
-          {t.texto}
-          {t.cd !== undefined && ` vs CD ${t.cd}`}
-          {t.exito !== undefined && (
-            <strong className={`ml-1 ${t.exito ? 'text-green-300' : 'text-red-300'}`}>{t.exito ? '· éxito' : '· fallo'}</strong>
-          )}
-        </div>
-        {t.pedidaPorDm && m.texto.includes('Daño') && <div className="mt-1 text-sm text-stone-300">{m.texto.slice(m.texto.indexOf('Daño'))}</div>}
-        {especial === 'veinte' && <div className="mt-1 font-semibold text-amber-300">✨ ¡20 natural! ✨</div>}
-        {especial === 'uno' && <div className="mt-1 font-semibold text-red-300">💀 Uno natural… algo sale muy mal</div>}
-      </div>
-    );
-  }
+  if (m.tipo === 'tirada' && m.tirada) return <TarjetaTirada m={m} color={color} nuevo={nuevo} />;
 
   return (
     <div className={`max-w-prose ${m.ooc ? 'opacity-70' : ''}`}>
@@ -94,6 +63,62 @@ function Burbuja({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo: boole
       {m.accion && m.personaje && m.personaje !== m.autor && <span className="ml-1 text-xs text-stone-400">({m.autor})</span>}
       {m.ooc && <span className="ml-1 text-xs text-stone-400">fuera del juego</span>}
       <p className={`whitespace-pre-wrap ${m.ooc ? 'italic text-stone-300' : 'text-stone-100'}`}>{m.texto}</p>
+    </div>
+  );
+}
+
+/** La cuenta sin el «= total» final (el total ya va en grande). Vacía si no aporta nada: un solo dado sin bono. */
+export function desglose(t: NonNullable<Mensaje['tirada']>) {
+  if (t.dados.length <= 1 && !t.modificador && !t.descartados.length) return '';
+  return t.texto.replace(/\s*=\s*-?\d+\s*$/, '').replace(/^\((.*)\)$/, '$1');
+}
+
+/**
+ * Cada dato una sola vez: quién y qué tiró arriba, el total en grande, la cuenta solo si tiene
+ * algo que sumar, y contra qué (CD o CA) junto con el resultado.
+ */
+function TarjetaTirada({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo: boolean }) {
+  const t = m.tirada!;
+  const especial = t.natural20 ? 'veinte' : t.natural1 ? 'uno' : null;
+  const ca = m.texto.match(/vs CA (\d+)/)?.[1];
+  const esAtaque = !!ca;
+  const dano = t.pedidaPorDm && m.texto.includes('Daño') ? m.texto.slice(m.texto.indexOf('Daño')).trim() : '';
+  const cuenta = desglose(t);
+  // Tiro libre: lo que se tiró (1d20+3 con ventaja). Pedida: para qué (Percepción, Espada → Goblin).
+  const que = t.etiqueta || t.formula;
+  return (
+    <div
+      className={`mx-auto max-w-sm rounded-xl border px-3 py-2 text-center ${
+        especial === 'veinte' ? 'border-amber-400 bg-amber-950/50' : especial === 'uno' ? 'border-red-700 bg-red-950/50' : 'border-stone-700 bg-stone-900'
+      } ${nuevo ? 'anim-rodar' : ''} ${nuevo && especial === 'veinte' ? 'anim-brillo' : ''}`}
+    >
+      <div className="flex items-baseline justify-center gap-1.5 text-sm">
+        <span className="font-semibold" style={{ color: color ?? '#fca5a5' }}>
+          {m.autor}
+        </span>
+        <span className="text-stone-300">· {que}</span>
+        {!t.pedidaPorDm && (
+          <span className="rounded bg-stone-700 px-1.5 text-xs text-stone-300" title="Lo tiró por su cuenta: no resuelve nada en la historia">
+            libre
+          </span>
+        )}
+      </div>
+      <div className={`font-serif text-4xl leading-tight font-bold ${especial === 'uno' && nuevo ? 'anim-temblor' : ''}`}>{t.total}</div>
+      {/* La cuenta solo si hay algo que sumar; en las pedidas, con su fórmula (1d20+3: 13 + 3). */}
+      {cuenta && <div className="text-xs text-stone-400 tabular-nums">{t.etiqueta ? `${t.formula}: ${cuenta}` : cuenta}</div>}
+      {(t.exito !== undefined || t.cd !== undefined || ca) && (
+        <div className="text-sm">
+          <span className="text-stone-400">{ca ? `vs CA ${ca}` : t.cd !== undefined ? `CD ${t.cd}` : ''}</span>
+          {t.exito !== undefined && (
+            <strong className={`ml-1.5 ${t.exito ? 'text-green-300' : 'text-red-300'}`}>
+              {esAtaque ? (t.natural20 && t.exito ? '💥 ¡Crítico!' : t.exito ? '💥 Impacta' : '🛡️ Falla') : t.exito ? '✅ Éxito' : '❌ Fallo'}
+            </strong>
+          )}
+        </div>
+      )}
+      {dano && <div className="mt-0.5 text-sm text-stone-300">🩸 {dano}</div>}
+      {especial === 'veinte' && !(esAtaque && t.exito) && <div className="text-sm font-semibold text-amber-300">✨ ¡20 natural!</div>}
+      {especial === 'uno' && <div className="text-sm font-semibold text-red-300">💀 1 natural… algo sale muy mal</div>}
     </div>
   );
 }
