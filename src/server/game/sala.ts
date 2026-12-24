@@ -6,7 +6,8 @@ import { MensajeChat, PeticionTirada } from '../../shared/schemas';
 import { tirar, type Azar } from '../../shared/dice';
 import { CONDICIONES } from '../../shared/juego';
 import { ObjetoInventario, calcular } from '../../shared/personaje';
-import type { EstadoSala, JugadorPublico, ResultadoTirada, TipoMensaje } from '../../shared/types';
+import type { EstadoSala, JugadorPublico, ResultadoTirada, TipoMensaje, Votacion } from '../../shared/types';
+import { idCorto } from '../auth';
 import type { MotorDM } from '../dm/motor';
 import * as repo from './repo';
 import * as img from '../imagenes';
@@ -35,10 +36,17 @@ const AccionAnfitrion = z.discriminatedUnion('accion', [
   }),
 ]);
 
+const AbrirVotacion = z.object({
+  pregunta: z.string().trim().max(120).default(''),
+  opciones: z.array(z.string().trim().min(1).max(200)).min(2, 'Pon al menos dos opciones').max(5, 'Máximo cinco opciones'),
+});
+
 /** Sala en tiempo real: presencia, chat, dados y estado de la partida. */
 export class Salas {
   /** campaña → jugador → nº de pestañas conectadas */
   private conectados = new Map<string, Map<string, number>>();
+  /** Votación abierta por campaña. Vive en memoria: si el servidor se reinicia, se vuelve a abrir. */
+  private votaciones = new Map<string, Votacion>();
   motor!: MotorDM;
 
   constructor(
@@ -85,6 +93,67 @@ export class Salas {
     this.io.emit('error_sala', aviso);
     this.io.disconnectSockets(true);
     this.conectados.clear();
+    this.votaciones.clear();
+  }
+
+  estaConectado(campanaId: string, jugadorId: string) {
+    return (this.conectados.get(campanaId)?.get(jugadorId) ?? 0) > 0;
+  }
+
+  /* ---------- Votaciones ---------- */
+
+  private avisarVotacion(campanaId: string) {
+    this.io.to(campanaId).emit('votacion', this.votaciones.get(campanaId) ?? null);
+  }
+
+  /** Votan los que juegan ahora: con personaje, no ausentes y conectados. */
+  private votantes(campanaId: string) {
+    const conPersonaje = new Set(repo.listarPersonajes(this.db, campanaId).map((p) => p.jugadorId));
+    return repo.listarJugadores(this.db, campanaId).filter((j) => conPersonaje.has(j.id) && !j.ausente && this.estaConectado(campanaId, j.id));
+  }
+
+  abrirVotacion(campanaId: string, jugadorId: string, datos: z.infer<typeof AbrirVotacion>) {
+    if (this.votaciones.has(campanaId)) throw new Error('Ya hay una votación abierta');
+    if (!repo.leerEstado(this.db, campanaId).iniciada) throw new Error('Primero hay que empezar la aventura');
+    const autor = repo.obtenerJugador(this.db, jugadorId)!;
+    const opciones = [...new Set(datos.opciones)];
+    if (opciones.length < 2) throw new Error('Pon al menos dos opciones distintas');
+    const v: Votacion = { id: idCorto(), pregunta: datos.pregunta || '¿Qué hacemos?', opciones, votos: {}, autorId: jugadorId, autor: autor.nombre };
+    this.votaciones.set(campanaId, v);
+    this.sistema(campanaId, `🗳️ ${autor.nombre} abrió una votación: ${v.pregunta}`);
+    this.avisarVotacion(campanaId);
+  }
+
+  votar(campanaId: string, jugadorId: string, opcion: number) {
+    const v = this.votaciones.get(campanaId);
+    if (!v) throw new Error('No hay votación abierta');
+    if (!repo.personajeDe(this.db, campanaId, jugadorId)) throw new Error('Necesitas un personaje para votar');
+    if (opcion >= v.opciones.length) throw new Error('Esa opción no existe');
+    v.votos[jugadorId] = opcion;
+    this.avisarVotacion(campanaId);
+    this.revisarVotacion(campanaId);
+  }
+
+  /** Si ya votaron todos los que están jugando, se cierra sola. */
+  revisarVotacion(campanaId: string) {
+    const v = this.votaciones.get(campanaId);
+    if (v && Object.keys(v.votos).length && this.votantes(campanaId).every((j) => j.id in v.votos)) this.cerrarVotacion(campanaId);
+  }
+
+  cerrarVotacion(campanaId: string, cancelar = false) {
+    const v = this.votaciones.get(campanaId);
+    if (!v) throw new Error('No hay votación abierta');
+    this.votaciones.delete(campanaId);
+    this.avisarVotacion(campanaId);
+    const cuenta = v.opciones.map((_, i) => Object.values(v.votos).filter((x) => x === i).length);
+    const total = Object.keys(v.votos).length;
+    if (cancelar || !total) return this.sistema(campanaId, '🗳️ Se canceló la votación.');
+    const max = Math.max(...cuenta);
+    const empatadas = cuenta.flatMap((n, i) => (n === max ? [i] : []));
+    const ganadora = empatadas[this.azar(empatadas.length) - 1];
+    const texto = v.opciones[ganadora];
+    this.sistema(campanaId, `🗳️ El grupo decidió: «${texto}» (${max} de ${total} ${total === 1 ? 'voto' : 'votos'})${empatadas.length > 1 ? ' · hubo empate y lo decidieron los dados 🎲' : ''}.`);
+    this.motor.decisionGrupo(campanaId, texto);
   }
 
   estadoPara(campanaId: string, jugadorId: string): EstadoSala {
@@ -104,6 +173,7 @@ export class Salas {
       mensajes: repo.ultimosMensajes(this.db, campanaId),
       imagenes: this.imagenesPara(campanaId, jugadorId),
       fichas: img.leerFichas(this.db, campanaId),
+      votacion: this.votaciones.get(campanaId) ?? null,
       ...this.juegoPublico(campanaId),
     };
   }
@@ -218,6 +288,16 @@ export class Salas {
     );
 
     socket.on('forzar', manejar(z.object({}), () => this.motor.forzar(campanaId)));
+    socket.on('votacion_abrir', manejar(AbrirVotacion, (d) => this.abrirVotacion(campanaId, jugadorId, d)));
+    socket.on('votar', manejar(z.object({ opcion: z.number().int().min(0).max(4) }), (d) => this.votar(campanaId, jugadorId, d.opcion)));
+    socket.on(
+      'votacion_cerrar',
+      manejar(z.object({ cancelar: z.boolean().default(false) }), (d) => {
+        const v = this.votaciones.get(campanaId);
+        if (v && v.autorId !== jugadorId && repo.obtenerCampana(this.db, campanaId)?.anfitrion_id !== jugadorId) throw new Error('Solo quien abrió la votación o el anfitrión pueden cerrarla');
+        this.cerrarVotacion(campanaId, d.cancelar);
+      }),
+    );
     socket.on('reintentar', manejar(z.object({}), () => this.motor.reintentar(campanaId)));
     socket.on('tirar_pendiente', manejar(z.object({ id: z.string().max(40) }), (d) => this.motor.tirarPendiente(campanaId, jugadorId, d.id)));
 
@@ -270,6 +350,15 @@ export class Salas {
       if (n > 0) online.set(jugadorId, n);
       else online.delete(jugadorId);
       this.avisarJugadores(campanaId);
+      if (n <= 0 && repo.obtenerCampana(this.db, campanaId)) {
+        // Ya no se le espera: ni en la votación ni para que el DM responda.
+        try {
+          this.revisarVotacion(campanaId);
+          this.motor?.revisar(campanaId);
+        } catch {
+          /* la partida se está borrando o cambió: no hay nada que revisar */
+        }
+      }
     });
   }
 }

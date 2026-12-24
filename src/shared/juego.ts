@@ -61,7 +61,8 @@ export const EntradaCombate = z.object({
 });
 
 export const EstadoJuego = z.object({
-  escena: z.object({ lugar: z.string(), objetivo: z.string(), imagenId: z.string().optional() }).default({ lugar: 'Por comenzar', objetivo: '' }),
+  // imagenId: lo que se muestra ahora; fondoId: imagen fija del lugar, de fondo detrás del chat.
+  escena: z.object({ lugar: z.string(), objetivo: z.string(), imagenId: z.string().optional(), fondoId: z.string().optional() }).default({ lugar: 'Por comenzar', objetivo: '' }),
   monstruos: z.array(MonstruoEnJuego).default([]),
   combate: z
     .object({ ronda: z.number().int(), turno: z.number().int(), orden: z.array(EntradaCombate) })

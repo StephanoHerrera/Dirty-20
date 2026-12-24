@@ -9,6 +9,8 @@
 }
 
 html, body, #root { height: 100%; }
+/* En el celular, 100dvh es lo que de verdad se ve (sin la barra del navegador). */
+@supports (height: 100dvh) { #root { height: 100dvh; } }
 body {
   background: var(--color-tinta);
   color: #f5f5f4;

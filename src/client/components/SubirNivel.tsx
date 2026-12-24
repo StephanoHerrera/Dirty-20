@@ -8,6 +8,7 @@ import {
   habilidadesFijas,
   mejorasDisponibles,
   trucosDeRaza,
+  trucoDeRazaEnListaDeClase,
   validarPersonaje,
   type Personaje,
 } from '../../shared/personaje';
@@ -49,6 +50,8 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
   const m = despues.magia;
   const trucosClase = m ? conjurosDisponibles(p.clase, 0) : [];
   const trucosPropios = nuevo.trucos.filter((t) => trucosClase.some((s) => s.id === t) && !trucosFijos.includes(t));
+  // Alto elfo mago o inventor: su truco de raza está en la misma lista y cuenta junto con los de clase.
+  const maxTrucos = (m?.trucos ?? 0) + (trucoDeRazaEnListaDeClase(p) ? 1 : 0);
   const disponibles = m ? Array.from({ length: m.nivelMax }, (_, i) => conjurosDisponibles(p.clase, i + 1)).flat() : [];
   const maxConjuros = m ? conjurosAElegir(nuevo) : 0;
 
@@ -57,7 +60,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
   if (nuevo.mejoras.length < mejorasDisponibles(n)) faltan.push('Elige tu mejora de característica');
   if (pideEstilo && !nuevo.estiloCombate) faltan.push('Elige un estilo de combate');
   if (bardo3 && (extraHabilidades < 3 || nuevo.pericias.length < 2)) faltan.push('Elige 3 habilidades y 2 pericias');
-  if (m && trucosPropios.length < m.trucos) faltan.push('Te faltan trucos');
+  if (m && trucosPropios.length < maxTrucos) faltan.push('Te faltan trucos');
   if (m && nuevo.conjuros.filter((s) => !m.siempre.includes(s)).length < maxConjuros) faltan.push('Te faltan conjuros');
 
   async function guardar() {
@@ -201,7 +204,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
             titulo="Trucos"
             conjuros={trucosClase}
             elegidos={trucosPropios}
-            max={m.trucos}
+            max={maxTrucos}
             alCambiar={(ids) => cambiar({ trucos: [...nuevo.trucos.filter((t) => !trucosClase.some((s) => s.id === t) || trucosFijos.includes(t)), ...ids] })}
           />
         )}

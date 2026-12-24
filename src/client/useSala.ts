@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { EstadoSala, JugadorPublico, JuegoPublico, Mensaje, PersonajeEnMesa } from '../shared/types';
+import type { EstadoSala, JugadorPublico, JuegoPublico, Mensaje, PersonajeEnMesa, Votacion } from '../shared/types';
 import type { PeticionTirada } from '../shared/schemas';
 import type { Imagen } from '../shared/imagenes';
 
@@ -28,6 +28,7 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     s.on('jugadores', (jugadores: JugadorPublico[]) => setEstado((e) => (e ? { ...e, jugadores } : e)));
     s.on('personajes', (personajes: PersonajeEnMesa[]) => setEstado((e) => (e ? { ...e, personajes } : e)));
     s.on('juego', (j: JuegoPublico) => setEstado((e) => (e ? { ...e, ...j } : e)));
+    s.on('votacion', (votacion: Votacion | null) => setEstado((e) => (e ? { ...e, votacion } : e)));
     s.on('imagenes', (imagenes: Imagen[]) => setEstado((e) => (e ? { ...e, imagenes } : e)));
     s.on('ficha', (f: { mapa: string; id: string; x: number; y: number }) =>
       setEstado((e) => (e ? { ...e, fichas: { ...e.fichas, [f.mapa]: { ...e.fichas[f.mapa], [f.id]: { x: f.x, y: f.y } } } } : e)),
@@ -60,6 +61,9 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     tirar: (p: PeticionTirada) => emitir('tirar', p),
     tirarPendiente: (id: string) => emitir('tirar_pendiente', { id }),
     forzar: () => emitir('forzar'),
+    abrirVotacion: (pregunta: string, opciones: string[]) => emitir('votacion_abrir', { pregunta, opciones }),
+    votar: (opcion: number) => emitir('votar', { opcion }),
+    cerrarVotacion: (cancelar = false) => emitir('votacion_cerrar', { cancelar }),
     reintentar: () => emitir('reintentar'),
     anfitrion: (datos: Record<string, unknown>) => emitir('anfitrion', datos),
     moverFicha: (mapa: string, id: string, x: number, y: number) => {

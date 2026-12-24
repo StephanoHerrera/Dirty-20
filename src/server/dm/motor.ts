@@ -108,7 +108,25 @@ export class MotorDM {
       return !pj || e.acciones.some((a) => a.jugadorId === pj.jugadorId);
     }
     const esperados = personajes.filter((p) => !jugadores.find((j) => j.id === p.jugadorId)?.ausente).map((p) => p.jugadorId);
-    return esperados.every((id) => e.acciones.some((a) => a.jugadorId === id));
+    // No se espera a quien cerró la página o se le fue el internet (si nadie está conectado, se espera a todos).
+    const conectados = esperados.filter((id) => this.salas.estaConectado(campanaId, id));
+    return (conectados.length ? conectados : esperados).every((id) => e.acciones.some((a) => a.jugadorId === id));
+  }
+
+  /** Alguien se desconectó: si ya solo faltaba esa persona, el DM sigue. */
+  revisar(campanaId: string) {
+    if (this.ocupado(campanaId)) return;
+    const e = repo.leerEstado(this.db, campanaId);
+    if (e.dm === 'libre' && this.listo(campanaId, e)) void this.turno(campanaId, { tipo: 'acciones' });
+  }
+
+  /** Lo que el grupo decidió por votación va al DM como la acción de todos, y el DM responde. */
+  decisionGrupo(campanaId: string, texto: string) {
+    if (this.encolar(campanaId, () => this.decisionGrupo(campanaId, texto))) return;
+    const e = this.cambiarEstado(campanaId, (e) => {
+      e.acciones.push({ jugadorId: 'grupo', jugador: 'votación del grupo', personaje: 'Todo el grupo', texto: `Decidimos por votación: ${texto}` });
+    });
+    if (e.iniciada && e.dm === 'libre' && !e.tiradasPendientes.length) void this.turno(campanaId, { tipo: 'acciones' });
   }
 
   /** "Que actúe el DM ya", sin esperar a los demás. */

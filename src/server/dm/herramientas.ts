@@ -667,7 +667,8 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
     esquema: z.object({ lugar: z.string().trim().min(1).max(80), objetivo: z.string().max(160).default(''), imagen: z.string().max(40).optional() }),
     aplicar(ctx, a) {
       if (a.imagen && !ctx.imagenes.some((i) => i.id === a.imagen)) falla(`No existe la imagen ${a.imagen}`);
-      ctx.estado.escena = { lugar: a.lugar, objetivo: a.objetivo, ...(a.imagen ? { imagenId: a.imagen } : {}) };
+      const fondoId = ctx.estado.escena.fondoId;
+      ctx.estado.escena = { lugar: a.lugar, objetivo: a.objetivo, ...(a.imagen ? { imagenId: a.imagen } : {}), ...(fondoId ? { fondoId } : {}) };
       return `Escena: ${a.lugar}.`;
     },
   }),

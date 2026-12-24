@@ -276,3 +276,74 @@ describe('turnos del DM', () => {
     expect(m.srv.proveedor.llamadas).toBe(antes + 1);
   });
 });
+
+describe('mesa con amigos: esperas, votaciones y fondo', () => {
+  it('el DM no espera a quien se desconectó (ni antes ni mientras lo esperan)', async () => {
+    const m = await mesa();
+    await m.emitir(0, 'anfitrion', { accion: 'iniciar' });
+    await m.listo();
+    const antes = m.srv.proveedor.llamadas;
+    await m.emitir(0, 'accion', { texto: 'Abro la puerta' });
+    await m.emitir(1, 'accion', { texto: 'Cubro a Ana' });
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes); // falta Caro
+    m.sockets[2].disconnect(); // a Caro se le fue el internet: el DM sigue solo
+    for (let i = 0; i < 100 && m.srv.proveedor.llamadas === antes; i++) await new Promise((f) => setTimeout(f, 20));
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes + 1);
+    // Y en el siguiente turno, con Caro fuera, basta con los dos que están.
+    await m.emitir(0, 'accion', { texto: 'Entro' });
+    await m.emitir(1, 'accion', { texto: 'Entro también' });
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes + 2);
+  });
+
+  it('votación: se abre, todos votan, se cierra sola y lo que ganó va al DM como acción del grupo', async () => {
+    let entrada = '';
+    const m = await mesa((p) => {
+      entrada = p.mensajes.map((x) => ('content' in x ? String(x.content) : '')).join('\n');
+      return narrar();
+    });
+    expect((await m.emitir(0, 'votacion_abrir', { opciones: ['a', 'b'] })).error).toMatch(/empezar la aventura/);
+    await m.emitir(0, 'anfitrion', { accion: 'iniciar' });
+    await m.listo();
+    const antes = m.srv.proveedor.llamadas;
+    const abierta = esperar<{ pregunta: string } | null>(m.sockets[1], 'votacion', (v) => !!v);
+    expect(await m.emitir(1, 'votacion_abrir', { pregunta: '¿Por dónde?', opciones: ['Ir al molino', 'Ir al río'] })).toEqual({ ok: true });
+    expect((await abierta)!.pregunta).toBe('¿Por dónde?');
+    expect((await m.emitir(0, 'votacion_abrir', { opciones: ['x', 'y'] })).error).toMatch(/Ya hay una votación/);
+    // El anfitrión puede cancelarla aunque no la haya abierto; luego Beto la vuelve a abrir.
+    expect(await m.emitir(0, 'votacion_cerrar', { cancelar: true })).toEqual({ ok: true });
+    expect(m.mensajes().some((x) => x.texto.includes('Se canceló la votación'))).toBe(true);
+    await m.emitir(1, 'votacion_abrir', { pregunta: '¿Por dónde?', opciones: ['Ir al molino', 'Ir al río'] });
+    expect((await m.emitir(2, 'votacion_cerrar', {})).error).toMatch(/Solo quien abrió/);
+    await m.emitir(0, 'votar', { opcion: 1 });
+    await m.emitir(1, 'votar', { opcion: 1 });
+    expect(m.srv.proveedor.llamadas).toBe(antes);
+    await m.emitir(2, 'votar', { opcion: 0 }); // votó el último: se cierra sola
+    await m.listo();
+    expect(m.mensajes().some((x) => x.texto.includes('El grupo decidió: «Ir al río» (2 de 3 votos)'))).toBe(true);
+    expect(m.srv.proveedor.llamadas).toBe(antes + 1);
+    expect(entrada).toContain('Decidimos por votación: Ir al río');
+  });
+
+  it('fondo del lugar: cualquiera lo pone y se quita al borrar la imagen', async () => {
+    const m = await mesa();
+    const { default: sharp } = await import('sharp');
+    const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#357' } }).png().toBuffer();
+    const beto = new m.srv.Cliente();
+    await beto.pedir('/api/acceso', { password: 'secreto' });
+    await beto.pedir(`/api/campanas/${m.id}/entrar`, { nombre: 'Beto', pin: '2222' });
+    const { datos } = await beto.pedir(`/api/campanas/${m.id}/imagenes?tipo=lugar`, png);
+    for (let i = 0; i < 50; i++) {
+      const lista = (await beto.pedir(`/api/campanas/${m.id}/imagenes`)).datos.imagenes as { id: string; estado: string }[];
+      if (lista.find((x) => x.id === datos.imagen.id)?.estado === 'lista') break;
+      await new Promise((f) => setTimeout(f, 20));
+    }
+    expect((await beto.pedir(`/api/campanas/${m.id}/imagenes/${datos.imagen.id}/fondo`, {})).status).toBe(200);
+    expect(m.estado().escena.fondoId).toBe(datos.imagen.id);
+    expect(m.mensajes().some((x) => x.texto.includes('de fondo'))).toBe(true);
+    expect((await beto.pedir(`/api/campanas/${m.id}/imagenes/${datos.imagen.id}`, undefined, 'DELETE')).status).toBe(200);
+    expect(m.estado().escena.fondoId).toBeUndefined();
+  });
+});

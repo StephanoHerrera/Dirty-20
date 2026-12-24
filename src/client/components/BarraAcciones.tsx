@@ -1,6 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
-import type { EstadoSala } from '../../shared/types';
+import type { EstadoSala, Votacion } from '../../shared/types';
+import type { PeticionTirada } from '../../shared/schemas';
+import { CARAS } from '../../shared/schemas';
 import { conSigno } from '../../shared/personaje';
+import { local } from '../api';
 import { Boton } from '../ui';
 import type { Respuesta } from '../useSala';
 
@@ -13,6 +16,8 @@ const RAPIDOS = [
   ['🏕️', 'Descansar', 'Propongo un descanso corto'],
 ] as const;
 
+const ok = async (): Promise<Respuesta> => ({ ok: true });
+
 interface Props {
   estado: EstadoSala;
   esAnfitrion: boolean;
@@ -22,25 +27,53 @@ interface Props {
   forzar: () => Promise<Respuesta>;
   reintentar: () => Promise<Respuesta>;
   iniciar: () => Promise<Respuesta>;
+  tirar?: (p: PeticionTirada) => Promise<Respuesta>;
+  abrirVotacion?: (pregunta: string, opciones: string[]) => Promise<Respuesta>;
+  votar?: (opcion: number) => Promise<Respuesta>;
+  cerrarVotacion?: (cancelar?: boolean) => Promise<Respuesta>;
 }
 
-export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tirarPendiente, forzar, reintentar, iniciar }: Props) {
+/**
+ * Lo que el jugador tiene a la mano debajo del chat, pensado primero para el celular:
+ * el aviso de a quién se espera, la votación, las sugerencias en una sola fila deslizable
+ * y una línea con «más», el texto, el dado y enviar.
+ */
+export function BarraAcciones({
+  estado,
+  esAnfitrion,
+  tengoPersonaje,
+  accion,
+  tirarPendiente,
+  forzar,
+  reintentar,
+  iniciar,
+  tirar = ok,
+  abrirVotacion = ok,
+  votar = ok,
+  cerrarVotacion = ok,
+}: Props) {
   const [texto, setTexto] = useState('');
   const [ooc, setOoc] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [mas, setMas] = useState(false);
+  const [nuevaVotacion, setNuevaVotacion] = useState(false);
+  const [caras, setCaras] = useState<number>(() => local.leer('dado-elegido', 20));
   const entrada = useRef<HTMLInputElement>(null);
   const j = estado.juego;
   const misTiradas = j.tiradasPendientes.filter((t) => t.jugadorId === estado.yo);
   const otrasTiradas = j.tiradasPendientes.filter((t) => t.jugadorId !== estado.yo);
   const yaActue = j.acciones.some((a) => a.jugadorId === estado.yo);
+  const fueraDelJuego = ooc || !tengoPersonaje;
 
-  const nombreJugador = (id: string) => estado.jugadores.find((x) => x.id === id)?.nombre ?? '?';
-  const conPersonaje = estado.personajes.filter((p) => !estado.jugadores.find((x) => x.id === p.jugadorId)?.ausente);
-  const faltan = j.combate
-    ? []
-    : conPersonaje.filter((p) => !j.acciones.some((a) => a.jugadorId === p.jugadorId)).map((p) => nombreJugador(p.jugadorId));
+  const jugador = (id: string) => estado.jugadores.find((x) => x.id === id);
+  // Igual que el servidor: no se espera a quien está ausente ni a quien se desconectó.
+  const enMesa = estado.personajes.filter((p) => !jugador(p.jugadorId)?.ausente);
+  const conectados = enMesa.filter((p) => jugador(p.jugadorId)?.conectado);
+  const esperados = conectados.length ? conectados : enMesa;
+  const faltan = j.combate ? [] : esperados.filter((p) => !j.acciones.some((a) => a.jugadorId === p.jugadorId)).map((p) => jugador(p.jugadorId)?.nombre ?? '?');
   const turno = j.combate?.orden[j.combate.turno];
+  const esperando = j.iniciada && j.dm === 'libre' && !estado.pausada && j.acciones.length > 0 && !j.tiradasPendientes.length;
 
   async function ejecutar(f: () => Promise<Respuesta>) {
     setOcupado(true);
@@ -53,25 +86,26 @@ export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tir
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (!texto.trim()) return;
-    if (await ejecutar(() => accion(texto, ooc || !tengoPersonaje))) setTexto('');
+    if (await ejecutar(() => accion(texto, fueraDelJuego))) setTexto('');
   }
 
   function preparar(t: string) {
     setTexto(t);
     setOoc(false);
+    setMas(false);
     entrada.current?.focus();
   }
 
   return (
-    <div className="space-y-2 border-t border-stone-800 bg-stone-950 p-3">
-      {/* Estado del DM */}
-      {estado.pausada && <Aviso tono="ambar">⏸️ Partida en pausa. {esAnfitrion ? 'Reanúdala desde el menú del anfitrión.' : 'Esperen al anfitrión.'}</Aviso>}
+    <div className="max-h-[60%] flex-none space-y-2 overflow-y-auto border-t border-stone-800 bg-stone-950 px-3 py-2">
+      {/* Estado del DM: siempre arriba, para que se vea en el celular */}
+      {estado.pausada && <Aviso tono="ambar">⏸️ Partida en pausa. {esAnfitrion ? 'Reanúdala desde ⚙️ Anfitrión.' : 'Esperen al anfitrión.'}</Aviso>}
       {j.dm === 'pensando' && <Aviso tono="ambar">🪶 El DM está pensando…</Aviso>}
       {j.dm === 'error' && (
         <Aviso tono="rojo">
-          No se pudo hablar con la IA: {j.error}. No se perdió nada.{' '}
+          ⚠️ No se pudo hablar con la IA: {j.error}. No se perdió nada.{' '}
           <Boton variante="secundario" className="ml-2 py-1" disabled={ocupado} onClick={() => ejecutar(reintentar)}>
-            Reintentar
+            🔄 Reintentar
           </Boton>
         </Aviso>
       )}
@@ -80,7 +114,7 @@ export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tir
           💸 Se alcanzó el tope de gasto mensual (US${estado.gasto.tope}). El DM queda en pausa.{' '}
           {esAnfitrion && (
             <Boton variante="secundario" className="ml-2 py-1" disabled={ocupado} onClick={() => ejecutar(reintentar)}>
-              Reintentar
+              🔄 Reintentar
             </Boton>
           )}
         </Aviso>
@@ -95,9 +129,40 @@ export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tir
               </Boton>
             </>
           ) : (
-            'Esperando a que el anfitrión empiece la aventura. Mientras, pueden platicar.'
+            '⏳ Esperando a que el anfitrión empiece la aventura. Mientras, pueden platicar.'
           )}
         </Aviso>
+      )}
+      {esperando && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-800 bg-sky-950/40 px-3 py-1.5 text-sm text-sky-100" role="status">
+          <span className="min-w-0 flex-1">{faltan.length ? `⏳ El DM espera a: ${faltan.join(', ')}` : '✅ Todos listos'}</span>
+          <Boton variante="secundario" className="py-1 text-sm" disabled={ocupado} onClick={() => ejecutar(forzar)}>
+            ▶️ Que siga el DM
+          </Boton>
+        </div>
+      )}
+      {turno && <p className="text-sm text-stone-300">⚔️ Turno de <strong>{turno.nombre}</strong>{yaActue ? ' · ya enviaste tu acción ✅' : ''}</p>}
+
+      {/* Votación abierta */}
+      {estado.votacion && (
+        <TarjetaVotacion
+          v={estado.votacion}
+          estado={estado}
+          puedeCerrar={esAnfitrion || estado.votacion.autorId === estado.yo}
+          ocupado={ocupado}
+          votar={(i) => ejecutar(() => votar(i))}
+          cerrar={(cancelar) => ejecutar(() => cerrarVotacion(cancelar))}
+        />
+      )}
+      {nuevaVotacion && !estado.votacion && (
+        <NuevaVotacion
+          sugerencias={j.sugerencias}
+          ocupado={ocupado}
+          cancelar={() => setNuevaVotacion(false)}
+          abrir={async (pregunta, opciones) => {
+            if (await ejecutar(() => abrirVotacion(pregunta, opciones))) setNuevaVotacion(false);
+          }}
+        />
       )}
 
       {/* Tiradas pedidas por el DM */}
@@ -106,27 +171,81 @@ export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tir
           🎲 {t.etiqueta} ({conSigno(t.bono)}){t.modo !== 'normal' ? ` con ${t.modo}` : ''}
         </Boton>
       ))}
-      {otrasTiradas.length > 0 && <p className="text-sm text-stone-300">Esperando tirada: {otrasTiradas.map((t) => `${t.nombre} (${t.etiqueta.replace('Tira ', '')})`).join(', ')}</p>}
+      {otrasTiradas.length > 0 && <p className="text-sm text-stone-300">⏳ Esperando tirada: {otrasTiradas.map((t) => `${t.nombre} (${t.etiqueta.replace('Tira ', '')})`).join(', ')}</p>}
 
-      {/* Sugerencias y botones rápidos */}
-      {j.iniciada && j.sugerencias.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" aria-label="Acciones sugeridas">
+      {/* Sugerencias del DM: una sola fila que se desliza */}
+      {j.iniciada && (j.sugerencias.length > 0 || tengoPersonaje) && (
+        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5" aria-label="Acciones sugeridas">
+          {tengoPersonaje && !estado.votacion && (
+            <button
+              type="button"
+              onClick={() => setNuevaVotacion((x) => !x)}
+              className="flex-none rounded-full border border-sky-700 bg-sky-950/40 px-3 py-1 text-sm whitespace-nowrap text-sky-100 hover:bg-sky-900/50"
+            >
+              🗳️ Votar
+            </button>
+          )}
           {j.sugerencias.map((s) => (
-            <button key={s} type="button" onClick={() => preparar(s)} className="rounded-full border border-amber-700/70 bg-amber-950/30 px-3 py-1 text-sm text-amber-100 hover:bg-amber-900/40">
-              {s}
+            <button
+              key={s}
+              type="button"
+              onClick={() => preparar(s)}
+              className="max-w-[80%] flex-none truncate rounded-full border border-amber-700/70 bg-amber-950/30 px-3 py-1 text-sm text-amber-100 hover:bg-amber-900/40"
+              title={s}
+            >
+              💡 {s}
             </button>
           ))}
         </div>
       )}
-      <div className="flex flex-wrap gap-1.5" aria-label="Acciones rápidas">
-        {RAPIDOS.map(([icono, nombre, prefijo]) => (
-          <button key={nombre} type="button" onClick={() => preparar(prefijo)} className="rounded-lg bg-stone-800 px-2.5 py-1 text-sm hover:bg-stone-700">
-            {icono} {nombre}
-          </button>
-        ))}
-      </div>
 
-      <form onSubmit={enviar} className="flex flex-wrap gap-2">
+      {/* Más acciones (se abren con ➕) */}
+      {mas && (
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Acciones rápidas">
+          {RAPIDOS.map(([icono, nombre, prefijo]) => (
+            <button key={nombre} type="button" onClick={() => preparar(prefijo)} className="rounded-lg bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700">
+              <span className="block text-lg" aria-hidden>
+                {icono}
+              </span>
+              {nombre}
+            </button>
+          ))}
+          {tengoPersonaje && (
+            <button
+              type="button"
+              onClick={() => {
+                setOoc((x) => !x);
+                setMas(false);
+              }}
+              aria-pressed={ooc}
+              className={`col-span-3 rounded-lg px-2 py-2 text-sm sm:col-span-6 ${ooc ? 'bg-sky-800 text-sky-50' : 'bg-stone-800 hover:bg-stone-700'}`}
+            >
+              🗨️ {ooc ? 'Volver a hablar como mi personaje' : 'Escribir fuera del juego (el DM no lo lee)'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {fueraDelJuego && tengoPersonaje && (
+        <p className="flex items-center gap-2 text-xs text-sky-200">
+          🗨️ Fuera del juego: el DM no lo lee.
+          <button className="underline" onClick={() => setOoc(false)}>
+            Hablar como mi personaje
+          </button>
+        </p>
+      )}
+
+      {/* Línea principal: más · texto · dado · enviar */}
+      <form onSubmit={enviar} className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setMas((x) => !x)}
+          aria-expanded={mas}
+          aria-label="Más acciones"
+          className={`h-10 w-10 flex-none rounded-lg text-lg ${mas ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 hover:bg-stone-700'}`}
+        >
+          {mas ? '✕' : '➕'}
+        </button>
         <label htmlFor="que-haces" className="sr-only">
           ¿Qué haces?
         </label>
@@ -136,40 +255,187 @@ export function BarraAcciones({ estado, esAnfitrion, tengoPersonaje, accion, tir
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           maxLength={1000}
-          placeholder={ooc || !tengoPersonaje ? 'Mensaje para la mesa (fuera del juego)…' : '¿Qué haces?'}
-          className="min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
+          enterKeyHint="send"
+          placeholder={fueraDelJuego ? '🗨️ Mensaje para la mesa…' : '¿Qué haces?'}
+          className="h-10 min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3"
         />
-        <label className="flex items-center gap-1 text-sm text-stone-300" title="Los mensajes fuera del juego no los lee el DM">
-          <input type="checkbox" className="accent-amber-400" checked={ooc || !tengoPersonaje} disabled={!tengoPersonaje} onChange={(e) => setOoc(e.target.checked)} />
-          Fuera del juego
+        <label htmlFor="dado-rapido" className="sr-only">
+          Dado
         </label>
-        <Boton type="submit" disabled={!texto.trim() || ocupado}>
-          Enviar
+        <select
+          id="dado-rapido"
+          value={caras}
+          onChange={(e) => {
+            const c = Number(e.target.value);
+            setCaras(c);
+            local.guardar('dado-elegido', c);
+          }}
+          className="h-10 flex-none rounded-lg border border-stone-600 bg-stone-900 px-1 text-sm"
+        >
+          {CARAS.map((c) => (
+            <option key={c} value={c}>
+              d{c}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          aria-label={`Tirar un d${caras}`}
+          title={`Tirar un d${caras}`}
+          disabled={ocupado}
+          onClick={() => ejecutar(() => tirar({ caras: caras as PeticionTirada['caras'], cantidad: 1, modificador: 0, modo: 'normal' }))}
+          className="h-10 w-10 flex-none rounded-lg border border-stone-600 bg-stone-800 text-lg hover:border-amber-400 hover:bg-stone-700 disabled:opacity-50"
+        >
+          🎲
+        </button>
+        <Boton type="submit" disabled={!texto.trim() || ocupado} className="h-10 flex-none px-3" aria-label="Enviar">
+          ➤
         </Boton>
       </form>
 
-      {/* ¿A quién esperamos? */}
-      {j.iniciada && j.dm === 'libre' && !estado.pausada && j.acciones.length > 0 && !j.tiradasPendientes.length && (
-        <p className="flex flex-wrap items-center gap-2 text-sm text-stone-300">
-          {faltan.length ? `Esperando a ${faltan.join(', ')}…` : 'Listo para el DM.'}
-          <Boton variante="secundario" className="py-1 text-sm" disabled={ocupado} onClick={() => ejecutar(forzar)}>
-            Que el DM responda ya
-          </Boton>
-        </p>
-      )}
-      {turno && <p className="text-sm text-stone-300">⚔️ Turno de <strong>{turno.nombre}</strong>{yaActue ? ' · ya enviaste tu acción' : ''}</p>}
       {error && (
         <p role="alert" className="text-sm text-red-300">
-          {error}
+          ⚠️ {error}
         </p>
       )}
     </div>
   );
 }
 
+function TarjetaVotacion({
+  v,
+  estado,
+  puedeCerrar,
+  ocupado,
+  votar,
+  cerrar,
+}: {
+  v: Votacion;
+  estado: EstadoSala;
+  puedeCerrar: boolean;
+  ocupado: boolean;
+  votar: (i: number) => void;
+  cerrar: (cancelar: boolean) => void;
+}) {
+  const nombre = (id: string) => estado.jugadores.find((x) => x.id === id)?.nombre ?? '?';
+  const mio = v.votos[estado.yo];
+  const total = Object.keys(v.votos).length;
+  const votantes = estado.personajes.filter((p) => {
+    const j = estado.jugadores.find((x) => x.id === p.jugadorId);
+    return j && !j.ausente && j.conectado;
+  });
+  const faltan = votantes.filter((p) => !(p.jugadorId in v.votos)).map((p) => nombre(p.jugadorId));
+  const puedoVotar = estado.personajes.some((p) => p.jugadorId === estado.yo);
+  return (
+    <section className="space-y-1.5 rounded-lg border border-sky-700 bg-sky-950/40 p-2" aria-label="Votación">
+      <p className="text-sm text-sky-100">
+        🗳️ <strong>{v.pregunta}</strong> <span className="text-sky-300/80">· abrió {v.autor}</span>
+      </p>
+      <div className="grid gap-1.5">
+        {v.opciones.map((o, i) => {
+          const quienes = Object.entries(v.votos)
+            .filter(([, x]) => x === i)
+            .map(([id]) => nombre(id));
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!puedoVotar || ocupado}
+              onClick={() => votar(i)}
+              aria-pressed={mio === i}
+              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm ${mio === i ? 'border-amber-400 bg-amber-950/40 text-amber-50' : 'border-stone-700 bg-stone-900 hover:border-sky-500'}`}
+            >
+              <span className="min-w-0 flex-1">
+                {mio === i ? '✅ ' : ''}
+                {o}
+                {quienes.length > 0 && <span className="block text-xs text-stone-400">{quienes.join(', ')}</span>}
+              </span>
+              <span className="flex-none font-semibold tabular-nums">{quienes.length}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-sky-200">
+        <span className="min-w-0 flex-1">{faltan.length ? `Faltan por votar: ${faltan.join(', ')}` : `${total} ${total === 1 ? 'voto' : 'votos'}`}</span>
+        {puedeCerrar && (
+          <>
+            <Boton variante="secundario" className="py-1 text-xs" disabled={ocupado || !total} onClick={() => cerrar(false)}>
+              ✅ Cerrar y decidir
+            </Boton>
+            <button className="text-stone-400 underline hover:text-stone-200" disabled={ocupado} onClick={() => cerrar(true)}>
+              Cancelar
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function NuevaVotacion({
+  sugerencias,
+  ocupado,
+  abrir,
+  cancelar,
+}: {
+  sugerencias: string[];
+  ocupado: boolean;
+  abrir: (pregunta: string, opciones: string[]) => void;
+  cancelar: () => void;
+}) {
+  const [pregunta, setPregunta] = useState('');
+  const [marcadas, setMarcadas] = useState<string[]>(sugerencias.slice(0, 5));
+  const [otras, setOtras] = useState(['', '']);
+  const opciones = [...marcadas, ...otras.map((x) => x.trim()).filter(Boolean)].slice(0, 5);
+  return (
+    <section className="space-y-2 rounded-lg border border-sky-700 bg-sky-950/40 p-2 text-sm" aria-label="Nueva votación">
+      <p className="text-sky-100">🗳️ <strong>Nueva votación</strong>: lo que gane se manda al DM como la acción de todo el grupo.</p>
+      <input
+        value={pregunta}
+        onChange={(e) => setPregunta(e.target.value)}
+        maxLength={120}
+        placeholder="¿Qué hacemos? (opcional)"
+        aria-label="Pregunta"
+        className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+      />
+      {sugerencias.map((s) => (
+        <label key={s} className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-1 accent-amber-400"
+            checked={marcadas.includes(s)}
+            onChange={(e) => setMarcadas((xs) => (e.target.checked ? [...xs, s] : xs.filter((x) => x !== s)))}
+          />
+          <span>💡 {s}</span>
+        </label>
+      ))}
+      {otras.map((o, i) => (
+        <input
+          key={i}
+          value={o}
+          onChange={(e) => setOtras((xs) => xs.map((x, k) => (k === i ? e.target.value : x)))}
+          maxLength={200}
+          placeholder="✏️ Otra opción…"
+          aria-label={`Otra opción ${i + 1}`}
+          className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+        />
+      ))}
+      <div className="flex items-center gap-2">
+        <Boton className="py-1" disabled={ocupado || opciones.length < 2} onClick={() => abrir(pregunta, opciones)}>
+          🗳️ Abrir votación
+        </Boton>
+        <button className="text-stone-400 underline hover:text-stone-200" onClick={cancelar}>
+          Cancelar
+        </button>
+        {opciones.length < 2 && <span className="text-xs text-amber-200">Elige o escribe al menos 2 opciones</span>}
+      </div>
+    </section>
+  );
+}
+
 function Aviso({ tono, children }: { tono: 'ambar' | 'rojo'; children: React.ReactNode }) {
   return (
-    <div className={`rounded-lg border px-3 py-2 text-sm ${tono === 'rojo' ? 'border-red-800 bg-red-950/50 text-red-100' : 'border-amber-800 bg-amber-950/40 text-amber-100'}`} role="status">
+    <div className={`rounded-lg border px-3 py-1.5 text-sm ${tono === 'rojo' ? 'border-red-800 bg-red-950/50 text-red-100' : 'border-amber-800 bg-amber-950/40 text-amber-100'}`} role="status">
       {children}
     </div>
   );

@@ -27,6 +27,7 @@ import {
   idiomasAElegir,
   opcionesHabilidades,
   trucosDeRaza,
+  trucoDeRazaEnListaDeClase,
   validarPersonaje,
   type Personaje,
 } from '../../../shared/personaje';
@@ -243,6 +244,8 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
   const trucosRaza = elegibleDe ? CONJUROS.filter((s) => s.nivel === 0 && s.clases.includes(elegibleDe)) : [];
   const trucosElegidosClase = p.trucos.filter((t) => trucosClase.some((s) => s.id === t) && !trucosFijos.includes(t));
   const trucoDeRaza = p.trucos.filter((t) => !trucosFijos.includes(t) && !trucosElegidosClase.includes(t));
+  // Alto elfo mago o inventor: el truco de raza sale de la misma lista, así que se eligen juntos.
+  const compartido = trucoDeRazaEnListaDeClase(p);
   const disponibles = m ? Array.from({ length: m.nivelMax }, (_, i) => conjurosDisponibles(p.clase, i + 1)).flat() : [];
 
   const actualizarEquipo = (equipo: Personaje['equipo']) => cambiar({ equipo });
@@ -344,14 +347,19 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
       )}
       {m && m.trucos > 0 && (
         <ListaConjuros
-          titulo={<Termino id="truco">Trucos</Termino>}
+          titulo={
+            <>
+              ✨ <Termino id="truco">Trucos</Termino>
+              {compartido && <span className="ml-2 text-sm text-stone-300">({m.trucos} de tu clase + 1 extra por ser alto elfo)</span>}
+            </>
+          }
           conjuros={trucosClase}
           elegidos={trucosElegidosClase}
-          max={m.trucos}
-          alCambiar={(ids) => cambiar({ trucos: [...trucosFijos, ...trucoDeRaza, ...ids] })}
+          max={m.trucos + (compartido ? 1 : 0)}
+          alCambiar={(ids) => cambiar({ trucos: [...trucosFijos, ...(compartido ? [] : trucoDeRaza), ...ids] })}
         />
       )}
-      {elegibleDe && (
+      {elegibleDe && !compartido && (
         <ListaConjuros
           titulo="Truco de alto elfo (lista de mago)"
           conjuros={trucosRaza.filter((s) => !trucosElegidosClase.includes(s.id))}

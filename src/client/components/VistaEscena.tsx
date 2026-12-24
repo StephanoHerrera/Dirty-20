@@ -15,12 +15,19 @@ export function VistaEscena({
   campanaId,
   estado,
   moverFicha,
+  plegada = false,
+  plegar,
 }: {
   campanaId: string;
   estado: EstadoSala;
   moverFicha: (mapa: string, id: string, x: number, y: number) => void;
+  /** En el celular la imagen se puede plegar para que el chat tenga más espacio. */
+  plegada?: boolean;
+  plegar?: () => void;
 }) {
-  const enEscena = estado.juego.escena.imagenId;
+  const fondo = estado.juego.escena.fondoId;
+  // Si nadie está mostrando nada, se ve el fondo del lugar.
+  const enEscena = estado.juego.escena.imagenId ?? (estado.imagenes.some((i) => i.id === fondo) ? fondo : undefined);
   // null = seguir la escena; un id = estoy hojeando otra imagen solo yo.
   const [viendo, setViendo] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -34,6 +41,8 @@ export function VistaEscena({
   const imagen = estado.imagenes.find((i) => i.id === id);
   const lista = [...estado.imagenes].filter((i) => i.estado !== 'describiendo' || i.subidaPor === estado.yo).reverse();
   const esDeEscena = !!imagen && imagen.id === enEscena;
+  const esAnfitrion = estado.campana.anfitrionId === estado.yo;
+  const puedoBorrar = !!imagen && (imagen.subidaPor === estado.yo || esAnfitrion);
 
   async function subir(files: FileList | null) {
     if (!files?.length) return;
@@ -52,24 +61,38 @@ export function VistaEscena({
     }
   }
 
-  async function mostrar(imgId: string) {
+  async function pedir(f: () => Promise<unknown>, alTerminar?: () => void) {
     setAviso(null);
     try {
-      await api(`/api/campanas/${campanaId}/imagenes/${imgId}/escena`, {});
-      setViendo(null);
+      await f();
+      alTerminar?.();
     } catch (e) {
       setAviso((e as Error).message);
     }
   }
+  const mostrar = (imgId: string) => pedir(() => api(`/api/campanas/${campanaId}/imagenes/${imgId}/escena`, {}), () => setViendo(null));
+  const ponerFondo = (imgId: string) => pedir(() => api(`/api/campanas/${campanaId}/imagenes/${imgId}/fondo`, {}));
+  const quitarFondo = () => pedir(() => api(`/api/campanas/${campanaId}/fondo`, undefined, 'DELETE'));
+  const borrar = (imgId: string, nombre: string) => {
+    if (!confirm(`¿Borrar la imagen «${nombre}»? Se borra para todos.`)) return;
+    void pedir(() => api(`/api/campanas/${campanaId}/imagenes/${imgId}`, undefined, 'DELETE'), () => setViendo(null));
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-stone-900/50">
       <div className="flex items-center gap-2 px-4 pt-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-lg text-amber-100">📍 {estado.juego.escena.lugar}</p>
-          {estado.juego.escena.objetivo && <p className="truncate text-sm text-stone-300">🎯 {estado.juego.escena.objetivo}</p>}
+          {estado.juego.escena.objetivo && !plegada && <p className="truncate text-sm text-stone-300">🎯 {estado.juego.escena.objetivo}</p>}
         </div>
+        {plegar && (
+          <button onClick={plegar} className="flex-none rounded-md px-2 py-1 text-sm text-stone-300 hover:bg-stone-800" aria-expanded={!plegada}>
+            {plegada ? '🔽 Ver imagen' : '🔼 Ocultar'}
+          </button>
+        )}
       </div>
+      {!plegada && (
+        <>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 py-2">
         {!imagen ? (
@@ -93,19 +116,32 @@ export function VistaEscena({
         <div className="flex flex-wrap items-center gap-2 px-4 pb-1 text-sm">
           <span className="min-w-0 flex-1 truncate text-stone-300">
             {ICONO_TIPO[imagen.tipo]} {imagen.nombre}{' '}
-            <span className="text-stone-400">{esDeEscena ? '· la ven todos' : '· solo la ves tú'}</span>
+            <span className="text-stone-400">{esDeEscena ? (imagen.id === estado.juego.escena.imagenId ? '· la ven todos' : '· de fondo, la ven todos') : '· solo la ves tú'}</span>
           </span>
           {!esDeEscena && (
-            <>
-              <button className="rounded-md bg-amber-400 px-3 py-1 font-semibold text-stone-950 hover:bg-amber-300" onClick={() => mostrar(imagen.id)}>
-                📣 Mostrar a todos
+            <button className="rounded-md bg-amber-400 px-3 py-1 font-semibold text-stone-950 hover:bg-amber-300" onClick={() => mostrar(imagen.id)}>
+              📣 Mostrar a todos
+            </button>
+          )}
+          {imagen.tipo !== 'mapa' &&
+            (imagen.id === fondo ? (
+              <button className="rounded-md px-2 py-1 text-stone-300 hover:bg-stone-800" onClick={quitarFondo} title="Quitar esta imagen del fondo">
+                🏞️ Quitar de fondo
               </button>
-              {enEscena && (
-                <button className="rounded-md px-2 py-1 text-stone-300 hover:bg-stone-800" onClick={() => setViendo(null)}>
-                  Volver a la escena
-                </button>
-              )}
-            </>
+            ) : (
+              <button className="rounded-md border border-stone-600 px-2 py-1 text-stone-200 hover:bg-stone-800" onClick={() => ponerFondo(imagen.id)} title="Fondo fijo del lugar, detrás del chat">
+                🏞️ Poner de fondo
+              </button>
+            ))}
+          {puedoBorrar && (
+            <button className="rounded-md px-2 py-1 text-red-300 hover:bg-red-950/50" onClick={() => borrar(imagen.id, imagen.nombre)} aria-label={`Borrar ${imagen.nombre}`}>
+              🗑️
+            </button>
+          )}
+          {!esDeEscena && enEscena && (
+            <button className="rounded-md px-2 py-1 text-stone-300 hover:bg-stone-800" onClick={() => setViendo(null)}>
+              ↩️ Volver a la escena
+            </button>
           )}
         </div>
       )}
@@ -143,6 +179,11 @@ export function VistaEscena({
                 👁️
               </span>
             )}
+            {i.id === fondo && (
+              <span className="absolute bottom-0.5 left-0.5 rounded bg-stone-950/80 px-1 text-[10px]" aria-label="de fondo">
+                🏞️
+              </span>
+            )}
             {i.secreta && (
               <span className="absolute top-0.5 left-0.5 rounded bg-stone-950/80 px-1 text-[10px]" aria-label="secreta">
                 🔒
@@ -151,6 +192,8 @@ export function VistaEscena({
           </button>
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 }

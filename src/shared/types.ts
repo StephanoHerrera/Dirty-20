@@ -45,6 +45,17 @@ export interface JugadorPublico {
   conectado: boolean;
 }
 
+/** Votación para decidir qué hace el grupo: lo que gana se manda al DM como acción del grupo. */
+export interface Votacion {
+  id: string;
+  pregunta: string;
+  opciones: string[];
+  /** jugadorId → índice de la opción elegida */
+  votos: Record<string, number>;
+  autorId: string;
+  autor: string;
+}
+
 export interface EstadoSala {
   campana: { id: string; nombre: string; tono: Tono; resumen: string; anfitrionId: string; invitacion?: string; urlPublica?: string };
   yo: string;
@@ -56,6 +67,7 @@ export interface EstadoSala {
   juego: EstadoJuego;
   pausada: boolean;
   gasto: Gasto;
+  votacion: Votacion | null;
 }
 
 export type JuegoPublico = Pick<EstadoSala, 'juego' | 'pausada' | 'gasto'>;

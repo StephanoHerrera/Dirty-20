@@ -409,8 +409,9 @@ export async function crearApp(op: OpcionesApp) {
     img.borrarImagen(db, imagen.id);
     await img.borrarArchivos(config.DATA_DIR, campanaId, imagen.id);
     const e = repo.leerEstado(db, campanaId);
-    if (e.escena.imagenId === imagen.id) {
-      e.escena.imagenId = undefined;
+    if (e.escena.imagenId === imagen.id || e.escena.fondoId === imagen.id) {
+      if (e.escena.imagenId === imagen.id) e.escena.imagenId = undefined;
+      if (e.escena.fondoId === imagen.id) e.escena.fondoId = undefined;
       repo.guardarEstado(db, campanaId, e);
       salas.avisarJuego(campanaId);
     }
@@ -431,6 +432,30 @@ export async function crearApp(op: OpcionesApp) {
     if (imagen.secreta) img.editarImagen(db, imagen.id, { secreta: false });
     salas.avisarJuego(campanaId);
     salas.avisarImagenes(campanaId);
+    return { ok: true };
+  });
+
+  /** Fondo fijo del lugar (detrás del chat). Cualquier jugador lo pone o lo quita. */
+  app.post('/api/campanas/:id/imagenes/:img/fondo', async (req) => {
+    const { campanaId, jugador, imagen } = exigirImagen(req);
+    if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
+    const e = repo.leerEstado(db, campanaId);
+    e.escena.fondoId = imagen.id;
+    repo.guardarEstado(db, campanaId, e);
+    if (imagen.secreta) img.editarImagen(db, imagen.id, { secreta: false });
+    salas.sistema(campanaId, `🏞️ ${jugador.nombre} puso «${imagen.nombre}» de fondo.`);
+    salas.avisarJuego(campanaId);
+    salas.avisarImagenes(campanaId);
+    return { ok: true };
+  });
+
+  app.delete('/api/campanas/:id/fondo', async (req) => {
+    const { campanaId } = exigirJugador(req);
+    if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
+    const e = repo.leerEstado(db, campanaId);
+    e.escena.fondoId = undefined;
+    repo.guardarEstado(db, campanaId, e);
+    salas.avisarJuego(campanaId);
     return { ok: true };
   });
 

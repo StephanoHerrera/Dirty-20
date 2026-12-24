@@ -397,6 +397,15 @@ export function trucosDeRaza(p: Pick<Personaje, 'raza' | 'subraza'>) {
   return { fijos: raza?.trucos ?? [], elegibleDe: sub?.trucoDe };
 }
 
+/**
+ * ¿El truco extra de la raza sale de la misma lista que los de la clase? (alto elfo mago o inventor).
+ * Entonces no se puede saber cuál es «el de raza»: se eligen todos juntos, con uno más de límite.
+ */
+export function trucoDeRazaEnListaDeClase(p: Pick<Personaje, 'raza' | 'subraza' | 'clase'>) {
+  const { elegibleDe } = trucosDeRaza(p);
+  return !!elegibleDe && clasePorId.get(p.clase)?.conjuros?.lista === elegibleDe;
+}
+
 /** Cantidad de conjuros (no trucos) que el jugador elige en la creación/edición. */
 export function conjurosAElegir(p: Personaje): number {
   const m = calcular(p).magia;

@@ -81,6 +81,7 @@ describe('pantalla de juego', async () => {
     juego: EstadoJuego.parse({ iniciada: true, sugerencias: ['Huir', 'Pelear', 'Hablar'], ...juego }),
     pausada: false,
     gasto: { campana: 0.01, mes: 0.2, tope: 3 },
+    votacion: null,
   });
   const barra = (e: EstadoSala) =>
     renderToString(<BarraAcciones estado={e} esAnfitrion tengoPersonaje accion={ok} tirarPendiente={ok} forzar={ok} reintentar={ok} iniciar={ok} />).replace(/<!-- -->/g, '');
@@ -93,7 +94,31 @@ describe('pantalla de juego', async () => {
     expect(barra(conTirada)).toContain('Tira Percepción (+3)');
     expect(barra(estado({ dm: 'error', error: 'error 503' }))).toContain('Reintentar');
     expect(barra(estado({ iniciada: false }))).toContain('Empezar aventura');
-    expect(barra(estado({ acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'Breña', texto: 'x' }] }))).toMatch(/Esperando a Beto, Caro/);
+    const actuoAna = estado({ acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'Breña', texto: 'x' }] });
+    expect(barra(actuoAna)).toContain('El DM espera a: Beto, Caro');
+    expect(barra(actuoAna)).toContain('Que siga el DM');
+    // A quien se desconectó no se le espera.
+    const sinCaro = { ...actuoAna, jugadores: actuoAna.jugadores.map((j) => (j.id === 'j2' ? { ...j, conectado: false } : j)) };
+    expect(barra(sinCaro)).toContain('El DM espera a: Beto<');
+    // Dado de un clic junto al texto, y botón para votar.
+    expect(barra(estado())).toContain('Tirar un d20');
+    expect(barra(estado())).toContain('🗳️ Votar');
+  });
+
+  it('votación abierta: opciones con votos y quién falta', () => {
+    const e = { ...estado(), votacion: { id: 'v', pregunta: '¿Entramos al molino?', opciones: ['Sí', 'No'], votos: { j1: 0 }, autorId: 'j0', autor: 'Ana' } };
+    const html = barra(e);
+    expect(html).toContain('¿Entramos al molino?');
+    expect(html).toContain('Faltan por votar: Ana, Caro');
+    expect(html).toContain('Cerrar y decidir');
+  });
+
+  it('el alto elfo inventor elige 3 trucos juntos (2 de clase + 1 de raza)', () => {
+    const base = personajeSorpresa();
+    const p = { ...base, raza: 'elfo', subraza: 'alto-elfo', clase: 'inventor', subclase: undefined, trucos: ['impacto-certero', 'ilusion-menor', 'rayo-de-escarcha'], conjuros: [], preparados: [] };
+    const html = renderToString(<PasoEquipo p={p} cambiar={nada} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('Elegidos: 3 de 3');
+    expect(html).toContain('1 extra por ser alto elfo');
   });
 
   it('grupo con combate, chat con narración en vivo y paneles', () => {
@@ -134,6 +159,7 @@ describe('imágenes en pantalla', async () => {
     juego: EstadoJuego.parse({ escena: { lugar: 'El molino', objetivo: '', imagenId }, monstruos: [{ id: 'm1', monstruoId: 'goblin', nombre: 'Goblin', pv: 7, pvMax: 7, ca: 15 }] }),
     pausada: false,
     gasto: { campana: 0, mes: 0, tope: 3 },
+    votacion: null,
   });
   const limpio = (h: string) => h.replace(/<!-- -->/g, '');
 

@@ -14,10 +14,10 @@ import { Conjuros, Diario, Inventario } from '../components/Paneles';
 import { Anfitrion } from '../components/Anfitrion';
 import { NOMBRE_TONO } from '../../shared/juego';
 import { Escena } from '../components/Escena';
-import { DadosRapidos, VistaEscena } from '../components/VistaEscena';
+import { VistaEscena } from '../components/VistaEscena';
 import { Biblioteca } from '../components/Biblioteca';
 import { Glosario, Tutorial } from '../components/Ayuda';
-import { local } from '../api';
+import { local, urlImagen } from '../api';
 
 interface InfoCampana {
   id: string;
@@ -80,6 +80,11 @@ function Sala({ campanaId }: { campanaId: string }) {
     local.guardar('vista-mesa', nuevo);
     setModo(nuevo);
   };
+  const [plegada, setPlegada] = useState(() => local.leer('escena-plegada', false));
+  const plegar = () => {
+    local.guardar('escena-plegada', !plegada);
+    setPlegada(!plegada);
+  };
   const [ayuda, setAyuda] = useState<'tutorial' | 'glosario' | null>(() => (local.leer('tutorial-visto', false) ? null : 'tutorial'));
   // En el celular se ve un panel a la vez, con pestañas abajo.
   const [vista, setVista] = useState<'mesa' | 'grupo' | 'panel'>('mesa');
@@ -117,15 +122,17 @@ function Sala({ campanaId }: { campanaId: string }) {
   const enlace = estado.campana.invitacion ? `${estado.campana.urlPublica ?? location.origin}/unirse/${estado.campana.invitacion}` : null;
   const ultimaNarracion = [...estado.mensajes].reverse().find((m) => m.tipo === 'narracion');
   const anteriormente = estado.campana.resumen || (estado.juego.turnos > 3 ? ultimaNarracion?.texto : '');
+  // Fondo fijo del lugar: se ve tenue detrás del chat.
+  const fondo = estado.imagenes.find((i) => i.id === estado.juego.escena.fondoId && i.tipo !== 'mapa');
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-800 px-4 py-2">
+      <header className="flex items-center gap-x-1.5 border-b border-stone-800 px-3 py-1.5 sm:gap-x-3 sm:px-4">
         <button onClick={() => navegar('/')} className="font-serif text-xl text-amber-300" aria-label="Ir al inicio">
           🎲
         </button>
-        <h1 className="min-w-0 flex-1 truncate font-serif text-xl">
-          {estado.campana.nombre} <span className="text-sm text-stone-400">· {NOMBRE_TONO[estado.campana.tono]}</span>
+        <h1 className="min-w-0 flex-1 truncate font-serif text-lg sm:text-xl">
+          {estado.campana.nombre} <span className="hidden text-sm text-stone-400 sm:inline">· {NOMBRE_TONO[estado.campana.tono]}</span>
         </h1>
         {!conectado && <span className="rounded bg-red-900 px-2 py-0.5 text-sm">Reconectando…</span>}
         <span className="hidden text-xs text-stone-400 sm:inline" title="Costo estimado de la IA">
@@ -178,7 +185,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           <Grupo estado={estado} />
           {enlace && (
             <div className="mt-4 space-y-2 text-sm">
-              <p className="text-stone-300">Invita a tus amigos con este enlace:</p>
+              <p className="text-stone-300">💌 Invita a tus amigos con este enlace:</p>
               <input readOnly value={enlace} className="w-full rounded bg-stone-900 px-2 py-1 text-stone-300" onFocus={(e) => e.target.select()} aria-label="Enlace de invitación" />
               <Boton
                 variante="secundario"
@@ -193,7 +200,7 @@ function Sala({ campanaId }: { campanaId: string }) {
                   }
                 }}
               >
-                {copiado ? '¡Copiado!' : 'Copiar enlace'}
+                {copiado ? '✅ ¡Copiado!' : '📋 Copiar enlace'}
               </Boton>
             </div>
           )}
@@ -201,8 +208,8 @@ function Sala({ campanaId }: { campanaId: string }) {
 
         <section className={`${vista === 'mesa' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col md:flex`} aria-label="Mesa">
           {modo === 'escena' ? (
-            <div className="h-[45%] min-h-56 flex-none border-b border-stone-800">
-              <VistaEscena campanaId={campanaId} estado={estado} moverFicha={sala.moverFicha} />
+            <div className={`${plegada ? '' : 'h-[36%] min-h-44 md:h-[45%] md:min-h-56'} flex-none border-b border-stone-800`}>
+              <VistaEscena campanaId={campanaId} estado={estado} moverFicha={sala.moverFicha} plegada={plegada} plegar={plegar} />
             </div>
           ) : (
             <Escena estado={estado} moverFicha={sala.moverFicha} />
@@ -238,7 +245,18 @@ function Sala({ campanaId }: { campanaId: string }) {
               .
             </div>
           )}
-          <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} parcial={parcial} />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            {fondo && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20"
+                style={{ backgroundImage: `url(${urlImagen(fondo.id)})` }}
+              />
+            )}
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} parcial={parcial} />
+            </div>
+          </div>
           <BarraAcciones
             estado={estado}
             esAnfitrion={esAnfitrion}
@@ -248,8 +266,11 @@ function Sala({ campanaId }: { campanaId: string }) {
             forzar={sala.forzar}
             reintentar={sala.reintentar}
             iniciar={() => sala.anfitrion({ accion: 'iniciar' })}
+            tirar={sala.tirar}
+            abrirVotacion={sala.abrirVotacion}
+            votar={sala.votar}
+            cerrarVotacion={sala.cerrarVotacion}
           />
-          {modo === 'escena' && <DadosRapidos tirar={sala.tirar} />}
         </section>
 
         <aside className={`${vista === 'panel' ? 'flex flex-1' : 'hidden'} min-h-0 flex-col md:flex md:w-96 md:flex-none md:border-l md:border-stone-800`} aria-label="Panel personal">
@@ -291,7 +312,7 @@ function Sala({ campanaId }: { campanaId: string }) {
               key={id}
               onClick={() => setVista(id)}
               aria-current={vista === id ? 'page' : undefined}
-              className={`relative flex-1 py-2 text-sm ${vista === id ? 'text-amber-300' : 'text-stone-400'}`}
+              className={`relative flex-1 py-1.5 text-xs ${vista === id ? 'text-amber-300' : 'text-stone-400'}`}
             >
               <span className="block text-xl" aria-hidden>
                 {icono}
@@ -308,10 +329,10 @@ function Sala({ campanaId }: { campanaId: string }) {
 
 type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'imagenes' | 'dados';
 const PESTANAS: [Pestana, string][] = [
-  ['hoja', 'Mi hoja'],
-  ['inventario', 'Inventario'],
-  ['conjuros', 'Conjuros'],
-  ['diario', 'Diario'],
-  ['imagenes', 'Imágenes'],
-  ['dados', 'Dados'],
+  ['hoja', '📜 Mi hoja'],
+  ['inventario', '🎒 Inventario'],
+  ['conjuros', '✨ Conjuros'],
+  ['diario', '📔 Diario'],
+  ['imagenes', '🖼️ Imágenes'],
+  ['dados', '🎲 Dados'],
 ];
