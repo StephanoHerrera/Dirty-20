@@ -261,3 +261,49 @@ describe('mesas en juego', () => {
     }
   });
 });
+
+describe('borrar todas las partidas', () => {
+  it('solo desde la PC de la mesa: deja respaldo, saca a los conectados y conserva el gasto de IA', async () => {
+    const { levantar: lev, esperar: esp } = await import('./ayuda');
+    const { existsSync } = await import('node:fs');
+    const srv = await lev();
+    try {
+      const ana = new srv.Cliente();
+      await ana.pedir('/api/acceso', { password: 'secreto' });
+      expect((await ana.pedir('/api/sesion')).datos.local).toBe(true);
+      const { datos } = await ana.pedir('/api/campanas', { nombre: 'Una', jugador: 'Ana', pin: '1111', rapida: true });
+      await ana.pedir('/api/campanas', { nombre: 'Otra', jugador: 'Ana', pin: '1111', rapida: true });
+      srv.db.prepare("INSERT INTO llm_usage (campana_id, tipo, modelo, cache_hit, cache_miss, salida, usd) VALUES (?, 'turno', 'x', 0, 1, 1, 0.5)").run(datos.id);
+      const s = ana.sala(datos.id);
+      await esp(s, 'estado');
+      const aviso = esp<string>(s, 'error_sala');
+
+      // Lo que llega por el túnel (Tailscale Funnel / Cloudflare) no puede borrar, aunque tenga la contraseña.
+      for (const marca of [{ 'tailscale-funnel-request': '?1', 'x-forwarded-for': '1.2.3.4' }, { 'cf-connecting-ip': '1.2.3.4' }] as Record<string, string>[]) {
+        const r = await fetch(srv.url + '/api/admin/borrar-todo', {
+          method: 'POST',
+          headers: { cookie: ana.cookie, 'content-type': 'application/json', ...marca },
+          body: JSON.stringify({ confirmar: true }),
+        });
+        expect(r.status).toBe(403);
+        const ses = await fetch(srv.url + '/api/sesion', { headers: { cookie: ana.cookie, ...marca } });
+        expect((await ses.json()).local).toBe(false);
+      }
+      expect((await ana.pedir('/api/admin/borrar-todo', {})).status).toBe(400); // sin confirmar, nada
+      expect((srv.db.prepare('SELECT COUNT(*) AS n FROM campaigns').get() as { n: number }).n).toBe(2);
+
+      const r = await ana.pedir('/api/admin/borrar-todo', { confirmar: true });
+      expect(r.datos.borradas).toBe(2);
+      expect(await aviso).toContain('borró todas las partidas');
+      expect(existsSync(`${r.datos.respaldo}/mesa.db`)).toBe(true);
+      for (const tabla of ['campaigns', 'players', 'messages', 'characters', 'images']) {
+        expect((srv.db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get() as { n: number }).n).toBe(0);
+      }
+      expect((srv.db.prepare('SELECT SUM(usd) AS t FROM llm_usage').get() as { t: number }).t).toBe(0.5);
+      expect((await ana.pedir(`/api/campanas/${datos.id}`)).status).toBe(404);
+      expect((await ana.pedir('/api/mesas')).datos.mesas).toEqual([]);
+    } finally {
+      await srv.cerrar();
+    }
+  });
+});

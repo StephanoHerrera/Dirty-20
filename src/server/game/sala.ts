@@ -80,6 +80,13 @@ export class Salas {
     return mesas;
   }
 
+  /** Saca a todos de todas las mesas (antes de borrar las partidas). */
+  cerrarTodas(aviso: string) {
+    this.io.emit('error_sala', aviso);
+    this.io.disconnectSockets(true);
+    this.conectados.clear();
+  }
+
   estadoPara(campanaId: string, jugadorId: string): EstadoSala {
     const campana = repo.obtenerCampana(this.db, campanaId)!;
     return {

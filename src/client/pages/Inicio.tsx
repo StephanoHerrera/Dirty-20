@@ -52,8 +52,48 @@ export function Inicio() {
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const recientes = local.leer<CampanaReciente[]>('campanas', []);
+  const [recientes, setRecientes] = useState(() => local.leer<CampanaReciente[]>('campanas', []));
   const [mesas, setMesas] = useState<MesaAbierta[]>([]);
+  const [enEstaPC, setEnEstaPC] = useState(false);
+  const [borrando, setBorrando] = useState(false);
+
+  useEffect(() => {
+    api<{ local?: boolean }>('/api/sesion')
+      .then((r) => setEnEstaPC(!!r.local))
+      .catch(() => {});
+    // «Tus campañas» olvida las partidas que ya no existen (por ejemplo, si el anfitrión las borró).
+    const guardadas = local.leer<CampanaReciente[]>('campanas', []);
+    Promise.all(
+      guardadas.map((c) =>
+        api(`/api/campanas/${c.id}`)
+          .then(() => true)
+          .catch((e: Error) => !/no existe/.test(e.message)),
+      ),
+    ).then((siguen) => {
+      const vivas = guardadas.filter((_, i) => siguen[i]);
+      if (vivas.length !== guardadas.length) {
+        local.guardar('campanas', vivas);
+        setRecientes(vivas);
+      }
+    });
+  }, []);
+
+  async function borrarTodo() {
+    if (!confirm('¿Borrar TODAS las partidas? Se borran jugadores, chat, personajes e imágenes de todas las mesas, y se saca a quien esté jugando.\n\n(Queda un respaldo en la carpeta data/respaldos por si te arrepientes.)')) return;
+    setBorrando(true);
+    setError(null);
+    try {
+      const r = await api<{ borradas: number }>('/api/admin/borrar-todo', { confirmar: true });
+      local.guardar('campanas', []);
+      setRecientes([]);
+      setMesas([]);
+      alert(`Listo: se borraron ${r.borradas} partidas.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBorrando(false);
+    }
+  }
 
   useEffect(() => {
     // Las mesas en juego se revisan seguido: si el anfitrión abre la suya, aparece sola.
@@ -245,6 +285,15 @@ export function Inicio() {
           </Boton>
         </form>
       </Tarjeta>
+
+      {enEstaPC && (
+        <Tarjeta titulo="🛠️ Solo en esta PC">
+          <p className="mb-3 text-sm text-stone-300">Esto solo aparece en la computadora donde está abierta la mesa; tus amigos no lo ven.</p>
+          <Boton variante="secundario" className="w-full border-red-400/60 text-red-200" disabled={borrando} onClick={borrarTodo}>
+            {borrando ? 'Borrando…' : '🗑️ Borrar todas las partidas'}
+          </Boton>
+        </Tarjeta>
+      )}
     </Pantalla>
   );
 }

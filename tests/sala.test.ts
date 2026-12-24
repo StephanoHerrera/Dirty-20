@@ -29,7 +29,7 @@ describe('acceso y sala en tiempo real', () => {
     expect((await anfitrion.pedir('/api/campanas', { nombre: 'X', jugador: 'Y', pin: '1234' })).status).toBe(401);
     expect((await anfitrion.pedir('/api/acceso', { password: 'mal' })).status).toBe(401);
     expect((await anfitrion.pedir('/api/acceso', { password: 'secreto' })).status).toBe(200);
-    expect((await anfitrion.pedir('/api/sesion')).datos).toEqual({ acceso: true });
+    expect((await anfitrion.pedir('/api/sesion')).datos).toMatchObject({ acceso: true });
   });
 
   it('el anfitrión crea la campaña y obtiene invitación', async () => {

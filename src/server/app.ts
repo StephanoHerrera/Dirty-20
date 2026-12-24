@@ -1,9 +1,9 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import cookie from '@fastify/cookie';
 import { randomBytes } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { Server } from 'socket.io';
 import { z } from 'zod';
 import { Personaje, nivelPorXp, prepararPersonaje, validarPersonaje } from '../shared/personaje';
@@ -39,6 +39,18 @@ export interface OpcionesApp {
 }
 
 const UN_ANO = 60 * 60 * 24 * 365;
+/**
+ * ¿La petición viene de la PC donde corre la mesa? Lo que llega por internet (Tailscale Funnel,
+ * Cloudflare) también entra por 127.0.0.1, pero el túnel le pone sus marcas; lo de la red Wi-Fi
+ * llega con otra IP. Solo desde esta PC se permiten acciones como borrar todas las partidas.
+ */
+export function esDesdeEstaPC(req: FastifyRequest): boolean {
+  const ip = req.socket.remoteAddress ?? '';
+  const h = req.headers;
+  const marcas = ['x-forwarded-for', 'forwarded', 'tailscale-funnel-request', 'cf-connecting-ip', 'x-real-ip'];
+  return /^(127\.|::1$|::ffff:127\.)/.test(ip) && !marcas.some((m) => h[m] !== undefined);
+}
+
 const COOKIE = { path: '/', httpOnly: true, sameSite: 'lax' as const, signed: true, maxAge: UN_ANO };
 const cookieJugador = (campanaId: string) => `j_${campanaId}`;
 
@@ -115,7 +127,7 @@ export async function crearApp(op: OpcionesApp) {
     }
   });
 
-  app.get('/api/sesion', async (req) => ({ acceso: tieneAcceso(req) }));
+  app.get('/api/sesion', async (req) => ({ acceso: tieneAcceso(req), local: esDesdeEstaPC(req) }));
 
   app.post('/api/acceso', async (req, reply) => {
     const { password } = validar(AccesoBody, req.body);
@@ -161,6 +173,26 @@ export async function crearApp(op: OpcionesApp) {
     if (datos.rapida) asignarPregenerado(campana.id, jugador.id);
     reply.setCookie(cookieJugador(campana.id), jugador.id, COOKIE);
     return { id: campana.id, nombre: campana.nombre, invitacion: campana.invitacion };
+  });
+
+  /**
+   * Borra todas las partidas (jugadores, chat, personajes, imágenes). Solo desde la PC de la mesa.
+   * Antes deja un respaldo en data/respaldos por si fue un error. El gasto de IA del mes se conserva,
+   * para que el tope mensual siga contando.
+   */
+  app.post('/api/admin/borrar-todo', async (req) => {
+    if (!esDesdeEstaPC(req)) throw new ErrorHttp(403, 'Esto solo se puede hacer desde la PC donde está abierta la mesa');
+    validar(z.object({ confirmar: z.literal(true) }), req.body);
+    const sello = new Date().toISOString().replace(/[:.]/g, '-');
+    const carpeta = join(config.DATA_DIR, 'respaldos', sello);
+    await mkdir(carpeta, { recursive: true });
+    db.exec(`VACUUM INTO '${join(carpeta, 'mesa.db').replace(/'/g, "''")}'`);
+    const subidas = join(config.DATA_DIR, 'uploads');
+    if (existsSync(subidas)) await rename(subidas, join(carpeta, 'uploads'));
+    salas.cerrarTodas('El anfitrión borró todas las partidas. Vuelve al inicio para empezar una nueva.');
+    const { n } = db.prepare('SELECT COUNT(*) AS n FROM campaigns').get() as { n: number };
+    db.exec('DELETE FROM campaigns'); // jugadores, mensajes, tiradas, personajes, turnos e imágenes se van en cascada
+    return { borradas: n, respaldo: carpeta };
   });
 
   // Quien ya pasó la contraseña del sitio es de confianza: ve las mesas en juego y puede unirse.
