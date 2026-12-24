@@ -1,4 +1,4 @@
-# Mesa del DM — imagen para correr la mesa en un servidor o en Docker Desktop.
+# Dirty 20 — imagen para correr la mesa en un servidor o en Docker Desktop.
 #   docker build -t mesa-dm .
 #   docker run -d -p 3000:3000 -v mesa-datos:/app/data --env-file .env --name mesa mesa-dm
 FROM node:24-slim AS construccion

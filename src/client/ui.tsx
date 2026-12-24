@@ -52,7 +52,7 @@ export function AvisoError({ texto }: { texto: string | null }) {
 export function Pantalla({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-6 px-4 py-10">
-      <h1 className="text-center font-serif text-4xl text-amber-300">🎲 Mesa del DM</h1>
+      <h1 className="text-center font-serif text-4xl text-amber-300">🎲 Dirty 20</h1>
       {children}
       <footer className="text-center text-sm text-stone-400">
         <a href="/creditos" onClick={(e) => { e.preventDefault(); history.pushState(null, '', '/creditos'); dispatchEvent(new PopStateEvent('popstate')); }} className="underline hover:text-stone-300">

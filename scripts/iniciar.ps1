@@ -1,5 +1,5 @@
 ﻿<#
-  Mesa del DM: lanzador para Windows.
+  Dirty 20: lanzador para Windows.
   Revisa Node, instala lo necesario, prepara la configuración la primera vez,
   arranca el servidor, abre el navegador y (si quieres) el túnel de Cloudflare para jugar por internet.
 
@@ -79,7 +79,7 @@ function Amarrar($proceso) {
 }
 
 Write-Host ''
-Write-Host '   🎲  Mesa del DM' -ForegroundColor Yellow
+Write-Host '   🎲  Dirty 20' -ForegroundColor Yellow
 Write-Host '   Deja esta ventana abierta mientras juegan.' -ForegroundColor DarkGray
 
 # ---------- 1. Node ----------
@@ -151,7 +151,7 @@ if (-not (Test-Path $ArchivoEnv)) {
   $tope = Preguntar 'Tope de gasto de IA al mes, en dólares' '3'
   $puertoNuevo = Preguntar 'Puerto' '3000'
   $texto = @"
-# Configuración de la Mesa del DM (creada por el lanzador). Puedes editarla con el Bloc de notas.
+# Configuración de Dirty 20 (creada por el lanzador). Puedes editarla con el Bloc de notas.
 APP_PASSWORD="$clave"
 PORT=$puertoNuevo
 LLM_PROVIDER=$($ia.PROVIDER)
@@ -176,16 +176,16 @@ $urlFija = if ($lineaUrl) { $lineaUrl.Matches[0].Groups[1].Value.TrimEnd('/') } 
 $marcaAcceso = Join-Path $raiz '.mesa\acceso-directo'
 if (-not $NoPreguntar -and -not (Test-Path $marcaAcceso)) {
   New-Item -ItemType File -Force $marcaAcceso | Out-Null
-  if (SiNo '¿Crear un acceso directo «Mesa del DM» en el escritorio?' 'S') {
+  if (SiNo '¿Crear un acceso directo «Dirty 20» en el escritorio?' 'S') {
     try {
       $sh = New-Object -ComObject WScript.Shell
-      $acceso = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Mesa del DM.lnk'))
+      $acceso = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Dirty 20.lnk'))
       $acceso.TargetPath = Join-Path $raiz 'Iniciar Mesa.bat'
       $acceso.WorkingDirectory = $raiz
       $acceso.IconLocation = "$env:SystemRoot\System32\imageres.dll,76"
-      $acceso.Description = 'Abrir la Mesa del DM'
+      $acceso.Description = 'Abrir Dirty 20'
       $acceso.Save()
-      Ok 'Acceso directo creado: la próxima vez, doble clic en «Mesa del DM» del escritorio.'
+      Ok 'Acceso directo creado: la próxima vez, doble clic en «Dirty 20» del escritorio.'
     } catch { Aviso 'No pude crear el acceso directo.' }
   }
 }

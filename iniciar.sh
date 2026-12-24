@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mesa del DM: lanzador para Ubuntu/Linux/macOS.
+# Dirty 20: lanzador para Ubuntu/Linux/macOS.
 # Revisa Node, instala lo necesario, crea la configuración la primera vez, arranca la mesa
 # y, si quieres, abre un túnel de Cloudflare para jugar por internet.
 #   ./iniciar.sh            (normal)
@@ -11,7 +11,7 @@ amarillo() { printf '\033[33m%s\033[0m\n' "$1"; }
 verde() { printf '\033[32m  ✔ %s\033[0m\n' "$1"; }
 falla() { printf '\033[31m  ✘ %s\033[0m\n' "$1"; exit 1; }
 
-amarillo "🎲  Mesa del DM — deja esta terminal abierta mientras juegan."
+amarillo "🎲  Dirty 20 — deja esta terminal abierta mientras juegan."
 
 command -v node >/dev/null || falla "Falta Node.js 22.13 o más nuevo. En Ubuntu: https://nodejs.org (o 'sudo snap install node --classic')."
 node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)' || falla "Tu Node es $(node -v); se necesita 22.13 o más nuevo."
@@ -46,7 +46,7 @@ if [ ! -f "$ENV_FILE" ]; then
   esac
   read -rp "  Tope de gasto de IA al mes en dólares [3]: " tope
   cat > "$ENV_FILE" <<EOF
-# Configuración de la Mesa del DM (creada por el lanzador).
+# Configuración de Dirty 20 (creada por el lanzador).
 APP_PASSWORD="$clave"
 PORT=3000
 LLM_PROVIDER=$proveedor

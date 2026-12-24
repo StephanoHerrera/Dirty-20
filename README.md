@@ -1,4 +1,4 @@
-# 🎲 Mesa del DM
+# 🎲 Dirty 20
 
 Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amigos, cada quien desde su casa, con una IA como Dungeon Master. Todo en español.
 
@@ -11,7 +11,7 @@ Mesa privada de Dungeons & Dragons (reglas 5e simplificadas) para jugar con amig
 ## Jugar en 15 minutos (Windows)
 
 1. **Descarga la mesa**: copia esta carpeta a tu PC (o `git clone`).
-2. **Doble clic en `Iniciar Mesa.bat`** (la primera vez te ofrece un acceso directo «Mesa del DM» en el escritorio). La primera vez:
+2. **Doble clic en `Iniciar Mesa.bat`** (la primera vez te ofrece un acceso directo «Dirty 20» en el escritorio). La primera vez:
    - Si no tienes **Node.js**, te ofrece instalarlo (o descárgalo de <https://nodejs.org>, versión LTS) y vuelves a abrirlo.
    - Instala lo necesario (unos minutos, solo la primera vez).
    - Te pide una **contraseña** para la mesa y **quién será el DM** (ver abajo). Para probar, elige «DM simulado».
