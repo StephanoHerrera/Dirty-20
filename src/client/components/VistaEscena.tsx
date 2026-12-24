@@ -79,7 +79,7 @@ export function VistaEscena({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-stone-900/50">
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-stone-900/50">
       <div className="flex items-center gap-2 px-4 pt-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-lg text-amber-100">📍 {estado.juego.escena.lugar}</p>

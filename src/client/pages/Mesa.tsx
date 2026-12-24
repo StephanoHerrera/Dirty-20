@@ -206,7 +206,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           )}
         </aside>
 
-        <section className={`${vista === 'mesa' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col md:flex`} aria-label="Mesa">
+        <section className={`${vista === 'mesa' ? 'flex' : 'hidden'} min-h-0 min-w-0 flex-1 flex-col md:flex`} aria-label="Mesa">
           {modo === 'escena' ? (
             <div className={`${plegada ? '' : 'h-[36%] min-h-44 md:h-[45%] md:min-h-56'} flex-none border-b border-stone-800`}>
               <VistaEscena campanaId={campanaId} estado={estado} moverFicha={sala.moverFicha} plegada={plegada} plegar={plegar} />
@@ -245,7 +245,7 @@ function Sala({ campanaId }: { campanaId: string }) {
               .
             </div>
           )}
-          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
             {fondo && (
               <div
                 aria-hidden
@@ -253,7 +253,7 @@ function Sala({ campanaId }: { campanaId: string }) {
                 style={{ backgroundImage: `url(${urlImagen(fondo.id)})` }}
               />
             )}
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} parcial={parcial} />
             </div>
           </div>

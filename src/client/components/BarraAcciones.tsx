@@ -97,7 +97,7 @@ export function BarraAcciones({
   }
 
   return (
-    <div className="max-h-[60%] flex-none space-y-2 overflow-y-auto border-t border-stone-800 bg-stone-950 px-3 py-2">
+    <div className="max-h-[60%] min-w-0 flex-none space-y-2 overflow-x-hidden overflow-y-auto border-t border-stone-800 bg-stone-950 px-3 py-2">
       {/* Estado del DM: siempre arriba, para que se vea en el celular */}
       {estado.pausada && <Aviso tono="ambar">⏸️ Partida en pausa. {esAnfitrion ? 'Reanúdala desde ⚙️ Anfitrión.' : 'Esperen al anfitrión.'}</Aviso>}
       {j.dm === 'pensando' && <Aviso tono="ambar">🪶 El DM está pensando…</Aviso>}

@@ -23,7 +23,7 @@ export function Chat({
   }, [mensajes.length, parcial]);
 
   return (
-    <div className="flex-1 space-y-3 overflow-y-auto p-4" role="log" aria-live="polite" aria-label="Narración y chat">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 break-words" role="log" aria-live="polite" aria-label="Narración y chat">
       {mensajes.length === 0 && <p className="text-center text-stone-400">Aún no pasa nada.</p>}
       {mensajes.map((m) => (
         <Burbuja key={m.id} m={m} color={m.autorId ? colores.get(m.autorId) : undefined} nuevo={m.id > nuevosDesde} />
