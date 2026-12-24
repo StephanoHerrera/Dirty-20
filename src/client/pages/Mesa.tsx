@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { api, navegar, recordarCampana } from '../api';
 import { useSala } from '../useSala';
 import { Chat } from '../components/Chat';
-import { Dados } from '../components/Dados';
 import { sonido } from '../sonido';
 import { AvisoError, Boton, Pantalla, Tarjeta } from '../ui';
 import { FormEntrar } from './FormEntrar';
@@ -72,6 +71,14 @@ function Sala({ campanaId }: { campanaId: string }) {
   const [conSonido, setConSonido] = useState(sonido.activo());
   const [copiado, setCopiado] = useState(false);
   const [pestana, setPestana] = useState<Pestana>('hoja');
+  // En computadora el panel derecho se pliega en una barra de pestañas tipo carpeta: se abre al tocar una.
+  const [panelAbierto, setPanelAbierto] = useState(() => local.leer('panel-abierto', false));
+  const abrirPestana = (id: Pestana) => {
+    const abrir = !(panelAbierto && pestana === id);
+    setPestana(id);
+    setPanelAbierto(abrir);
+    local.guardar('panel-abierto', abrir);
+  };
   const [menu, setMenu] = useState(false);
   // «escena»: imagen grande arriba, chat y dados rápidos abajo. «chat»: la escena compacta.
   const [modo, setModo] = useState<'escena' | 'chat'>(() => local.leer('vista-mesa', 'escena'));
@@ -239,7 +246,14 @@ function Sala({ campanaId }: { campanaId: string }) {
           {!miPersonaje && (
             <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/40 p-3 text-sm">
               Aún no tienes personaje.{' '}
-              <button className="font-semibold text-amber-300 underline" onClick={() => setPestana('hoja')}>
+              <button
+                className="font-semibold text-amber-300 underline"
+                onClick={() => {
+                  setPestana('hoja');
+                  setPanelAbierto(true);
+                  setVista('panel');
+                }}
+              >
                 Crea uno o elige uno listo
               </button>
               .
@@ -273,9 +287,13 @@ function Sala({ campanaId }: { campanaId: string }) {
           />
         </section>
 
-        <aside className={`${vista === 'panel' ? 'flex flex-1' : 'hidden'} min-h-0 flex-col md:flex md:w-96 md:flex-none md:border-l md:border-stone-800`} aria-label="Panel personal">
-          <div role="tablist" className="flex overflow-x-auto border-b border-stone-800">
-            {PESTANAS.map(([id, t]) => (
+        {/* Panel personal. Celular: una vista completa con pestañas arriba. Computadora: carpeta plegable a la derecha. */}
+        <aside
+          className={`${vista === 'panel' ? 'flex flex-1' : 'hidden'} min-h-0 flex-col md:flex md:flex-none md:flex-row md:border-l md:border-stone-800`}
+          aria-label="Panel personal"
+        >
+          <div role="tablist" className="flex overflow-x-auto border-b border-stone-800 md:hidden">
+            {PESTANAS.map(([id, icono, t]) => (
               <button
                 key={id}
                 role="tab"
@@ -283,17 +301,48 @@ function Sala({ campanaId }: { campanaId: string }) {
                 onClick={() => setPestana(id)}
                 className={`flex-1 px-2 py-2 text-sm whitespace-nowrap ${pestana === id ? 'border-b-2 border-amber-400 text-amber-200' : 'text-stone-400 hover:text-stone-200'}`}
               >
-                {t}
+                {icono} {t}
               </button>
             ))}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {pestana === 'hoja' && <MiPersonaje campanaId={campanaId} personaje={miPersonaje} />}
-            {pestana === 'inventario' && <Inventario p={miPersonaje} />}
-            {pestana === 'conjuros' && <Conjuros p={miPersonaje} />}
-            {pestana === 'diario' && <Diario juego={estado.juego} />}
-            {pestana === 'imagenes' && <Biblioteca campanaId={campanaId} imagenes={estado.imagenes} yo={estado.yo} esAnfitrion={esAnfitrion} />}
-            {pestana === 'dados' && <Dados tirar={sala.tirar} />}
+          <div className={`min-h-0 flex-1 flex-col md:w-96 md:flex-none md:bg-stone-900/40 ${panelAbierto ? 'flex' : 'flex md:hidden'}`}>
+            <div className="hidden items-center justify-between border-b border-stone-800 px-4 py-2 md:flex">
+              <h2 className="font-serif text-lg text-amber-200">{PESTANAS.find(([id]) => id === pestana)?.slice(1).join(' ')}</h2>
+              <button onClick={() => abrirPestana(pestana)} className="rounded-md px-2 py-1 text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Cerrar panel">
+                ✕
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              {pestana === 'hoja' && <MiPersonaje campanaId={campanaId} personaje={miPersonaje} />}
+              {pestana === 'inventario' && <Inventario p={miPersonaje} />}
+              {pestana === 'conjuros' && <Conjuros p={miPersonaje} />}
+              {pestana === 'diario' && <Diario juego={estado.juego} />}
+              {pestana === 'imagenes' && <Biblioteca campanaId={campanaId} imagenes={estado.imagenes} yo={estado.yo} esAnfitrion={esAnfitrion} />}
+            </div>
+          </div>
+          {/* Pestañas de carpeta (solo computadora) */}
+          <div role="tablist" aria-orientation="vertical" aria-label="Panel" className="hidden w-16 flex-none flex-col gap-1 bg-stone-950 py-2 md:flex">
+            {PESTANAS.map(([id, icono, t]) => {
+              const activa = panelAbierto && pestana === id;
+              return (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={activa}
+                  aria-expanded={activa}
+                  onClick={() => abrirPestana(id)}
+                  title={activa ? `Cerrar ${t}` : `Abrir ${t}`}
+                  className={`-ml-px flex flex-col items-center gap-0.5 rounded-r-lg border border-l-0 px-1 py-2 text-[11px] leading-tight ${
+                    activa ? 'border-amber-400/70 bg-stone-900 text-amber-200' : 'border-stone-800 bg-stone-900/40 text-stone-400 hover:bg-stone-800 hover:text-stone-100'
+                  }`}
+                >
+                  <span className="text-xl" aria-hidden>
+                    {icono}
+                  </span>
+                  {t}
+                </button>
+              );
+            })}
           </div>
         </aside>
       </div>
@@ -327,12 +376,12 @@ function Sala({ campanaId }: { campanaId: string }) {
   );
 }
 
-type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'imagenes' | 'dados';
-const PESTANAS: [Pestana, string][] = [
-  ['hoja', '📜 Mi hoja'],
-  ['inventario', '🎒 Inventario'],
-  ['conjuros', '✨ Conjuros'],
-  ['diario', '📔 Diario'],
-  ['imagenes', '🖼️ Imágenes'],
-  ['dados', '🎲 Dados'],
+type Pestana = 'hoja' | 'inventario' | 'conjuros' | 'diario' | 'imagenes';
+// Los dados ya están junto al chat; aquí solo lo personal.
+const PESTANAS: [Pestana, string, string][] = [
+  ['hoja', '📜', 'Mi hoja'],
+  ['inventario', '🎒', 'Inventario'],
+  ['conjuros', '✨', 'Conjuros'],
+  ['diario', '📔', 'Diario'],
+  ['imagenes', '🖼️', 'Imágenes'],
 ];

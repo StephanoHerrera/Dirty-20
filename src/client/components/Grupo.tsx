@@ -11,7 +11,7 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
     <div className="space-y-4">
       <section>
         <h2 className="mb-2 font-serif text-lg text-amber-200">El grupo</h2>
-        <ul className="flex flex-wrap gap-2 md:flex-col">
+        <ul className="flex flex-wrap gap-2 md:flex-col md:flex-nowrap">
           {estado.jugadores.map((j) => {
             const fila = estado.personajes.find((x) => x.jugadorId === j.id);
             const pj = fila?.personaje;
@@ -20,18 +20,18 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
             return (
               <li
                 key={j.id}
-                className={`min-w-52 flex-1 rounded-lg px-3 py-2 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
+                className={`min-w-52 flex-1 rounded-lg px-3 py-2 md:min-w-0 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
               >
                 <div className="flex items-center gap-2">
                   <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" imagen={pj?.identidad.imagen} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${j.conectado ? 'bg-green-400' : 'bg-stone-600'}`} title={j.conectado ? 'conectado' : 'desconectado'} />
-                      <span className="truncate font-semibold" style={{ color: j.color }}>
+                      <span className="truncate font-semibold" style={{ color: j.color }} title={pj?.nombre ?? j.nombre}>
                         {pj?.nombre ?? j.nombre}
                       </span>
                     </div>
-                    <div className="truncate text-xs text-stone-400">
+                    <div className="truncate text-xs text-stone-400" title={`${pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}${j.nombre}${j.anfitrion ? ' · anfitrión' : ''}`}>
                       {pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}
                       {j.nombre}
                       {j.anfitrion ? ' · anfitrión' : ''}
