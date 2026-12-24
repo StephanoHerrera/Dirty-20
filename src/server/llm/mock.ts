@@ -57,7 +57,7 @@ const sugerencias = () => {
 const SUGERENCIAS = { toString: sugerencias };
 /** Al empezar, el DM simulado avisa que no es una IA de verdad. */
 const AVISO =
-  '\n\n(Aviso: este es el DM simulado, solo sirve para probar la mesa y repite frases de prueba. Para un DM de verdad configura DeepSeek u Ollama en el archivo .env; ver README.)';
+  '\n\n(Aviso: este es el DM simulado, solo sirve para probar la mesa y repite frases de prueba. Para un DM de verdad configura una IA en el archivo .env; ver docs/ia.md.)';
 
 function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const ultimo = p.mensajes.at(-1)!;
@@ -71,11 +71,19 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
 
   // Tras ejecutar herramientas: narra lo que pasó.
   if (ultimo.role === 'tool') {
+    // Narra como DM, sin repetirle a la mesa los textos internos de las herramientas.
     const resultados = p.mensajes
       .slice(p.mensajes.findLastIndex((m) => m.role === 'assistant') + 1)
-      .map((m) => (m.role === 'tool' ? m.content : ''))
+      .map((m) => (m.role === 'tool' ? String(m.content) : ''))
       .join(' ');
-    return { contenido: `El mundo responde a sus actos. ${resultados.slice(0, 300)}${SUGERENCIAS}` };
+    const frase = /Tirada pedida/.test(resultados)
+      ? 'Todos contienen el aliento: los dados decidirán.'
+      : /Combate en marcha/.test(resultados)
+        ? '¡Las armas salen de sus fundas! Empieza el combate.'
+        : /Escena:/.test(resultados)
+          ? 'El grupo llega a un lugar nuevo.'
+          : 'El mundo responde a sus actos.';
+    return { contenido: `${frase}${SUGERENCIAS}` };
   }
 
   const texto = typeof ultimo.content === 'string' ? ultimo.content : '';
@@ -87,7 +95,11 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
     };
   }
   if (/RESULTADOS DE TIRADAS/.test(entrada)) {
-    return { contenido: `Los dados han hablado. ${entrada.split('\n').slice(1, 4).join(' ')}${SUGERENCIAS}` };
+    // «Grusha — Investigación (CD 12): 2 − 1 = 1 → FALLO.» → «Grusha no lo logra (Investigación).»
+    const lineas = [...entrada.matchAll(/^(.+?) — (.+?)(?: \(CD \d+\))?(?: contra [^:]+)?: .*?→ (\S+)/gm)].map(
+      ([, quien, que, res]) => `${quien} ${/ÉXITO|impacta|CRÍTICO/i.test(res) ? 'lo logra' : 'no lo logra'} (${que}).`,
+    );
+    return { contenido: `Los dados han hablado. ${lineas.join(' ') || 'Pasa algo inesperado.'}${SUGERENCIAS}` };
   }
 
   const acciones = [...entrada.matchAll(/<accion personaje="([^"]+)"[^>]*>([\s\S]*?)<\/accion>/g)].map((m) => ({ personaje: m[1], texto: m[2] }));

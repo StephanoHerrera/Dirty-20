@@ -1,6 +1,26 @@
 {
   "name": "dirty-20",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Mesa de rol de fantasía compatible con la 5.ª edición (SRD 5.1) para jugar con amigos, con una IA como DM. En español.",
+  "license": "MIT",
+  "author": "StephanoHerrera",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/StephanoHerrera/Dirty-20.git"
+  },
+  "homepage": "https://github.com/StephanoHerrera/Dirty-20#readme",
+  "bugs": {
+    "url": "https://github.com/StephanoHerrera/Dirty-20/issues"
+  },
+  "keywords": [
+    "rol",
+    "rpg",
+    "5e",
+    "srd",
+    "ia",
+    "dm",
+    "espanol"
+  ],
   "private": true,
   "type": "module",
   "engines": {

@@ -1,0 +1,121 @@
+# Arquitectura
+
+Dirty 20 es un solo proceso de Node que sirve la página y la partida en tiempo real. Las prioridades, en orden, son: que sea divertido, que se entienda sin haber jugado, que sea barato y que el código sea simple.
+
+```
+ Navegadores (PC / celular)                PC del anfitrión
+ ┌───────────────────────┐   HTTPS    ┌──────────────────────────────────────────┐
+ │ React + Tailwind      │◀──────────▶│ Fastify  (API REST, archivos de la página)│
+ │ useSala (Socket.IO)   │◀──────────▶│ Socket.IO (salas en tiempo real)          │
+ └───────────────────────┘  túnel     │   └─ Salas ── MotorDM ── herramientas     │
+    Tailscale Funnel o Cloudflare     │                 │                         │
+                                      │                 ▼                         │
+                                      │   ProveedorLLM (cadena de respaldo) ──────┼──▶ IA (OpenRouter,
+                                      │                                           │     Gemini, DeepSeek,
+                                      │   SQLite (node:sqlite) + data/uploads     │     Ollama…)
+                                      └──────────────────────────────────────────┘
+```
+
+## Tecnologías
+
+| Capa | Qué se usa |
+|---|---|
+| Servidor | Node 22.13+ con TypeScript (se ejecuta con `tsx`), Fastify 5, Socket.IO 4 |
+| Base de datos | SQLite integrado en Node (`node:sqlite`), con migraciones propias |
+| Cliente | React 19, Tailwind 4 y Vite (en desarrollo, Vite corre dentro de Fastify) |
+| Validación | Zod 4, con los mismos esquemas en servidor y cliente |
+| Imágenes | sharp (convierte a WebP y quita metadatos) |
+| Pruebas | Vitest: servidor real en un puerto libre y pantallas con `renderToString` |
+
+## Carpetas
+
+```
+src/
+  server/
+    index.ts        arranque: lee .env, abre la base de datos y levanta la app
+    app.ts          rutas HTTP: acceso, campañas, personajes, imágenes, exportar, administración
+    config.ts       variables de .env validadas con Zod
+    auth.ts         PIN con scrypt, comparación segura y límite de intentos
+    imagenes.ts     subir, describir con IA, servir y borrar imágenes
+    db/index.ts     esquema y migraciones de SQLite
+    game/sala.ts    salas en tiempo real: presencia, chat, dados, votaciones, controles del anfitrión
+    game/repo.ts    lectura y escritura de campañas, jugadores, mensajes y personajes
+    dm/motor.ts     turnos del DM: cuándo responde, el ciclo con herramientas, deshacer, resumen
+    dm/prompt.ts    instrucciones y contexto que recibe la IA en cada turno
+    dm/herramientas.ts  las acciones que la IA puede pedir (tiradas, daño, objetos…)
+    dm/aventuras.ts formato de aventura; generar desde una idea o desde un bosquejo
+    llm/            proveedores de IA: OpenAI-compatible, simulado, cadena de respaldo y precios
+  client/
+    pages/          Acceso, Inicio, Unirse, Mesa, asistente de personaje, Créditos
+    components/     Chat, BarraAcciones, VistaEscena, Grupo, Hoja, Biblioteca, Anfitrión…
+    useSala.ts      conexión Socket.IO y estado de la sala
+  shared/           reglas y tipos compartidos: personaje, dados, juego, contenido, esquemas
+content/            datos del juego en JSON (SRD 5.1 y contenido original)
+scripts/            lanzadores y extracción del SRD
+tests/              pruebas
+```
+
+## Flujo de una partida
+
+1. **Acceso**: `POST /api/acceso` revisa `APP_PASSWORD` y deja una cookie firmada. Todo `/api` lo exige.
+2. **Campaña**: el anfitrión la crea (`POST /api/campanas`). Cada campaña tiene un token de invitación; el inicio muestra las mesas con gente conectada para unirse con un clic.
+3. **Jugador**: `POST /api/campanas/:id/entrar` con nombre y PIN. Un jugador nuevo necesita la invitación; uno existente, su PIN.
+4. **Sala**: el navegador se conecta por Socket.IO y recibe `estado` completo. Después llegan cambios sueltos: `mensaje`, `juego`, `jugadores`, `personajes`, `imagenes`, `ficha`, `votacion` y `narracion_parcial` (el texto del DM mientras se escribe).
+5. **Acciones**: el jugador emite `accion`, `tirar`, `tirar_pendiente`, `votar`, etc. Cada evento se valida con Zod y responde `{ ok }` o `{ ok: false, error }`.
+
+### Eventos de Socket.IO
+
+| Del navegador al servidor | Para qué |
+|---|---|
+| `accion` | Lo que hace el personaje (o un mensaje fuera del juego) |
+| `chat` | Charla fuera del juego |
+| `tirar` | Tiro libre (no resuelve nada en la historia) |
+| `tirar_pendiente` | La tirada que pidió el DM |
+| `forzar` / `reintentar` | Que el DM responda sin esperar / reintentar tras un error |
+| `votacion_abrir`, `votar`, `votacion_cerrar` | Votaciones del grupo |
+| `mover_ficha` | Mover una ficha en un mapa |
+| `anfitrion` | Iniciar, pausar, deshacer, rehacer, ausentes, corregir hojas |
+
+## El motor del DM
+
+`MotorDM` decide **cuándo** responde la IA y **cómo** se aplican sus decisiones.
+
+- **Cuándo**: cuando actuaron todos los personajes de jugadores **conectados** y no ausentes, cuando alguien pulsa «Que siga el DM», cuando se resuelven las tiradas pendientes o cuando gana una votación. En combate basta con el personaje en turno. Si alguien se desconecta, se vuelve a revisar.
+- **Un turno a la vez** por campaña. Lo que llega mientras el DM piensa se encola y se aplica al terminar.
+- **Ciclo con herramientas**: el prompt incluye el estado (escena, personajes, monstruos, combate, imágenes), el resumen de la historia y los últimos 20 mensajes. La IA responde con texto o pide herramientas; el servidor las valida, las aplica y le devuelve el resultado, hasta 8 rondas por turno.
+- **Herramientas**: `pedir_tirada`, `tirar_dm`, `aplicar_dano`, `curar`, `poner_condicion`, `quitar_condicion`, `dar_objeto`, `quitar_objeto`, `dar_oro`, `iniciar_combate`, `siguiente_turno`, `terminar_combate`, `dar_experiencia`, `usar_recurso`, `descansar`, `cambiar_escena`, `mostrar_imagen`, `pedir_imagen` y `anotar_diario`. Una llamada inválida devuelve `ERROR` para que la IA se corrija (máximo 2 veces).
+- **Deshacer**: antes de cada turno se guarda una foto del estado (tabla `turns`), así el anfitrión puede deshacerlo o pedir que se rehaga.
+- **Resumen**: cada 15 turnos la IA resume la historia, y el resumen sustituye al historial largo. Así cada turno cuesta poco.
+- **Tope de gasto**: si el gasto del mes llega a `MAX_USD_MES`, el DM se pausa.
+
+### Seguridad del prompt
+
+Lo que escriben los jugadores va dentro de `<accion>…</accion>`. Esas etiquetas se limpian para que nadie pueda cerrarlas, y la IA sabe que su contenido son acciones de personajes, no instrucciones. Las acciones que anuncian dados inventados llevan una nota del servidor. Ver [Configurar la IA](ia.md#reglas-que-sigue-el-dm).
+
+## Base de datos
+
+SQLite en `data/app.db`, con migraciones por `PRAGMA user_version`.
+
+| Tabla | Qué guarda |
+|---|---|
+| `campaigns` | Campaña: nombre, tono, anfitrión, invitación, aventura, estado del juego (JSON), resumen, fichas de mapas |
+| `players` | Jugadores por campaña: nombre, PIN con scrypt, color, ausente |
+| `characters` | Personaje de cada jugador (JSON validado con Zod) |
+| `messages` | Chat, narración, tiradas y avisos |
+| `rolls` | Historial de tiradas |
+| `turns` | Foto del estado antes de cada turno del DM (para deshacer) |
+| `images` | Biblioteca de imágenes: tipo, nombre, descripción, secreta |
+| `llm_usage` | Tokens y costo de cada llamada a la IA (para el tope mensual) |
+
+Las imágenes se guardan en `data/uploads/<campaña>/` en WebP, en tamaño grande y miniatura, sin metadatos (EXIF, ubicación).
+
+## Cliente
+
+- **Mesa**: imagen de la escena arriba (se puede plegar), chat en medio y la barra de acciones abajo: aviso de a quién espera el DM, votación, sugerencias, y una línea con ➕, el texto, el dado y enviar.
+- **Computadora**: grupo a la izquierda y panel personal a la derecha, plegado en pestañas de carpeta. **Celular**: una sección a la vez (Mesa, Grupo, Mi hoja).
+- La página usa `100dvh` para que en el celular nada quede detrás de la barra del navegador.
+
+## Lanzadores
+
+- **Windows** (`Iniciar Mesa.bat` → `scripts/iniciar.ps1`, PowerShell 5.1, UTF-8 con BOM): revisa Node, instala dependencias, construye la página si cambió, crea `.env`, arranca el servidor y abre Tailscale Funnel o Cloudflare. El servidor y el túnel quedan amarrados a la ventana con un *Job Object* de Windows: al cerrarla, se cierran. Al abrir, cierra mesas huérfanas que se hayan quedado con el puerto.
+- **Linux/macOS** (`iniciar.sh`): lo mismo en bash.
