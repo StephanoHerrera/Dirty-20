@@ -43,6 +43,8 @@ export interface JugadorPublico {
   anfitrion: boolean;
   ausente: boolean;
   conectado: boolean;
+  /** Marcó «Estoy listo» en la sala de espera (antes de empezar la aventura). */
+  listo: boolean;
 }
 
 /** Votación para decidir qué hace el grupo: lo que gana se manda al DM como acción del grupo. */

@@ -17,6 +17,8 @@ import { VistaEscena } from '../components/VistaEscena';
 import { Biblioteca } from '../components/Biblioteca';
 import { Glosario, Tutorial } from '../components/Ayuda';
 import { local, urlImagen } from '../api';
+import { avisarTurno, voz } from '../efectos';
+import { DadoAnimado, SalaEspera, TituloCapitulo, type TiradaEnPantalla } from '../components/Espectaculo';
 
 interface InfoCampana {
   id: string;
@@ -63,11 +65,47 @@ export function Mesa({ campanaId }: { campanaId: string }) {
 }
 
 function Sala({ campanaId }: { campanaId: string }) {
+  const yoRef = useRef<string | null>(null);
+  const [dado, setDado] = useState<TiradaEnPantalla | null>(null);
+  const [capitulo, setCapitulo] = useState<{ lugar: string; objetivo: string } | null>(null);
+  const [vozAuto, setVozAuto] = useState(voz.automatica());
   const alMensaje = (m: Mensaje) => {
-    if (m.tipo === 'tirada' && m.tirada) sonido.dados(m.tirada.natural20 ? 'veinte' : m.tirada.natural1 ? 'uno' : 'normal');
+    if (m.tipo === 'tirada' && m.tirada) {
+      sonido.dados(m.tirada.natural20 ? 'veinte' : m.tirada.natural1 ? 'uno' : 'normal');
+      // El dado rueda en pantalla para tus tiradas, y para un 20 o un 1 de cualquiera.
+      if (m.autorId === yoRef.current || m.tirada.natural20 || m.tirada.natural1) setDado({ clave: m.id, autor: m.autor, tirada: m.tirada });
+    }
+    if (m.tipo === 'narracion' && voz.automatica()) voz.leer(m.texto);
   };
   const sala = useSala(campanaId, alMensaje);
   const { estado, conectado, error, parcial } = sala;
+  yoRef.current = estado?.yo ?? null;
+
+  // ¿Le toca a este jugador? (tirada pedida, su turno en combate, o el DM solo lo espera a él o a ella)
+  const j = estado?.juego;
+  const miPj = estado?.personajes.find((x) => x.jugadorId === estado.yo);
+  const yaActue = !!j?.acciones.some((a) => a.jugadorId === estado?.yo);
+  const enTurno = j?.combate?.orden[j.combate.turno];
+  const meToca =
+    !!estado &&
+    !!j &&
+    !estado.pausada &&
+    (j.tiradasPendientes.some((t) => t.jugadorId === estado.yo) ||
+      (!!miPj && enTurno?.tipo === 'pj' && enTurno.id === miPj.id && !yaActue) ||
+      (!!miPj && !j.combate && j.dm === 'libre' && j.acciones.length > 0 && !yaActue));
+  const tocabaAntes = useRef(false);
+  useEffect(() => {
+    if (meToca && !tocabaAntes.current) avisarTurno();
+    tocabaAntes.current = meToca;
+  }, [meToca]);
+
+  // Título de capítulo cuando el DM cambia de lugar (no al cargar la página).
+  const lugar = j?.escena.lugar;
+  const lugarAntes = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (lugar && lugarAntes.current !== undefined && lugar !== lugarAntes.current && lugar !== 'Por comenzar') setCapitulo({ lugar, objetivo: j?.escena.objetivo ?? '' });
+    lugarAntes.current = lugar;
+  }, [lugar]);
   const [conSonido, setConSonido] = useState(sonido.activo());
   const [copiado, setCopiado] = useState(false);
   const [pestana, setPestana] = useState<Pestana>('hoja');
@@ -153,6 +191,20 @@ function Sala({ campanaId }: { campanaId: string }) {
         >
           {conSonido ? '🔊' : '🔇'}
         </button>
+        {voz.disponible() && (
+          <button
+            onClick={() => {
+              voz.alternarAutomatica();
+              setVozAuto(voz.automatica());
+            }}
+            className={`rounded-md px-2 py-1 text-sm hover:bg-stone-800 ${vozAuto ? 'text-amber-300' : ''}`}
+            aria-pressed={vozAuto}
+            aria-label={vozAuto ? 'Dejar de leer en voz alta al DM' : 'Leer en voz alta al DM'}
+            title={vozAuto ? 'El DM habla en voz alta' : 'Que el DM hable en voz alta'}
+          >
+            🗣️<span className="hidden sm:inline"> {vozAuto ? 'Voz: sí' : 'Voz'}</span>
+          </button>
+        )}
         <button
           onClick={cambiarModo}
           className="rounded-md px-2 py-1 text-sm hover:bg-stone-800"
@@ -174,6 +226,8 @@ function Sala({ campanaId }: { campanaId: string }) {
         )}
       </header>
       {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} cerrar={() => setMenu(false)} />}
+      {dado && <DadoAnimado t={dado} cerrar={() => setDado(null)} />}
+      {capitulo && <TituloCapitulo lugar={capitulo.lugar} objetivo={capitulo.objetivo} cerrar={() => setCapitulo(null)} />}
       {ayuda === 'tutorial' && (
         <Tutorial
           cerrar={() => {
@@ -265,7 +319,14 @@ function Sala({ campanaId }: { campanaId: string }) {
               />
             )}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-              <Chat mensajes={estado.mensajes} jugadores={estado.jugadores} nuevosDesde={nuevosDesde.current ?? 0} parcial={parcial} />
+              {!estado.juego.iniciada && <SalaEspera estado={estado} enlace={enlace} marcarListo={(v) => void sala.marcarListo(v)} />}
+              <Chat
+                mensajes={estado.mensajes}
+                jugadores={estado.jugadores}
+                nuevosDesde={nuevosDesde.current ?? 0}
+                parcial={parcial}
+                leer={voz.disponible() ? (texto) => voz.leer(texto) : undefined}
+              />
             </div>
           </div>
           <BarraAcciones
@@ -310,7 +371,15 @@ function Sala({ campanaId }: { campanaId: string }) {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              {pestana === 'hoja' && <MiPersonaje campanaId={campanaId} personaje={miPersonaje} />}
+              {pestana === 'hoja' && (
+                <MiPersonaje
+                  campanaId={campanaId}
+                  personaje={miPersonaje}
+                  tirar={(etiqueta, modificador, dados) =>
+                    void sala.tirar({ caras: (dados?.caras ?? 20) as 20, cantidad: dados?.cantidad ?? 1, modificador, modo: 'normal', etiqueta })
+                  }
+                />
+              )}
               {pestana === 'inventario' && <Inventario p={miPersonaje} />}
               {pestana === 'conjuros' && <Conjuros p={miPersonaje} />}
               {pestana === 'diario' && <Diario juego={estado.juego} />}

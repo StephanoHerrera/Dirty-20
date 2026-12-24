@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- 🗣️ El DM puede hablar en voz alta (voz del navegador, gratis): botón 🔊 en cada narración y opción para leerlas solas.
+- 🔔 Aviso de «te toca»: vibración en el celular, campanita y contador en la pestaña cuando el DM espera tu acción o te pide una tirada.
+- 🎲 Tirar desde la hoja: toca el bono de una habilidad, salvación, iniciativa, ataque o daño.
+- Dado que rueda en pantalla para tus tiradas (y para cualquier 20 o 1 natural), con brillo dorado o grieta.
+- Título de capítulo al llegar a un lugar nuevo, y movimiento lento en la imagen de la escena.
+- 🏕️ Sala de espera antes de empezar: quién llegó, con qué personaje, «✅ Estoy listo» y código QR para invitar.
+
 ## [1.0.0] - 2026-12-24
 
 Primera versión pública.

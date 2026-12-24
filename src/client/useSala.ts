@@ -63,6 +63,7 @@ export function useSala(campanaId: string, alMensaje?: (m: Mensaje) => void) {
     forzar: () => emitir('forzar'),
     abrirVotacion: (pregunta: string, opciones: string[]) => emitir('votacion_abrir', { pregunta, opciones }),
     votar: (opcion: number) => emitir('votar', { opcion }),
+    marcarListo: (valor: boolean) => emitir('listo', { valor }),
     cerrarVotacion: (cancelar = false) => emitir('votacion_cerrar', { cancelar }),
     reintentar: () => emitir('reintentar'),
     anfitrion: (datos: Record<string, unknown>) => emitir('anfitrion', datos),

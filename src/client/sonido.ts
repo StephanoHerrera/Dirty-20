@@ -7,6 +7,29 @@ export const sonido = {
   alternar() {
     local.guardar('sonido', !this.activo());
   },
+  /** Campanita de dos notas para «¡te toca!». */
+  campana() {
+    if (!this.activo()) return;
+    try {
+      ctx ??= new AudioContext();
+      const t0 = ctx.currentTime;
+      [880, 1318].forEach((f, i) => {
+        const o = ctx!.createOscillator();
+        const g = ctx!.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        const t = t0 + i * 0.14;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        o.connect(g).connect(ctx!.destination);
+        o.start(t);
+        o.stop(t + 0.6);
+      });
+    } catch {
+      /* sin audio */
+    }
+  },
   /** Traqueteo corto de dados hecho con ruido; sin archivos de audio. */
   dados(especial: 'normal' | 'veinte' | 'uno' = 'normal') {
     if (!this.activo()) return;

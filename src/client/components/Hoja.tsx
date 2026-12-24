@@ -3,6 +3,29 @@ import { urlImagen } from '../api';
 import { CARS, NOMBRE_CAR, HABILIDADES, clasePorId, conjuroPorId, razaPorId, trasfondoPorId } from '../../shared/contenido';
 import { calcular, conSigno, type Personaje } from '../../shared/personaje';
 import { Termino } from './Termino';
+import { CARAS } from '../../shared/schemas';
+
+/** Tirar desde la hoja: etiqueta («Sigilo»), bono y, para el daño, la fórmula. */
+export type TirarDesdeHoja = (etiqueta: string, modificador: number, dados?: { cantidad: number; caras: number }) => void;
+
+/** «1d8+3» → { cantidad: 1, caras: 8, modificador: 3 }, solo con dados que existen en la mesa. */
+export function leerFormula(f: string) {
+  const m = f.replace(/\s+/g, '').replace(/−/g, '-').match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+  if (!m) return null;
+  const caras = Number(m[2]);
+  if (!(CARAS as readonly number[]).includes(caras)) return null;
+  return { cantidad: Number(m[1]), caras, modificador: Number(m[3] ?? 0) };
+}
+
+/** Un valor que se puede tocar para tirar (si hay con qué). */
+function Tirable({ tirar, titulo, className = '', children }: { tirar?: () => void; titulo: string; className?: string; children: ReactNode }) {
+  if (!tirar) return <span className={className}>{children}</span>;
+  return (
+    <button type="button" onClick={tirar} title={`Tirar ${titulo}`} aria-label={`Tirar ${titulo}`} className={`rounded px-1 tabular-nums hover:bg-amber-400 hover:text-stone-950 focus-visible:bg-amber-400 focus-visible:text-stone-950 ${className}`}>
+      {children}
+    </button>
+  );
+}
 
 export function Retrato({ nombre, color = '#a8a29e', tam = 'md', imagen }: { nombre: string; color?: string; tam?: 'sm' | 'md' | 'lg'; imagen?: string }) {
   const [fallo, setFallo] = useState(false);
@@ -51,17 +74,21 @@ function Seccion({ titulo, children }: { titulo: ReactNode; children: ReactNode 
   );
 }
 
-function Dato({ etiqueta, valor }: { etiqueta: ReactNode; valor: ReactNode }) {
+function Dato({ etiqueta, valor, tirar, titulo }: { etiqueta: ReactNode; valor: ReactNode; tirar?: () => void; titulo?: string }) {
   return (
     <div className="rounded-lg border border-stone-700 bg-stone-900 px-2 py-1.5 text-center">
       <div className="text-xs text-stone-400">{etiqueta}</div>
-      <div className="text-xl font-bold tabular-nums">{valor}</div>
+      <div className="text-xl font-bold tabular-nums">
+        <Tirable tirar={tirar} titulo={titulo ?? ''}>
+          {valor}
+        </Tirable>
+      </div>
     </div>
   );
 }
 
 /** Hoja de personaje calculada. `compacta` para la vista en vivo del asistente. */
-export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean }) {
+export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: boolean; tirar?: TirarDesdeHoja }) {
   const h = calcular(p);
   const raza = razaPorId.get(p.raza);
   const sub = raza?.subrazas?.find((s) => s.id === p.subraza);
@@ -85,11 +112,12 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
         <Dato etiqueta={<Termino id="ca">CA</Termino>} valor={h.ca} />
         <Dato etiqueta={<Termino id="pg">PG</Termino>} valor={`${pv}/${h.pvMax}`} />
         <Dato etiqueta={<Termino id="competencia">Compet.</Termino>} valor={conSigno(h.competencia)} />
-        <Dato etiqueta={<Termino id="iniciativa">Inicia.</Termino>} valor={conSigno(h.iniciativa)} />
+        <Dato etiqueta={<Termino id="iniciativa">Inicia.</Termino>} valor={conSigno(h.iniciativa)} titulo="iniciativa" tirar={tirar && (() => tirar('Iniciativa', h.iniciativa))} />
         <Dato etiqueta="Velocidad" valor={`${h.velocidad} m`} />
         <Dato etiqueta={<Termino id="dado-de-golpe">Dado G.</Termino>} valor={`${p.nivel}d${h.dadoGolpe}`} />
       </div>
       <p className="text-xs text-stone-400">CA: {h.caDetalle}</p>
+      {tirar && <p className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs text-stone-300">🎲 Toca un bono (habilidad, salvación, iniciativa o ataque) para tirarlo. Son tiros libres: lo que cuenta en la historia lo pide el DM.</p>}
 
       <Seccion titulo={<Termino id="caracteristicas">Características</Termino>}>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -101,7 +129,10 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
               <div className="text-2xl font-bold tabular-nums">{conSigno(h.mods[c])}</div>
               <div className="text-xs text-stone-400 tabular-nums">{h.puntuaciones[c]}</div>
               <div className={`mt-1 text-xs ${h.salvaciones[c].competente ? 'text-amber-300' : 'text-stone-400'}`} title={`Salvación de ${NOMBRE_CAR[c]}`}>
-                salv. {conSigno(h.salvaciones[c].bono)}
+                salv.{' '}
+                <Tirable titulo={`salvación de ${NOMBRE_CAR[c]}`} tirar={tirar && (() => tirar(`Salvación de ${NOMBRE_CAR[c]}`, h.salvaciones[c].bono))}>
+                  {conSigno(h.salvaciones[c].bono)}
+                </Tirable>
               </div>
             </div>
           ))}
@@ -118,7 +149,9 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
                   {x.pericia ? '◆ ' : x.competente ? '● ' : '○ '}
                   {s.nombre} <span className="text-xs text-stone-400">({s.caracteristica})</span>
                 </span>
-                <span className="tabular-nums">{conSigno(x.bono)}</span>
+                <Tirable titulo={s.nombre} tirar={tirar && (() => tirar(s.nombre, x.bono))}>
+                  {conSigno(x.bono)}
+                </Tirable>
               </li>
             );
           })}
@@ -143,9 +176,21 @@ export function Hoja({ p, compacta = false }: { p: Personaje; compacta?: boolean
                     {a.nombre}
                     {!a.competente && <span className="ml-1 text-xs text-red-300">(sin competencia)</span>}
                   </td>
-                  <td className="tabular-nums">{conSigno(a.bono)}</td>
                   <td className="tabular-nums">
-                    {a.dano} {a.tipoDano}
+                    <Tirable titulo={`ataque con ${a.nombre}`} tirar={tirar && (() => tirar(a.nombre, a.bono))}>
+                      {conSigno(a.bono)}
+                    </Tirable>
+                  </td>
+                  <td className="tabular-nums">
+                    {(() => {
+                      const f = tirar ? leerFormula(a.dano) : null;
+                      return (
+                        <Tirable titulo={`daño de ${a.nombre}`} tirar={f ? () => tirar!(`Daño de ${a.nombre}`, f.modificador, f) : undefined}>
+                          {a.dano}
+                        </Tirable>
+                      );
+                    })()}{' '}
+                    {a.tipoDano}
                   </td>
                 </tr>
               ))}

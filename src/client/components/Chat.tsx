@@ -9,11 +9,14 @@ export function Chat({
   jugadores,
   nuevosDesde,
   parcial,
+  leer,
 }: {
   mensajes: Mensaje[];
   jugadores: JugadorPublico[];
   nuevosDesde: number;
   parcial: string | null;
+  /** Lee una narración en voz alta (si el navegador puede). */
+  leer?: (texto: string) => void;
 }) {
   const fin = useRef<HTMLDivElement>(null);
   const colores = new Map(jugadores.map((j) => [j.id, j.color]));
@@ -26,7 +29,7 @@ export function Chat({
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 break-words" role="log" aria-live="polite" aria-label="Narración y chat">
       {mensajes.length === 0 && <p className="text-center text-stone-400">Aún no pasa nada.</p>}
       {mensajes.map((m) => (
-        <Burbuja key={m.id} m={m} color={m.autorId ? colores.get(m.autorId) : undefined} nuevo={m.id > nuevosDesde} />
+        <Burbuja key={m.id} m={m} color={m.autorId ? colores.get(m.autorId) : undefined} nuevo={m.id > nuevosDesde} leer={leer} />
       ))}
       {parcial !== null && (
         <div className="max-w-prose rounded-r-xl border-l-4 border-amber-500 bg-stone-900/80 px-4 py-3" aria-busy="true">
@@ -42,11 +45,18 @@ export function Chat({
   );
 }
 
-function Burbuja({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo: boolean }) {
+function Burbuja({ m, color, nuevo, leer }: { m: Mensaje; color?: string; nuevo: boolean; leer?: (texto: string) => void }) {
   if (m.tipo === 'narracion')
     return (
       <div className="max-w-prose rounded-r-xl border-l-4 border-amber-500 bg-stone-900/80 px-4 py-3">
-        <span className="text-sm font-semibold text-amber-300">DM</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-amber-300">DM</span>
+          {leer && (
+            <button type="button" onClick={() => leer(m.texto)} className="rounded px-1.5 text-sm text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Leer en voz alta" title="Leer en voz alta">
+              🔊
+            </button>
+          )}
+        </div>
         <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-stone-100">{m.texto}</p>
       </div>
     );

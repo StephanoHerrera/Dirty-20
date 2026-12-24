@@ -69,7 +69,7 @@ describe('pantalla de juego', async () => {
   const estado = (juego: object = {}): EstadoSala => ({
     campana: { id: 'c', nombre: 'Prueba', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
     yo: 'j0',
-    jugadores: ['Ana', 'Beto', 'Caro'].map((nombre, i) => ({ id: `j${i}`, nombre, color: '#fff', anfitrion: i === 0, ausente: false, conectado: true })),
+    jugadores: ['Ana', 'Beto', 'Caro'].map((nombre, i) => ({ id: `j${i}`, nombre, color: '#fff', anfitrion: i === 0, ausente: false, conectado: true, listo: false })),
     personajes,
     mensajes: [
       { id: 1, tipo: 'narracion', autorId: null, autor: 'DM', texto: 'Llueve.', creado: '' },
@@ -151,7 +151,7 @@ describe('imágenes en pantalla', async () => {
   const base = (imagenId?: string): EstadoSala => ({
     campana: { id: 'c', nombre: 'X', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
     yo: 'j0',
-    jugadores: [{ id: 'j0', nombre: 'Ana', color: '#f00', anfitrion: true, ausente: false, conectado: true }],
+    jugadores: [{ id: 'j0', nombre: 'Ana', color: '#f00', anfitrion: true, ausente: false, conectado: true, listo: false }],
     personajes: [{ id: 'p0', jugadorId: 'j0', personaje: Personaje.parse(pregenerados[0].personaje) }],
     mensajes: [],
     imagenes,

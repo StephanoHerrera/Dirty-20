@@ -108,7 +108,10 @@ export function VistaEscena({
             <Mapa estado={estado} mapa={imagen} moverFicha={moverFicha} />
           </div>
         ) : (
-          <img key={imagen.id} src={urlImagen(imagen.id)} alt={imagen.descripcion || imagen.nombre} className="max-h-full max-w-full rounded-lg object-contain shadow-lg" />
+          // Movimiento lento tipo documental: la escena se siente viva (se apaga con «reducir movimiento»).
+          <div className="flex max-h-full max-w-full overflow-hidden rounded-lg shadow-lg">
+            <img key={imagen.id} src={urlImagen(imagen.id)} alt={imagen.descripcion || imagen.nombre} className="anim-ken-burns max-h-full max-w-full object-contain" />
+          </div>
         )}
       </div>
 

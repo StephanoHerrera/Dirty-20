@@ -6,7 +6,7 @@ import { SubirNivel } from './SubirNivel';
 import { Termino } from './Termino';
 import { api, navegar } from '../api';
 import { AvisoError, Boton } from '../ui';
-import { Hoja, Retrato } from './Hoja';
+import { Hoja, Retrato, type TirarDesdeHoja } from './Hoja';
 
 const PREGENERADOS = pregenerados as { id: string; resumen: string; personaje: { nombre: string; raza: string; subraza?: string; clase: string } }[];
 
@@ -21,7 +21,7 @@ function descargar(p: Personaje) {
 }
 
 /** Pestaña "Mi hoja": la hoja, o las formas de conseguir un personaje. */
-export function MiPersonaje({ campanaId, personaje }: { campanaId: string; personaje?: Personaje }) {
+export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string; personaje?: Personaje; tirar?: TirarDesdeHoja }) {
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -82,7 +82,7 @@ export function MiPersonaje({ campanaId, personaje }: { campanaId: string; perso
           {botonImportar}
         </div>
         <AvisoError texto={error} />
-        <Hoja p={personaje} />
+        <Hoja p={personaje} tirar={tirar} />
       </div>
     );
   }

@@ -12,7 +12,7 @@
 - **La IA narra; el servidor lleva las cuentas**: vida, inventario, dados, turnos y experiencia. La IA no puede hacer trampa ni aceptar dados inventados: solo cuentan las tiradas que hace la mesa.
 - **Funciona con IA gratis**: OpenRouter, Gemini o un modelo local (Ollama), con respaldo automático si una falla. También con DeepSeek, por centavos.
 - **Listo para jugar**: 3 aventuras, 6 personajes listos, las 12 clases del SRD más el **Inventor** (clase original), creación de personajes paso a paso y subida de nivel hasta el 5.
-- **Para la mesa**: votaciones para decidir qué hace el grupo, imágenes de la escena y de fondo, mapas con fichas, combate por turnos, diario de pistas y dados de un clic.
+- **Para la mesa**: el DM puede hablar en voz alta, aviso de «te toca», tiradas tocando la hoja, dados que ruedan en pantalla, votaciones del grupo, sala de espera con código QR, imágenes de la escena y de fondo, mapas con fichas, combate por turnos y diario de pistas.
 - **Pensado para el celular**: todo cabe en la pantalla y cada quien ve su hoja con un toque.
 
 | Celular | Hoja de personaje |

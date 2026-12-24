@@ -106,3 +106,11 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Barra para celular**: una sola línea con ➕ (acciones rápidas y «fuera del juego»), el texto, el dado elegido (se recuerda) con 🎲 para tirar de un clic, y ➤. Las sugerencias van en una fila deslizable. La imagen de la escena se puede plegar, y la página usa la altura real del celular (100dvh).
 - **Trucos del alto elfo mago o inventor**: su truco de raza sale de la misma lista que los de clase, así que se eligen juntos (clase + 1). Antes se contaban como de clase y marcaba «3 de 2».
 - **Los dados solo los tira la mesa.** El prompt lo dice explícito (también que sea claro y justo con lo que no se puede hacer), y el servidor agrega una nota junto a cualquier acción donde el jugador anuncia un resultado («saqué 20», «crítico», «+10 de bonificación») para que el DM lo ignore y pida la tirada.
+
+## Mesa más viva (pedido del dueño)
+
+- **Voz del DM con la del navegador** (Web Speech): gratis, sin IA ni servidor. Prefiere voz es-MX. Apagada por defecto; cada quien la activa con 🗣️.
+- **«Te toca»** se calcula en el navegador: tirada pedida, turno en combate o el DM esperando su acción. Avisa una vez por cambio (vibración, campanita, contador en el título si la pestaña está oculta).
+- **Tirar desde la hoja** usa el tiro libre con etiqueta: no resuelve nada en la historia (las tiradas que cuentan las pide el DM), así no se abre la puerta a dados «a conveniencia».
+- **Dado animado** en SVG y CSS, sin biblioteca 3D: pesa nada y funciona en cualquier celular. Solo para tus tiradas y los 20/1 naturales de cualquiera, para no saturar. Respeta «reducir movimiento».
+- **Sala de espera** con «Estoy listo» en memoria (no hace falta guardarlo). **QR** con `qrcode-generator` (MIT, sin dependencias): hacer un codificador QR propio no valía la pena.

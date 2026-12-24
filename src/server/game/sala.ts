@@ -47,6 +47,8 @@ export class Salas {
   private conectados = new Map<string, Map<string, number>>();
   /** Votación abierta por campaña. Vive en memoria: si el servidor se reinicia, se vuelve a abrir. */
   private votaciones = new Map<string, Votacion>();
+  /** Quién marcó «Estoy listo» en la sala de espera. En memoria: no hace falta guardarlo. */
+  private listos = new Map<string, Set<string>>();
   motor!: MotorDM;
 
   constructor(
@@ -68,6 +70,7 @@ export class Salas {
       anfitrion: campana?.anfitrion_id === j.id,
       ausente: !!j.ausente,
       conectado: (online?.get(j.id) ?? 0) > 0,
+      listo: !!this.listos.get(campanaId)?.has(j.id),
     }));
   }
 
@@ -94,6 +97,7 @@ export class Salas {
     this.io.disconnectSockets(true);
     this.conectados.clear();
     this.votaciones.clear();
+    this.listos.clear();
   }
 
   estaConectado(campanaId: string, jugadorId: string) {
@@ -288,6 +292,16 @@ export class Salas {
     );
 
     socket.on('forzar', manejar(z.object({}), () => this.motor.forzar(campanaId)));
+    socket.on(
+      'listo',
+      manejar(z.object({ valor: z.boolean() }), (d) => {
+        const set = this.listos.get(campanaId) ?? new Set<string>();
+        if (d.valor) set.add(jugadorId);
+        else set.delete(jugadorId);
+        this.listos.set(campanaId, set);
+        this.avisarJugadores(campanaId);
+      }),
+    );
     socket.on('votacion_abrir', manejar(AbrirVotacion, (d) => this.abrirVotacion(campanaId, jugadorId, d)));
     socket.on('votar', manejar(z.object({ opcion: z.number().int().min(0).max(4) }), (d) => this.votar(campanaId, jugadorId, d.opcion)));
     socket.on(
