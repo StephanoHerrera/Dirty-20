@@ -7,6 +7,8 @@ import { Termino } from './Termino';
 import { api, navegar } from '../api';
 import { AvisoError, Boton } from '../ui';
 import { Hoja, Retrato, type TirarDesdeHoja } from './Hoja';
+import { ElegirEnLaMesa } from './ElegirHeroe';
+import { guardarPersonaje, misPersonajes, paraLaMesa } from '../biblioteca';
 
 const PREGENERADOS = pregenerados as { id: string; resumen: string; personaje: { nombre: string; raza: string; subraza?: string; clase: string } }[];
 
@@ -26,6 +28,9 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [subir, setSubir] = useState(false);
+  const [elegir, setElegir] = useState(false);
+  const [guardado, setGuardado] = useState(false);
+  const tengoGuardados = misPersonajes().length > 0;
 
   async function importar(f: File) {
     setError(null);
@@ -79,6 +84,19 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
           <Boton variante="secundario" onClick={() => descargar(personaje)}>
             Exportar JSON
           </Boton>
+          <Boton
+            variante="secundario"
+            disabled={guardado}
+            title="Para jugar con este personaje en otra partida desde este dispositivo"
+            onClick={() => {
+              // Si ya estaba guardado con el mismo nombre, se actualiza en vez de duplicarse.
+              const ya = misPersonajes().find((g) => g.personaje.nombre === personaje.nombre);
+              guardarPersonaje(paraLaMesa(personaje), ya?.id);
+              setGuardado(true);
+            }}
+          >
+            {guardado ? '✅ Guardado en Mis personajes' : '🧙 Guardar en Mis personajes'}
+          </Boton>
           {botonImportar}
         </div>
         <AvisoError texto={error} />
@@ -90,7 +108,9 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
   return (
     <div className="space-y-4">
       <p className="text-stone-200">Aún no tienes personaje. Elige cómo empezar:</p>
+      {elegir && <ElegirEnLaMesa campanaId={campanaId} cerrar={() => setElegir(false)} />}
       <div className="flex flex-wrap gap-2">
+        {tengoGuardados && <Boton onClick={() => setElegir(true)}>🧙 De Mis personajes</Boton>}
         <Boton onClick={() => navegar(`/c/${campanaId}/personaje`)}>Crear paso a paso</Boton>
         {botonImportar}
       </div>

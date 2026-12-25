@@ -38,12 +38,20 @@ export function equipoRecomendado(claseId: string, trasfondoId: string): ObjetoI
 
 /** "Sorpréndeme": un personaje completo y válido al azar. */
 export function personajeSorpresa(): Personaje {
-  const raza = alAzar(RAZAS);
+  return personajeCon({});
+}
+
+/**
+ * Un personaje completo y válido con lo que se eligió (raza, clase, nombre…); lo demás se decide solo,
+ * con buen criterio: las mejores características para la clase, su equipo y sus habilidades.
+ */
+export function personajeCon(o: { raza?: string; clase?: string; trasfondo?: string; nombre?: string }): Personaje {
+  const raza = (o.raza && razaPorId.get(o.raza)) || alAzar(RAZAS);
   const sub = raza.subrazas ? alAzar(raza.subrazas) : undefined;
-  const clase = alAzar(CLASES);
-  const trasfondo = alAzar(TRASFONDOS);
+  const clase = (o.clase && clasePorId.get(o.clase)) || alAzar(CLASES);
+  const trasfondo = (o.trasfondo && trasfondoPorId.get(o.trasfondo)) || alAzar(TRASFONDOS);
   const borrador: PersonajeEntrada = {
-    nombre: generarNombre(raza.id),
+    nombre: o.nombre?.trim() || generarNombre(raza.id),
     raza: raza.id,
     subraza: sub?.id,
     linaje: raza.linajes ? alAzar(raza.linajes).id : undefined,

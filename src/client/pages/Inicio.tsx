@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, local, navegar, recordarCampana, type CampanaReciente } from '../api';
 import { NOMBRE_TONO, TONOS, type Tono } from '../../shared/juego';
 import { AvisoError, Boton, Campo, Pantalla, Tarjeta } from '../ui';
+import { ElegirHeroe, heroeElegido, heroePorDefecto } from '../components/ElegirHeroe';
+import { misPersonajes } from '../biblioteca';
 
 interface AventuraResumen {
   id: string;
@@ -56,6 +58,8 @@ export function Inicio() {
   const [mesas, setMesas] = useState<MesaAbierta[]>([]);
   const [enEstaPC, setEnEstaPC] = useState(false);
   const [borrando, setBorrando] = useState(false);
+  const [heroe, setHeroe] = useState<string | null>(heroePorDefecto);
+  const [cuantosHeroes] = useState(() => misPersonajes().length);
 
   useEffect(() => {
     api<{ local?: boolean }>('/api/sesion')
@@ -122,8 +126,9 @@ export function Inicio() {
     try {
       const cuerpo =
         modo === 'rapida'
-          ? { nombre: 'Partida rápida', jugador, pin, rapida: true }
+          ? { nombre: 'Partida rápida', jugador, pin, rapida: true, personaje: heroeElegido(heroe) }
           : {
+              personaje: heroeElegido(heroe),
               nombre,
               jugador,
               pin,
@@ -175,6 +180,17 @@ export function Inicio() {
         </Tarjeta>
       )}
 
+      <Tarjeta titulo="🧙 Mis personajes">
+        <p className="mb-3 text-sm text-stone-300">
+          {cuantosHeroes
+            ? `Tienes ${cuantosHeroes} ${cuantosHeroes === 1 ? 'personaje guardado' : 'personajes guardados'} en este dispositivo. Al entrar a una partida eliges con cuál jugar.`
+            : '¿Primera vez? Crea a tu héroe con calma: tres preguntas sencillas y listo. Luego lo usas en cualquier partida.'}
+        </p>
+        <Boton variante={cuantosHeroes ? 'secundario' : 'primario'} className="w-full" onClick={() => navegar('/personajes')}>
+          {cuantosHeroes ? '🧙 Ver y crear personajes' : '✨ Crear mi personaje'}
+        </Boton>
+      </Tarjeta>
+
       <Tarjeta>
         <div role="tablist" className="mb-4 grid grid-cols-2 gap-2">
           <Boton role="tab" aria-selected={modo === 'rapida'} variante={modo === 'rapida' ? 'primario' : 'secundario'} onClick={() => setModo('rapida')}>
@@ -187,7 +203,7 @@ export function Inicio() {
         <form onSubmit={crear} className="space-y-4">
           {modo === 'rapida' ? (
             <p className="text-stone-300">
-              Aventura y personajes ya asignados: escribe tu nombre y un PIN, comparte el enlace con tus amigos y a jugar en menos de 2 minutos.
+              Aventura lista para jugar: escribe tu nombre y un PIN, comparte el enlace con tus amigos y a jugar en menos de 2 minutos. Si no eliges personaje, te toca uno listo.
             </p>
           ) : (
             <>
@@ -279,6 +295,7 @@ export function Inicio() {
             </>
           )}
           <CamposJugador jugador={jugador} setJugador={setJugador} pin={pin} setPin={setPin} />
+          <ElegirHeroe valor={heroe} cambiar={setHeroe} otraOpcion={modo === 'rapida' ? 'Uno listo, al azar' : 'Elegir o crear uno en la mesa'} />
           <AvisoError texto={error} />
           <Boton type="submit" disabled={enviando || !listo} className="w-full">
             {enviando && usaIA ? '🪶 La IA está preparando la aventura… (puede tardar un minuto)' : modo === 'rapida' ? '⚡ Crear y jugar' : 'Crear campaña'}

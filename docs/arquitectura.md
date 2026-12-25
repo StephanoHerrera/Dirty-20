@@ -46,7 +46,8 @@ src/
     dm/aventuras.ts formato de aventura; generar desde una idea o desde un bosquejo
     llm/            proveedores de IA: OpenAI-compatible, simulado, cadena de respaldo y precios
   client/
-    pages/          Acceso, Inicio, Unirse, Mesa, asistente de personaje, Créditos
+    pages/          Acceso, Inicio, Unirse, Mesa, Mis personajes, asistente de personaje, Créditos
+    biblioteca.ts   «Mis personajes» guardados en el navegador
     components/     Chat, BarraAcciones, VistaEscena, Grupo, Hoja, Biblioteca, Anfitrión…
     useSala.ts      conexión Socket.IO y estado de la sala
   shared/           reglas y tipos compartidos: personaje, dados, juego, contenido, esquemas
@@ -59,7 +60,7 @@ tests/              pruebas
 
 1. **Acceso**: `POST /api/acceso` revisa `APP_PASSWORD` y deja una cookie firmada. Todo `/api` lo exige.
 2. **Campaña**: el anfitrión la crea (`POST /api/campanas`). Cada campaña tiene un token de invitación; el inicio muestra las mesas con gente conectada para unirse con un clic.
-3. **Jugador**: `POST /api/campanas/:id/entrar` con nombre y PIN. Un jugador nuevo necesita la invitación; uno existente, su PIN.
+3. **Jugador**: `POST /api/campanas/:id/entrar` con nombre y PIN. Un jugador nuevo necesita la invitación; uno existente, su PIN. Puede traer un `personaje` de «Mis personajes» (también al crear la campaña): el servidor lo valida, le quita el estado y el retrato, y le pone la experiencia mínima de su nivel. Si ya tenía personaje en esa mesa, se queda con el suyo.
 4. **Sala**: el navegador se conecta por Socket.IO y recibe `estado` completo. Después llegan cambios sueltos: `mensaje`, `juego`, `jugadores`, `personajes`, `imagenes`, `ficha`, `votacion` y `narracion_parcial` (el texto del DM mientras se escribe).
 5. **Acciones**: el jugador emite `accion`, `tirar`, `tirar_pendiente`, `votar`, etc. Cada evento se valida con Zod y responde `{ ok }` o `{ ok: false, error }`.
 

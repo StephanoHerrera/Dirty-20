@@ -4,6 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Agregado
+- 🧙 Mis personajes: una sección fuera de las partidas para crear y guardar personajes. Creación rápida tipo tutorial (¿cómo te gusta jugar?, ¿qué tipo de ser eres?, tu nombre) que arma lo demás sola, o paso a paso para elegir cada detalle. Se guardan en el dispositivo y se pasan a otro con Exportar/Importar.
+- Al crear una partida o unirte con una invitación eliges con qué personaje juegas; si entras a una mesa sin personaje, se te pregunta ahí.
+- En «Mi hoja», botón para guardar en Mis personajes el personaje con el que ya juegas.
+
 ## [1.1.0] - 2026-12-25
 
 ### Corregido

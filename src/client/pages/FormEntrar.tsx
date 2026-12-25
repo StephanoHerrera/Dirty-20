@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { AvisoError, Boton, Campo } from '../ui';
+import { ElegirHeroe, heroeElegido, heroePorDefecto } from '../components/ElegirHeroe';
 
 export function FormEntrar({
   campanaId,
@@ -17,13 +18,15 @@ export function FormEntrar({
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [heroe, setHeroe] = useState<string | null>(heroePorDefecto);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setEnviando(true);
     setError(null);
     try {
-      await api(`/api/campanas/${campanaId}/entrar`, { nombre, pin, invitacion });
+      // Si ya jugabas en esta mesa, te quedas con tu personaje de siempre: el elegido solo cuenta si no tenías.
+      await api(`/api/campanas/${campanaId}/entrar`, { nombre, pin, invitacion, personaje: heroeElegido(heroe) });
       alEntrar();
     } catch (err) {
       setError((err as Error).message);
@@ -43,6 +46,7 @@ export function FormEntrar({
         value={pin}
         onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
       />
+      <ElegirHeroe valor={heroe} cambiar={setHeroe} otraOpcion="Elegir o crear uno en la mesa" />
       <AvisoError texto={error} />
       <Boton type="submit" disabled={enviando || !nombre || pin.length < 4} className="w-full">
         Entrar a la mesa

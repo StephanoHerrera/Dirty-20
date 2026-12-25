@@ -18,6 +18,7 @@ import { api, navegar } from '../../api';
 import { AvisoError, Boton } from '../../ui';
 import { Hoja } from '../../components/Hoja';
 import { equipoRecomendado, personajeSorpresa } from '../../generadores';
+import { guardarPersonaje, personajeGuardado } from '../../biblioteca';
 import { PasoCaracteristicas, PasoClase, PasoRaza } from './Pasos1a3';
 import { PasoEquipo, PasoIdentidad, PasoResumen, PasoTrasfondo } from './Pasos4a7';
 import type { Cambiar } from './comun';
@@ -87,7 +88,12 @@ function pendientes(p: TPersonaje, paso: number): string[] {
   return f;
 }
 
-export function Asistente({ campanaId }: { campanaId: string }) {
+/**
+ * Asistente paso a paso. Con `campanaId` crea o edita tu personaje de esa mesa; sin él, trabaja
+ * sobre «Mis personajes» (`bibliotecaId`: «nuevo» o el id de uno guardado).
+ */
+export function Asistente({ campanaId, bibliotecaId = 'nuevo' }: { campanaId?: string; bibliotecaId?: string }) {
+  const volver = campanaId ? `/c/${campanaId}` : '/personajes';
   const [p, setP] = useState<TPersonaje | null>(null);
   const [paso, setPaso] = useState(0);
   const [alcanzado, setAlcanzado] = useState(0);
@@ -113,10 +119,15 @@ export function Asistente({ campanaId }: { campanaId: string }) {
       if (r.success) return cargar({ ...r.data, estado: undefined }, false);
       setError('El archivo no es un personaje válido');
     }
+    if (!campanaId) {
+      const guardado = bibliotecaId !== 'nuevo' ? personajeGuardado(bibliotecaId) : undefined;
+      if (bibliotecaId !== 'nuevo' && !guardado) return setError('Ese personaje ya no está guardado en este dispositivo');
+      return cargar(guardado?.personaje ?? VACIO, !!guardado);
+    }
     api<{ personaje: TPersonaje | null }>(`/api/campanas/${campanaId}/personaje`)
       .then((r) => cargar(r.personaje ?? VACIO, !!r.personaje))
       .catch((e) => setError(e.message));
-  }, [campanaId]);
+  }, [campanaId, bibliotecaId]);
 
   if (!p) return <main className="p-6 text-stone-400">{error ?? 'Cargando…'}</main>;
 
@@ -135,8 +146,9 @@ export function Asistente({ campanaId }: { campanaId: string }) {
     setGuardando(true);
     setError(null);
     try {
-      await api(`/api/campanas/${campanaId}/personaje`, { personaje: p }, 'PUT');
-      navegar(`/c/${campanaId}`);
+      if (campanaId) await api(`/api/campanas/${campanaId}/personaje`, { personaje: p }, 'PUT');
+      else guardarPersonaje(p!, bibliotecaId === 'nuevo' ? undefined : bibliotecaId);
+      navegar(volver);
     } catch (e) {
       setError((e as Error).message);
       setGuardando(false);
@@ -146,8 +158,8 @@ export function Asistente({ campanaId }: { campanaId: string }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-4">
       <header className="mb-4 flex flex-wrap items-center gap-3">
-        <button onClick={() => navegar(`/c/${campanaId}`)} className="text-stone-300 hover:text-stone-100">
-          ← Volver a la mesa
+        <button onClick={() => navegar(volver)} className="text-stone-300 hover:text-stone-100">
+          ← {campanaId ? 'Volver a la mesa' : 'Mis personajes'}
         </button>
         <h1 className="flex-1 font-serif text-2xl text-amber-300">{editando ? 'Editar personaje' : 'Crea tu personaje'}</h1>
         <Boton
@@ -205,7 +217,7 @@ export function Asistente({ campanaId }: { campanaId: string }) {
               </Boton>
             ) : (
               <Boton disabled={falta.length > 0 || guardando} onClick={terminar}>
-                {editando ? 'Guardar cambios' : '⚔️ Listo para la aventura'}
+                {editando ? 'Guardar cambios' : campanaId ? '⚔️ Listo para la aventura' : '💾 Guardar en Mis personajes'}
               </Boton>
             )}
             {paso < 6 && falta.length > 0 && <span className="text-sm text-amber-200">{falta[0]}</span>}

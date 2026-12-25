@@ -21,6 +21,8 @@ export const CrearCampanaBody = z.object({
   aventura: z.string().max(40).optional(),
   tono: z.enum(['heroico', 'comico', 'oscuro']).default('heroico'),
   rapida: z.boolean().default(false),
+  /** Personaje de «Mis personajes» con el que juega el anfitrión. */
+  personaje: z.unknown().optional(),
   /** Idea para la "Aventura sorpresa" (la genera la IA). */
   idea: z.string().trim().min(10, 'Cuenta un poco más de tu idea').max(500).optional(),
   /** Bosquejo de aventura escrito por el grupo (texto libre o JSON con la estructura del juego). */
@@ -31,6 +33,8 @@ export const EntrarBody = z.object({
   nombre: NombreJugador,
   pin: PIN,
   invitacion: z.string().max(64).optional(),
+  /** Personaje de «Mis personajes» con el que quiere jugar (se valida como cualquier otro). */
+  personaje: z.unknown().optional(),
 });
 
 export const CARAS = [4, 6, 8, 10, 12, 20, 100] as const;

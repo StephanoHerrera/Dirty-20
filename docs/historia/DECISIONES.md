@@ -137,3 +137,10 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Relojes**: máximo 3. Los que avanzan solos suben un paso por turno del DM fuera de combate; al llenarse, el aviso le llega al DM en el siguiente turno.
 - **Saltar esto** no guarda quién lo pidió en ningún lado (ni en el mensaje ni en el estado). El DM responde de inmediato si no hay tiradas pendientes.
 - **Fin de sesión**: los números (experiencia, mejor tirada, 20 y 1 naturales, enemigos derrotados, giros) los cuenta el servidor; la IA solo escribe el «qué pasó» y elige la frase. Si la frase no aparece tal cual en lo que escribió un jugador, no se usa (para que la IA no la invente). Sin IA, la tarjeta sale igual con los números.
+
+## Mis personajes (pedido del dueño)
+
+- **Se guardan en el navegador** (`localStorage`), no en el servidor: no hay cuentas, y pedir nombre y PIN solo para guardar personajes complicaba la entrada. Para cambiar de dispositivo están Exportar e Importar JSON. Borrar los datos del navegador los borra.
+- **Creación rápida**: tres preguntas en lenguaje de quien nunca ha jugado («¿cómo te gustaría jugar?» → clase; «¿qué tipo de ser eres?» → raza, con ⭐ las que suben su característica principal; nombre y trasfondo opcionales). Lo demás (características, habilidades, equipo, conjuros) se elige solo con el mismo generador de «Sorpréndeme». Siempre se puede pasar al asistente completo con «Ajustar a detalle».
+- **Al llevarlo a una mesa** el servidor lo valida igual que cualquier personaje, sin estado ni retrato (las imágenes son de cada campaña), y con la experiencia mínima de su nivel: lo que diga el archivo no cuenta. Un personaje que ya juega en esa mesa no se reemplaza al volver a entrar.
+- Se pregunta en tres lugares: al crear la partida, al unirse por invitación y, si se entra sin personaje, con una ventana en la mesa. En la partida rápida, sin elegir, sigue tocando uno listo.

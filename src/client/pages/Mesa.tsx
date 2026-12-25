@@ -7,6 +7,8 @@ import { AvisoError, Boton, Pantalla, Tarjeta } from '../ui';
 import { FormEntrar } from './FormEntrar';
 import type { Mensaje } from '../../shared/types';
 import { MiPersonaje } from '../components/MiPersonaje';
+import { ElegirEnLaMesa } from '../components/ElegirHeroe';
+import { misPersonajes } from '../biblioteca';
 import { Grupo } from '../components/Grupo';
 import { BarraAcciones } from '../components/BarraAcciones';
 import { Conjuros, Diario, Inventario } from '../components/Paneles';
@@ -111,6 +113,8 @@ function Sala({ campanaId }: { campanaId: string }) {
   const [pestana, setPestana] = useState<Pestana>('hoja');
   // En computadora el panel derecho se pliega en una barra de pestañas tipo carpeta: se abre al tocar una.
   const [panelAbierto, setPanelAbierto] = useState(() => local.leer('panel-abierto', false));
+  // Al entrar sin personaje, si tienes alguno en «Mis personajes», se pregunta con cuál juegas.
+  const [preguntarHeroe, setPreguntarHeroe] = useState(() => misPersonajes().length > 0);
   const abrirPestana = (id: Pestana) => {
     const abrir = !(panelAbierto && pestana === id);
     setPestana(id);
@@ -225,6 +229,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           </Boton>
         )}
       </header>
+      {!miPersonaje && preguntarHeroe && <ElegirEnLaMesa campanaId={campanaId} cerrar={() => setPreguntarHeroe(false)} />}
       {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} ajustarSesion={sala.ajustarSesion} cerrar={() => setMenu(false)} />}
       {dado && <DadoAnimado t={dado} cerrar={() => setDado(null)} />}
       {capitulo && <TituloCapitulo lugar={capitulo.lugar} objetivo={capitulo.objetivo} cerrar={() => setCapitulo(null)} />}

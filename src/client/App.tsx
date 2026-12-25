@@ -6,6 +6,7 @@ import { Unirse } from './pages/Unirse';
 import { Mesa } from './pages/Mesa';
 // Se cargan solo cuando se usan: menos datos al entrar desde un celular o una PC modesta.
 const Asistente = lazy(() => import('./pages/asistente/Asistente').then((m) => ({ default: m.Asistente })));
+const MisPersonajes = lazy(() => import('./pages/MisPersonajes').then((m) => ({ default: m.MisPersonajes })));
 const Creditos = lazy(() => import('./pages/Creditos').then((m) => ({ default: m.Creditos })));
 import { Pantalla } from './ui';
 
@@ -36,6 +37,9 @@ export function App() {
 
   const unirse = ruta.match(/^\/unirse\/([\w-]+)$/);
   if (unirse) return <Unirse token={unirse[1]} />;
+  if (ruta === '/personajes') return <Suspense fallback={cargando}><MisPersonajes /></Suspense>;
+  const heroe = ruta.match(/^\/personajes\/([\w-]+)$/);
+  if (heroe) return <Suspense fallback={cargando}><Asistente key={heroe[1]} bibliotecaId={heroe[1]} /></Suspense>;
   const asistente = ruta.match(/^\/c\/([\w-]+)\/personaje$/);
   if (asistente) return <Suspense fallback={cargando}><Asistente key={asistente[1]} campanaId={asistente[1]} /></Suspense>;
   const mesa = ruta.match(/^\/c\/([\w-]+)$/);

@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Server } from 'socket.io';
 import { z } from 'zod';
-import { Personaje, nivelPorXp, prepararPersonaje, validarPersonaje } from '../shared/personaje';
+import { Personaje, XP_POR_NIVEL, nivelPorXp, prepararPersonaje, validarPersonaje } from '../shared/personaje';
 import type { TiradaCaracteristica } from '../shared/types';
 import pregenerados from '../../content/pregenerados.json';
 
@@ -156,8 +156,20 @@ export async function crearApp(op: OpcionesApp) {
     if (pre) repo.guardarPersonaje(db, campanaId, jugadorId, prepararPersonaje(Personaje.parse({ ...pre.personaje, estado: undefined })));
   };
 
+  /** Revisa un personaje traído de «Mis personajes» antes de crear nada (sin estado ni retrato de otra mesa). */
+  const revisarTraido = (datos: unknown) => {
+    if (datos === undefined) return undefined;
+    const r = Personaje.safeParse(datos);
+    if (!r.success) throw new ErrorHttp(400, 'Ese personaje no es válido: edítalo en Mis personajes');
+    const errores = validarPersonaje(r.data);
+    if (errores.length) throw new ErrorHttp(400, `Tu personaje tiene un problema: ${errores[0]}`);
+    // Lo que trae de otra parte no cuenta: empieza con la experiencia mínima de su nivel.
+    return { ...r.data, xp: r.data.nivel > 1 ? XP_POR_NIVEL[r.data.nivel - 1] : 0, estado: undefined, identidad: { ...r.data.identidad, imagen: undefined } };
+  };
+
   app.post('/api/campanas', async (req, reply) => {
     const datos = validar(CrearCampanaBody, req.body);
+    const traido = revisarTraido(datos.personaje);
     const aventuraId = datos.rapida ? 'molino' : datos.aventura;
     let aventura: Aventura | Record<string, string> | undefined = aventuraId ? aventuraPorId.get(aventuraId) : undefined;
     if (aventuraId && !aventura) throw new ErrorHttp(400, 'Esa aventura no existe');
@@ -170,7 +182,8 @@ export async function crearApp(op: OpcionesApp) {
       }
     }
     const { campana, jugador } = repo.crearCampana(db, datos.nombre, datos.jugador, datos.pin, { tono: datos.tono, aventura, rapida: datos.rapida });
-    if (datos.rapida) asignarPregenerado(campana.id, jugador.id);
+    if (traido) guardar(campana.id, jugador.id, traido);
+    else if (datos.rapida) asignarPregenerado(campana.id, jugador.id);
     reply.setCookie(cookieJugador(campana.id), jugador.id, COOKIE);
     return { id: campana.id, nombre: campana.nombre, invitacion: campana.invitacion };
   });
@@ -224,6 +237,7 @@ export async function crearApp(op: OpcionesApp) {
     const datos = validar(EntrarBody, req.body);
     const c = repo.obtenerCampana(db, id);
     if (!c) throw new ErrorHttp(404, 'Esta campaña no existe');
+    const traido = revisarTraido(datos.personaje);
 
     const existente = repo.jugadorPorNombre(db, id, datos.nombre);
     if (existente) {
@@ -236,6 +250,11 @@ export async function crearApp(op: OpcionesApp) {
       }
       limite.limpiar(claves[0]);
       reply.setCookie(cookieJugador(id), existente.id, COOKIE);
+      // Si vuelve sin personaje (por ejemplo, la primera vez no eligió), puede traer uno ahora. Si ya tiene, se queda con el suyo.
+      if (traido && !repo.personajeDe(db, id, existente.id)) {
+        const fila = guardar(id, existente.id, traido);
+        salas.sistema(id, `${existente.nombre} se presenta como ${fila.personaje.nombre}.`);
+      }
       return { jugadorId: existente.id, nuevo: false };
     }
 
@@ -249,7 +268,10 @@ export async function crearApp(op: OpcionesApp) {
     const j = repo.crearJugador(db, id, datos.nombre, datos.pin);
     reply.setCookie(cookieJugador(id), j.id, COOKIE);
     salas.sistema(id, `${j.nombre} se unió a la mesa.`);
-    if (repo.leerEstado(db, id).rapida) {
+    if (traido) {
+      const fila = guardar(id, j.id, traido);
+      salas.sistema(id, `${j.nombre} se presenta como ${fila.personaje.nombre}.`);
+    } else if (repo.leerEstado(db, id).rapida) {
       asignarPregenerado(id, j.id);
       salas.avisarPersonajes(id);
     }
