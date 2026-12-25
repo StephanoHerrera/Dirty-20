@@ -42,7 +42,7 @@ export function DadoAnimado({ t, cerrar }: { t: TiradaEnPantalla; cerrar: () => 
       className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-stone-950/60 backdrop-blur-[2px]"
     >
       <svg viewBox="0 0 100 100" className={`h-44 w-44 drop-shadow-2xl ${listo ? (especial === 'veinte' ? 'anim-brillo-dado' : '') : 'anim-girar'}`} aria-hidden>
-        <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#1c1917" stroke={color} strokeWidth="3" />
+        <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#271f19" stroke={color} strokeWidth="3" />
         <polygon points="50,20 80,68 20,68" fill="none" stroke={color} strokeWidth="1.5" opacity="0.7" />
         <path d="M50 3 L50 20 M93 27 L80 68 M7 27 L20 68 M93 73 L80 68 M7 73 L20 68 M50 97 L80 68 M50 97 L20 68 M93 27 L50 20 M7 27 L50 20" stroke={color} strokeWidth="1" opacity="0.45" />
         {especial === 'uno' && listo && <path d="M30 18 L42 40 L36 52 L50 66 L46 84" fill="none" stroke="#f87171" strokeWidth="2.5" />}
@@ -50,7 +50,7 @@ export function DadoAnimado({ t, cerrar }: { t: TiradaEnPantalla; cerrar: () => 
           {listo ? r.total : '?'}
         </text>
       </svg>
-      <p className={`mt-2 rounded-lg bg-stone-950/80 px-3 py-1 text-center text-sm text-stone-100 transition-opacity ${listo ? 'opacity-100' : 'opacity-0'}`}>
+      <p className={`mt-2 rounded-xl bg-stone-950/80 px-3 py-1 text-center text-sm text-stone-100 transition-opacity ${listo ? 'opacity-100' : 'opacity-0'}`}>
         <strong>{t.autor}</strong>
         {r.etiqueta ? ` · ${r.etiqueta}` : ` · ${r.formula}`}
         {especial === 'veinte' && <span className="block font-semibold text-amber-300">✨ ¡20 natural!</span>}
@@ -138,7 +138,7 @@ export function SalaEspera({
         {estado.jugadores.map((j) => {
           const pj = estado.personajes.find((p) => p.jugadorId === j.id)?.personaje;
           return (
-            <li key={j.id} className={`flex items-center gap-2 rounded-lg bg-stone-900/70 px-2 py-1.5 ${j.conectado ? '' : 'opacity-50'}`}>
+            <li key={j.id} className={`flex items-center gap-2 rounded-xl bg-stone-900/70 px-2 py-1.5 ${j.conectado ? '' : 'opacity-50'}`}>
               <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" imagen={pj?.identidad.imagen} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="truncate font-semibold" style={{ color: j.color }}>
@@ -222,7 +222,7 @@ export function SesionCeroPanel({
               disabled={!esAnfitrion}
               aria-pressed={s.dificultad === d}
               onClick={() => void pedir({ dificultad: d })}
-              className={`rounded-lg border px-2 py-1.5 text-left text-sm ${s.dificultad === d ? 'border-amber-400 bg-amber-950/50 text-amber-50' : 'border-stone-700 bg-stone-900/70 text-stone-300'} ${esAnfitrion ? 'hover:border-amber-300' : 'cursor-default'}`}
+              className={`rounded-xl border px-2 py-1.5 text-left text-sm ${s.dificultad === d ? 'border-amber-400 bg-amber-950/50 text-amber-50' : 'border-stone-700 bg-stone-900/70 text-stone-300'} ${esAnfitrion ? 'hover:border-amber-300' : 'cursor-default'}`}
             >
               <strong className="block">{DIFICULTAD[d][0]}</strong>
               <span className="text-xs text-stone-400">{DIFICULTAD[d][1]}</span>
@@ -281,7 +281,7 @@ export function SesionCeroPanel({
             maxLength={60}
             placeholder="Algo que prefieran no ver en la historia…"
             aria-label="Tema a evitar"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3 text-sm"
+            className="h-9 min-w-0 flex-1 rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 text-sm"
           />
           <Boton type="submit" variante="secundario" className="py-1 text-sm" disabled={!tema.trim()}>
             Agregar

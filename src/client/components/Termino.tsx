@@ -38,7 +38,7 @@ export function Termino({ id, children }: { id: string; children?: ReactNode }) 
         <span
           id={idAyuda}
           role="tooltip"
-          className="absolute top-full left-1/2 z-50 mt-1 block w-64 -translate-x-1/2 rounded-lg border border-amber-700 bg-stone-900 p-3 text-left text-sm font-normal text-stone-100 shadow-2xl"
+          className="absolute top-full left-1/2 z-50 mt-1 block w-64 -translate-x-1/2 rounded-xl border border-amber-700 bg-stone-900 p-3 text-left text-sm font-normal text-stone-100 shadow-2xl"
         >
           <strong className="mb-1 block text-amber-200">{entrada.termino}</strong>
           {entrada.texto}

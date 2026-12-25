@@ -27,14 +27,14 @@ export function Chat({
 
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 break-words" role="log" aria-live="polite" aria-label="Narración y chat">
-      {mensajes.length === 0 && <p className="text-center text-stone-400">Aún no pasa nada.</p>}
+      {mensajes.length === 0 && <p className="mt-8 text-center text-stone-400"><span className="mb-1 block text-3xl" aria-hidden>🕯️</span>La aventura está por empezar…</p>}
       {mensajes.map((m) => (
         <Burbuja key={m.id} m={m} color={m.autorId ? colores.get(m.autorId) : undefined} nuevo={m.id > nuevosDesde} leer={leer} />
       ))}
       {parcial !== null && (
-        <div className="max-w-prose rounded-r-xl border-l-4 border-amber-500 bg-stone-900/80 px-4 py-3" aria-busy="true">
-          <span className="text-sm font-semibold text-amber-300">DM</span>
-          <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-stone-100">
+        <div className="pergamino max-w-prose rounded-2xl rounded-tl-md px-4 py-3" aria-busy="true">
+          <EtiquetaDM />
+          <p className="narracion whitespace-pre-wrap font-serif text-lg leading-relaxed text-stone-50">
             {sinSugerencias(parcial) || '…'}
             <span className="ml-1 inline-block animate-pulse motion-reduce:animate-none">▍</span>
           </p>
@@ -48,27 +48,33 @@ export function Chat({
 function Burbuja({ m, color, nuevo, leer }: { m: Mensaje; color?: string; nuevo: boolean; leer?: (texto: string) => void }) {
   if (m.tipo === 'narracion')
     return (
-      <div className="max-w-prose rounded-r-xl border-l-4 border-amber-500 bg-stone-900/80 px-4 py-3">
+      <div className="pergamino max-w-prose rounded-2xl rounded-tl-md px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-amber-300">DM</span>
+          <EtiquetaDM />
           {leer && (
-            <button type="button" onClick={() => leer(m.texto)} className="rounded px-1.5 text-sm text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Leer en voz alta" title="Leer en voz alta">
+            <button type="button" onClick={() => leer(m.texto)} className="rounded-full px-2 py-0.5 text-sm text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Leer en voz alta" title="Leer en voz alta">
               🔊
             </button>
           )}
         </div>
-        <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-stone-100">{m.texto}</p>
+        <p className="narracion whitespace-pre-wrap font-serif text-lg leading-relaxed text-stone-50">{m.texto}</p>
       </div>
     );
 
   if (m.resumenSesion) return <TarjetaSesion m={m} />;
-  if (m.tipo === 'sistema') return <p className="text-center text-sm text-stone-400">{m.texto}</p>;
+  if (m.tipo === 'sistema')
+    return (
+      <p className="mx-auto w-fit max-w-[92%] rounded-2xl bg-stone-900/70 px-3 py-1 text-center text-sm text-stone-300 ring-1 ring-stone-800">{m.texto}</p>
+    );
 
   if (m.tipo === 'tirada' && m.tirada) return <TarjetaTirada m={m} color={color} nuevo={nuevo} />;
 
   return (
-    <div className={`max-w-prose ${m.ooc ? 'opacity-70' : ''}`}>
-      <span className="font-semibold" style={{ color: color ?? '#fcd34d' }}>
+    <div
+      className={`max-w-prose rounded-2xl rounded-tl-md border-l-4 px-3.5 py-2 ${m.ooc ? 'bg-stone-900/40 opacity-80' : 'bg-stone-900/80'}`}
+      style={{ borderColor: color ?? '#fac863' }}
+    >
+      <span className="font-bold" style={{ color: color ?? '#fac863' }}>
         {m.accion && m.personaje ? m.personaje : m.autor}
       </span>
       {m.accion && m.personaje && m.personaje !== m.autor && <span className="ml-1 text-xs text-stone-400">({m.autor})</span>}
@@ -76,6 +82,10 @@ function Burbuja({ m, color, nuevo, leer }: { m: Mensaje; color?: string; nuevo:
       <p className={`whitespace-pre-wrap ${m.ooc ? 'italic text-stone-300' : 'text-stone-100'}`}>{m.texto}</p>
     </div>
   );
+}
+
+function EtiquetaDM() {
+  return <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-300 uppercase">🧙 DM</span>;
 }
 
 /** La cuenta sin el «= total» final (el total ya va en grande). Vacía si no aporta nada: un solo dado sin bono. */
@@ -99,8 +109,8 @@ function TarjetaTirada({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo:
   const que = t.etiqueta || t.formula;
   return (
     <div
-      className={`mx-auto max-w-sm rounded-xl border px-3 py-2 text-center ${
-        especial === 'veinte' ? 'border-amber-400 bg-amber-950/50' : especial === 'uno' ? 'border-red-700 bg-red-950/50' : 'border-stone-700 bg-stone-900'
+      className={`mx-auto max-w-sm rounded-2xl border px-3 py-2 text-center shadow-[0_8px_20px_-12px_rgb(0_0_0/0.7)] ${
+        especial === 'veinte' ? 'border-amber-400 bg-amber-950/50' : especial === 'uno' ? 'border-red-700 bg-red-950/50' : 'border-stone-700 bg-stone-900/90'
       } ${nuevo ? 'anim-rodar' : ''} ${nuevo && especial === 'veinte' ? 'anim-brillo' : ''}`}
     >
       <div className="flex items-baseline justify-center gap-1.5 text-sm">
@@ -171,7 +181,7 @@ function TarjetaSesion({ m }: { m: Mensaje }) {
       )}
       {r.frase && <blockquote className="border-l-2 border-amber-500 pl-2 text-sm text-amber-50 italic">💬 {r.frase}</blockquote>}
       <div className="text-center">
-        <button type="button" onClick={() => void compartir()} className="rounded-lg bg-green-800 px-3 py-1.5 text-sm text-green-50 hover:bg-green-700">
+        <button type="button" onClick={() => void compartir()} className="rounded-xl bg-green-800 px-3 py-1.5 text-sm text-green-50 hover:bg-green-700">
           {copiado ? '✅ Copiado: pégalo en WhatsApp' : '📲 Compartir en el grupo'}
         </button>
       </div>

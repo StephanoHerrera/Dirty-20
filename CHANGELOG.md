@@ -9,6 +9,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Al crear una partida o unirte con una invitación eliges con qué personaje juegas; si entras a una mesa sin personaje, se te pregunta ahí.
 - En «Mi hoja», botón para guardar en Mis personajes el personaje con el que ya juegas.
 
+### Cambiado
+- Interfaz más cálida y amable, con la misma estructura: paleta «taberna a la luz de las velas» (madera y dorado miel en vez de gris frío), letras Nunito y Fraunces incluidas en el proyecto, botones y tarjetas más redondos con relieve suave y respuesta al tocarlos, narración del DM como pergamino, mensajes de jugadores como globos con su color y avisos del sistema como etiquetas discretas.
+- La hoja de personaje se acomoda al espacio que tiene (ya no se aprieta en el panel lateral) y sus botones secundarios son más pequeños.
+
 ## [1.1.0] - 2026-12-25
 
 ### Corregido

@@ -21,7 +21,7 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
             return (
               <li
                 key={j.id}
-                className={`min-w-52 flex-1 rounded-lg px-3 py-2 md:min-w-0 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
+                className={`min-w-52 flex-1 rounded-xl px-3 py-2 md:min-w-0 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
               >
                 <div className="flex items-center gap-2">
                   <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" imagen={pj?.identidad.imagen} />
@@ -107,7 +107,7 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
           <h2 className="mb-2 font-serif text-lg text-amber-200">Enemigos</h2>
           <ul className="space-y-2">
             {estado.juego.monstruos.map((m) => (
-              <li key={m.id} className={`rounded-lg bg-stone-900 px-3 py-2 ${m.pv <= 0 ? 'opacity-50' : ''}`}>
+              <li key={m.id} className={`rounded-xl bg-stone-900 px-3 py-2 ${m.pv <= 0 ? 'opacity-50' : ''}`}>
                 <div className="flex justify-between text-sm">
                   <span className="font-semibold text-red-200">{m.nombre}</span>
                   <span className="text-stone-400">CA {m.ca}</span>

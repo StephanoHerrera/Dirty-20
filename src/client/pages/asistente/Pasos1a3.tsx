@@ -74,7 +74,7 @@ export function PasoRaza({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
               <select
                 value={p.linaje ?? ''}
                 onChange={(e) => cambiar({ linaje: e.target.value || undefined })}
-                className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
+                className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
               >
                 <option value="">Elige un dragón…</option>
                 {raza.linajes.map((l) => (
@@ -156,7 +156,7 @@ export function PasoClase({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
           {clase.id === 'hechicero' && (
             <label className="block">
               <span className="mb-1 block text-sm text-stone-300">Tu ancestro dragón</span>
-              <select value={p.ancestro ?? ''} onChange={(e) => cambiar({ ancestro: e.target.value || undefined })} className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2">
+              <select value={p.ancestro ?? ''} onChange={(e) => cambiar({ ancestro: e.target.value || undefined })} className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2">
                 <option value="">Elige un dragón…</option>
                 {linajes.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -264,7 +264,7 @@ export function PasoCaracteristicas({
               {tiradas.map((t, i) => {
                 let quitado = false;
                 return (
-                  <li key={i} className="rounded-lg bg-stone-800 px-2 py-1 tabular-nums">
+                  <li key={i} className="rounded-xl bg-stone-800 px-2 py-1 tabular-nums">
                     {t.dados.map((d, j) => {
                       const tachar = !quitado && d === t.descartado;
                       if (tachar) quitado = true;

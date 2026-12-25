@@ -154,7 +154,7 @@ export function Inicio() {
         <Tarjeta titulo="🎲 Mesas en juego ahora">
           <ul className="space-y-2">
             {mesas.map((m) => (
-              <li key={m.invitacion} className="flex items-center gap-3 rounded-lg border border-amber-400/60 p-3">
+              <li key={m.invitacion} className="flex items-center gap-3 rounded-xl border border-amber-400/60 p-3">
                 <div className="min-w-0 flex-1">
                   <strong className="block truncate">{m.nombre}</strong>
                   <span className="text-sm text-stone-300">Juegan: {m.conectados.join(', ')}</span>
@@ -226,7 +226,7 @@ export function Inicio() {
                 </div>
                 {fuente === 'prehecha' &&
                   aventuras.map((a) => (
-                    <label key={a.id} className={`block cursor-pointer rounded-lg border p-3 ${aventura === a.id ? 'border-amber-400' : 'border-stone-700'}`}>
+                    <label key={a.id} className={`block cursor-pointer rounded-xl border p-3 ${aventura === a.id ? 'border-amber-400' : 'border-stone-700'}`}>
                       <input type="radio" name="aventura" className="mr-2 accent-amber-400" checked={aventura === a.id} onChange={() => setAventura(a.id)} />
                       <strong>{a.titulo}</strong> <span className="text-xs text-stone-400">({a.duracion})</span>
                       <span className="mt-1 block text-sm text-stone-300">{a.sinopsis}</span>
@@ -241,7 +241,7 @@ export function Inicio() {
                       maxLength={500}
                       rows={3}
                       placeholder="Unos piratas fantasma roban la luna y la esconden en un faro…"
-                      className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
+                      className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
                     />
                   </label>
                 )}
@@ -256,7 +256,7 @@ export function Inicio() {
                       maxLength={15000}
                       rows={8}
                       placeholder={'# El faro maldito\nEl farero esconde a su hija, que es una sirena…\nEscena 1: …'}
-                      className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2 font-mono text-sm"
+                      className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2 font-mono text-sm"
                       aria-label="Bosquejo de la aventura"
                     />
                     <input
@@ -284,7 +284,7 @@ export function Inicio() {
                 <legend className="mb-1 text-sm font-medium text-stone-300">Tono del DM</legend>
                 <div className="grid grid-cols-3 gap-2">
                   {TONOS.map((t) => (
-                    <label key={t} className={`cursor-pointer rounded-lg border p-2 text-center text-sm ${tono === t ? 'border-amber-400 text-amber-100' : 'border-stone-700'}`}>
+                    <label key={t} className={`cursor-pointer rounded-xl border p-2 text-center text-sm ${tono === t ? 'border-amber-400 text-amber-100' : 'border-stone-700'}`}>
                       <input type="radio" name="tono" className="sr-only" checked={tono === t} onChange={() => setTono(t)} />
                       <strong className="block">{NOMBRE_TONO[t]}</strong>
                       <span className="text-xs text-stone-400">{AYUDA_TONO[t]}</span>

@@ -85,7 +85,7 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
           ))}
         </Tarjetas>
         {trasfondoPorId.get(p.trasfondo) && (
-          <p className="rounded-lg border border-stone-700 p-3 text-sm">
+          <p className="rounded-xl border border-stone-700 p-3 text-sm">
             <strong>{trasfondoPorId.get(p.trasfondo)!.rasgo.nombre}.</strong> <span className="text-stone-300">{trasfondoPorId.get(p.trasfondo)!.rasgo.texto}</span>
           </p>
         )}
@@ -141,7 +141,7 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
           <legend className="font-serif text-xl text-amber-200">Estilo de combate</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {ESTILOS.map(([id, nombre, texto]) => (
-              <label key={id} className={`cursor-pointer rounded-lg border p-2 text-sm ${p.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
+              <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm ${p.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
                 <input type="radio" name="estilo" className="mr-2 accent-amber-400" checked={p.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
                 <strong>{nombre}</strong> <span className="text-stone-300">{texto}</span>
               </label>
@@ -212,7 +212,7 @@ export function ListaConjuros({
           const fijo = fijos.includes(s.id);
           const marcado = fijo || elegidos.includes(s.id);
           return (
-            <li key={s.id} className="rounded-lg border border-stone-800 bg-stone-900/60">
+            <li key={s.id} className="rounded-xl border border-stone-800 bg-stone-900/60">
               <Casilla marcada={marcado} deshabilitada={fijo || (!marcado && propios.length >= max)} onChange={(v) => alCambiar(alternar(elegidos, s.id, v))} nota={fijo ? '(siempre preparado)' : undefined}>
                 <strong>{s.nombre}</strong>{' '}
                 <span className="text-xs text-stone-400">
@@ -261,7 +261,7 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
           </Boton>
         </div>
         <p className="text-sm text-stone-400">Es el equipo recomendado para tu clase y trasfondo. Puedes quitar o agregar cosas.</p>
-        <ul className="divide-y divide-stone-800 rounded-lg border border-stone-700">
+        <ul className="divide-y divide-stone-800 rounded-xl border border-stone-700">
           {p.equipo.map((o, i) => (
             <li key={`${o.id}-${i}`} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
               <span className="flex-1">
@@ -301,7 +301,7 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
           <label htmlFor="agregar-objeto" className="sr-only">
             Agregar objeto
           </label>
-          <select id="agregar-objeto" value={agregar} onChange={(e) => setAgregar(e.target.value)} className="flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3 py-2">
+          <select id="agregar-objeto" value={agregar} onChange={(e) => setAgregar(e.target.value)} className="flex-1 rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2">
             <option value="">Agregar objeto…</option>
             <optgroup label="Armas">
               {ARMAS.map((a) => (
@@ -444,7 +444,7 @@ function SelectorRetrato({ campanaId, p, cambiar }: { campanaId: string; p: Pers
               aria-checked={p.identidad.imagen === i.id}
               title={i.nombre}
               onClick={() => cambiar({ identidad: { ...p.identidad, imagen: i.id } })}
-              className={`overflow-hidden rounded-lg border-2 ${p.identidad.imagen === i.id ? 'border-amber-400' : 'border-transparent'}`}
+              className={`overflow-hidden rounded-xl border-2 ${p.identidad.imagen === i.id ? 'border-amber-400' : 'border-transparent'}`}
             >
               <Miniatura imagen={i} className="h-16 w-16" />
             </button>
@@ -491,7 +491,7 @@ export function PasoIdentidad({ p, cambiar, campanaId }: { p: Personaje; cambiar
           maxLength={1500}
           value={p.identidad.historia}
           onChange={(e) => cambiar({ identidad: { ...p.identidad, historia: e.target.value } })}
-          className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
+          className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
           placeholder="¿De dónde vienes? ¿Por qué sales de aventuras?"
         />
       </label>
@@ -507,7 +507,7 @@ export function PasoResumen({ p }: { p: Personaje }) {
   return (
     <div className="space-y-4">
       {errores.length > 0 ? (
-        <div role="alert" className="rounded-lg border border-red-800 bg-red-950/50 p-3 text-red-200">
+        <div role="alert" className="rounded-xl border border-red-800 bg-red-950/50 p-3 text-red-200">
           <p className="font-semibold">Falta corregir:</p>
           <ul className="list-disc pl-5">
             {errores.map((e) => (

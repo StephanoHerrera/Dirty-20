@@ -11,7 +11,7 @@ export function Inventario({ p }: { p?: Personaje }) {
       <p className="text-lg">
         💰 <Termino id="oro">Oro</Termino>: <strong>{p.oro} po</strong>
       </p>
-      <ul className="divide-y divide-stone-800 rounded-lg border border-stone-700">
+      <ul className="divide-y divide-stone-800 rounded-xl border border-stone-700">
         {p.equipo.map((o, i) => {
           const desc = o.descripcion ?? objetoPorId.get(o.id)?.descripcion;
           const arma = armaPorId.get(o.id);
@@ -76,7 +76,7 @@ export function Conjuros({ p }: { p?: Personaje }) {
             const c = conjuroPorId.get(id);
             if (!c) return null;
             return (
-              <li key={id} className="rounded-lg border border-stone-700 bg-stone-900 p-2">
+              <li key={id} className="rounded-xl border border-stone-700 bg-stone-900 p-2">
                 <details>
                   <summary className="cursor-pointer">
                     <strong>{c.nombre}</strong>{' '}

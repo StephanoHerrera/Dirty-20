@@ -176,7 +176,7 @@ function Sala({ campanaId }: { campanaId: string }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-x-1.5 border-b border-stone-800 px-3 py-1.5 sm:gap-x-3 sm:px-4">
+      <header className="flex items-center gap-x-1.5 border-b border-stone-800/80 bg-stone-950/70 px-3 py-1.5 shadow-[0_6px_20px_-14px_rgb(0_0_0/0.8)] backdrop-blur sm:gap-x-3 sm:px-4">
         <button onClick={() => navegar('/')} className="font-serif text-xl text-amber-300" aria-label="Ir al inicio">
           🎲
         </button>
@@ -189,7 +189,7 @@ function Sala({ campanaId }: { campanaId: string }) {
             sonido.alternar();
             setConSonido(sonido.activo());
           }}
-          className="rounded-md px-2 py-1 hover:bg-stone-800"
+          className="rounded-full px-2.5 py-1 hover:bg-stone-800"
           aria-label={conSonido ? 'Silenciar dados' : 'Activar sonido de dados'}
           aria-pressed={!conSonido}
         >
@@ -201,7 +201,7 @@ function Sala({ campanaId }: { campanaId: string }) {
               voz.alternarAutomatica();
               setVozAuto(voz.automatica());
             }}
-            className={`rounded-md px-2 py-1 text-sm hover:bg-stone-800 ${vozAuto ? 'text-amber-300' : ''}`}
+            className={`rounded-full px-2.5 py-1 text-sm hover:bg-stone-800 ${vozAuto ? 'text-amber-300' : ''}`}
             aria-pressed={vozAuto}
             aria-label={vozAuto ? 'Dejar de leer en voz alta al DM' : 'Leer en voz alta al DM'}
             title={vozAuto ? 'El DM habla en voz alta' : 'Que el DM hable en voz alta'}
@@ -211,16 +211,16 @@ function Sala({ campanaId }: { campanaId: string }) {
         )}
         <button
           onClick={cambiarModo}
-          className="rounded-md px-2 py-1 text-sm hover:bg-stone-800"
+          className="rounded-full px-2.5 py-1 text-sm hover:bg-stone-800"
           aria-label={modo === 'escena' ? 'Cambiar a vista de chat' : 'Cambiar a vista de escena'}
         >
           {modo === 'escena' ? '💬' : '🖼️'}
           <span className="hidden sm:inline"> {modo === 'escena' ? 'Vista chat' : 'Vista escena'}</span>
         </button>
-        <button onClick={() => setAyuda('glosario')} className="rounded-md px-2 py-1 text-sm hover:bg-stone-800" aria-label="Abrir glosario">
+        <button onClick={() => setAyuda('glosario')} className="rounded-full px-2.5 py-1 text-sm hover:bg-stone-800" aria-label="Abrir glosario">
           📖<span className="hidden sm:inline"> Glosario</span>
         </button>
-        <button onClick={() => setAyuda('tutorial')} className="rounded-md px-2 py-1 text-sm hover:bg-stone-800" aria-label="Ver tutorial">
+        <button onClick={() => setAyuda('tutorial')} className="rounded-full px-2.5 py-1 text-sm hover:bg-stone-800" aria-label="Ver tutorial">
           ❓<span className="hidden sm:inline"> Tutorial</span>
         </button>
         {esAnfitrion && (
@@ -278,7 +278,7 @@ function Sala({ campanaId }: { campanaId: string }) {
             <Escena estado={estado} moverFicha={sala.moverFicha} />
           )}
           {verResumen && anteriormente && (
-            <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/30 p-3">
+            <div className="m-3 rounded-xl border border-amber-700 bg-amber-950/30 p-3">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-serif text-lg text-amber-200">Anteriormente en su aventura…</h2>
                 <button
@@ -300,7 +300,7 @@ function Sala({ campanaId }: { campanaId: string }) {
             </div>
           )}
           {!miPersonaje && (
-            <div className="m-3 rounded-lg border border-amber-700 bg-amber-950/40 p-3 text-sm">
+            <div className="m-3 rounded-xl border border-amber-700 bg-amber-950/40 p-3 text-sm">
               Aún no tienes personaje.{' '}
               <button
                 className="font-semibold text-amber-300 underline"
@@ -376,7 +376,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           <div className={`min-h-0 flex-1 flex-col md:w-96 md:flex-none md:bg-stone-900/40 ${panelAbierto ? 'flex' : 'flex md:hidden'}`}>
             <div className="hidden items-center justify-between border-b border-stone-800 px-4 py-2 md:flex">
               <h2 className="font-serif text-lg text-amber-200">{PESTANAS.find(([id]) => id === pestana)?.slice(1).join(' ')}</h2>
-              <button onClick={() => abrirPestana(pestana)} className="rounded-md px-2 py-1 text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Cerrar panel">
+              <button onClick={() => abrirPestana(pestana)} className="rounded-full px-2.5 py-1 text-stone-400 hover:bg-stone-800 hover:text-stone-100" aria-label="Cerrar panel">
                 ✕
               </button>
             </div>

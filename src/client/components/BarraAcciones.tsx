@@ -116,7 +116,7 @@ export function BarraAcciones({
   }
 
   return (
-    <div className="max-h-[60%] min-w-0 flex-none space-y-2 overflow-x-hidden overflow-y-auto border-t border-stone-800 bg-stone-950 px-3 py-2">
+    <div className="max-h-[60%] min-w-0 flex-none space-y-2 overflow-x-hidden overflow-y-auto border-t border-stone-800/80 bg-stone-950/85 px-3 py-2 shadow-[0_-10px_24px_-16px_rgb(0_0_0/0.8)] backdrop-blur">
       {/* Estado del DM: siempre arriba, para que se vea en el celular */}
       {estado.pausada && <Aviso tono="ambar">⏸️ Partida en pausa. {esAnfitrion ? 'Reanúdala desde ⚙️ Anfitrión.' : 'Esperen al anfitrión.'}</Aviso>}
       {j.dm === 'pensando' && <Aviso tono="ambar">🪶 El DM está pensando…</Aviso>}
@@ -153,7 +153,7 @@ export function BarraAcciones({
         </Aviso>
       )}
       {esperando && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-800 bg-sky-950/40 px-3 py-1.5 text-sm text-sky-100" role="status">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-800 bg-sky-950/40 px-3 py-1.5 text-sm text-sky-100" role="status">
           <span className="min-w-0 flex-1">{faltan.length ? `⏳ El DM espera a: ${faltan.join(', ')}` : '✅ Todos listos'}</span>
           <Boton variante="secundario" className="py-1 text-sm" disabled={ocupado} onClick={() => ejecutar(forzar)}>
             ▶️ Que siga el DM
@@ -233,7 +233,7 @@ export function BarraAcciones({
 
       {/* Botín común: cada quien toma lo suyo */}
       {j.botin.length > 0 && (
-        <section className="space-y-1 rounded-lg border border-yellow-700/70 bg-yellow-950/30 p-2 text-sm" aria-label="Botín">
+        <section className="space-y-1 rounded-xl border border-yellow-700/70 bg-yellow-950/30 p-2 text-sm" aria-label="Botín">
           {/* En el celular va plegado para no tapar el chat; en la computadora siempre abierto. */}
           <button
             type="button"
@@ -302,7 +302,7 @@ export function BarraAcciones({
       {mas && (
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Acciones rápidas">
           {RAPIDOS.map(([icono, nombre, prefijo]) => (
-            <button key={nombre} type="button" onClick={() => preparar(prefijo)} className="rounded-lg bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700">
+            <button key={nombre} type="button" onClick={() => preparar(prefijo)} className="rounded-xl bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700">
               <span className="block text-lg" aria-hidden>
                 {icono}
               </span>
@@ -350,7 +350,7 @@ export function BarraAcciones({
                 setMas(false);
               }}
               aria-pressed={ooc}
-              className={`col-span-3 rounded-lg px-2 py-2 text-sm sm:col-span-6 ${ooc ? 'bg-sky-800 text-sky-50' : 'bg-stone-800 hover:bg-stone-700'}`}
+              className={`col-span-3 rounded-xl px-2 py-2 text-sm sm:col-span-6 ${ooc ? 'bg-sky-800 text-sky-50' : 'bg-stone-800 hover:bg-stone-700'}`}
             >
               🗨️ {ooc ? 'Volver a hablar como mi personaje' : 'Escribir fuera del juego (el DM no lo lee)'}
             </button>
@@ -387,7 +387,7 @@ export function BarraAcciones({
           onClick={() => setMas((x) => !x)}
           aria-expanded={mas}
           aria-label="Más acciones"
-          className={`h-10 w-10 flex-none rounded-lg text-lg ${mas ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 hover:bg-stone-700'}`}
+          className={`h-10 w-10 flex-none rounded-xl text-lg ${mas ? 'bg-amber-400 text-stone-950' : 'bg-stone-800 hover:bg-stone-700'}`}
         >
           {mas ? '✕' : '➕'}
         </button>
@@ -402,7 +402,7 @@ export function BarraAcciones({
           maxLength={1000}
           enterKeyHint="send"
           placeholder={fueraDelJuego ? '🗨️ Mensaje para la mesa…' : '¿Qué haces?'}
-          className="h-10 min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3"
         />
         <label htmlFor="dado-rapido" className="sr-only">
           Dado
@@ -415,7 +415,7 @@ export function BarraAcciones({
             setCaras(c);
             local.guardar('dado-elegido', c);
           }}
-          className="h-10 flex-none rounded-lg border border-stone-600 bg-stone-900 px-1 text-sm"
+          className="h-10 flex-none rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-1 text-sm"
         >
           {CARAS.map((c) => (
             <option key={c} value={c}>
@@ -429,7 +429,7 @@ export function BarraAcciones({
           title={`Tirar un d${caras}`}
           disabled={ocupado}
           onClick={() => ejecutar(() => tirar({ caras: caras as PeticionTirada['caras'], cantidad: 1, modificador: 0, modo: 'normal' }))}
-          className="h-10 w-10 flex-none rounded-lg border border-stone-600 bg-stone-800 text-lg hover:border-amber-400 hover:bg-stone-700 disabled:opacity-50"
+          className="h-10 w-10 flex-none rounded-xl border border-stone-600 bg-stone-800 text-lg hover:border-amber-400 hover:bg-stone-700 disabled:opacity-50"
         >
           🎲
         </button>
@@ -459,7 +459,7 @@ export function modoPrevisto(estado: EstadoSala, t: TiradaPendiente, inspiracion
 
 function BotonEspecial({ icono, nombre, titulo, usado, abrir }: { icono: string; nombre: string; titulo: string; usado?: boolean; abrir: () => void }) {
   return (
-    <button type="button" onClick={abrir} disabled={usado} title={usado ? 'Ya lo usaste en esta sesión' : titulo} className="rounded-lg bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700 disabled:opacity-40">
+    <button type="button" onClick={abrir} disabled={usado} title={usado ? 'Ya lo usaste en esta sesión' : titulo} className="rounded-xl bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700 disabled:opacity-40">
       <span className="block text-lg" aria-hidden>
         {icono}
       </span>
@@ -502,11 +502,11 @@ function PanelEspecial({
   if (tipo === 'preparado') {
     const elegido = PREPARABLES.find((o) => o.id === valor);
     return (
-      <section className="space-y-2 rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm" aria-label="Ya lo tenía preparado">
+      <section className="space-y-2 rounded-xl border border-amber-700 bg-amber-950/30 p-2 text-sm" aria-label="Ya lo tenía preparado">
         <p className="text-amber-100">
           🎒 <strong>Ya lo tenía preparado</strong>: una vez por sesión, pagas ahora algo que compraste antes de salir (hasta 50 po). Tienes {oro} po.
         </p>
-        <select value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Qué compraste" className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-2">
+        <select value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Qué compraste" className="h-9 w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-2">
           <option value="">Elige qué compraste…</option>
           {PREPARABLES.map((o) => (
             <option key={o.id} value={o.id} disabled={o.precio.po > oro}>
@@ -528,7 +528,7 @@ function PanelEspecial({
   }
   const t = TEXTOS_ESPECIAL[tipo];
   return (
-    <section className={`space-y-2 rounded-lg border p-2 text-sm ${tipo === 'saltar' ? 'border-red-800 bg-red-950/30' : 'border-violet-700 bg-violet-950/30'}`} aria-label={t.titulo}>
+    <section className={`space-y-2 rounded-xl border p-2 text-sm ${tipo === 'saltar' ? 'border-red-800 bg-red-950/30' : 'border-violet-700 bg-violet-950/30'}`} aria-label={t.titulo}>
       <p>
         <strong>{t.titulo}</strong>: {t.ayuda}
       </p>
@@ -538,7 +538,7 @@ function PanelEspecial({
         maxLength={tipo === 'giro' ? 200 : 60}
         placeholder={t.ejemplo}
         aria-label={t.titulo}
-        className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+        className="h-9 w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3"
       />
       <div className="flex items-center gap-2">
         <Boton className="py-1" disabled={ocupado || (tipo === 'giro' && valor.trim().length < 3)} onClick={() => enviar(valor.trim())}>
@@ -558,7 +558,7 @@ function TiradaPedida({ t, estado, ocupado, tirar }: { t: TiradaPendiente; estad
   const inspirado = !!estado.personajes.find((p) => p.id === t.personajeId)?.personaje.estado?.inspirado;
   const { modo, razon, fallaSola } = modoPrevisto(estado, t, usar && inspirado);
   return (
-    <div className="space-y-1.5 rounded-lg border border-amber-500/70 bg-amber-950/30 p-2">
+    <div className="space-y-1.5 rounded-xl border border-amber-500/70 bg-amber-950/30 p-2">
       <Boton className="w-full py-3 text-xl" disabled={ocupado} onClick={() => tirar(usar && inspirado)}>
         🎲 {t.etiqueta} ({conSigno(t.bono)}){modo !== 'normal' ? ` con ${modo}` : ''}
       </Boton>
@@ -603,7 +603,7 @@ function TarjetaVotacion({
   const faltan = votantes.filter((p) => !(p.jugadorId in v.votos)).map((p) => nombre(p.jugadorId));
   const puedoVotar = estado.personajes.some((p) => p.jugadorId === estado.yo);
   return (
-    <section className="space-y-1.5 rounded-lg border border-sky-700 bg-sky-950/40 p-2" aria-label="Votación">
+    <section className="space-y-1.5 rounded-xl border border-sky-700 bg-sky-950/40 p-2" aria-label="Votación">
       <p className="text-sm text-sky-100">
         🗳️ <strong>{v.pregunta}</strong> <span className="text-sky-300/80">· abrió {v.autor}</span>
       </p>
@@ -619,7 +619,7 @@ function TarjetaVotacion({
               disabled={!puedoVotar || ocupado}
               onClick={() => votar(i)}
               aria-pressed={mio === i}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm ${mio === i ? 'border-amber-400 bg-amber-950/40 text-amber-50' : 'border-stone-700 bg-stone-900 hover:border-sky-500'}`}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm ${mio === i ? 'border-amber-400 bg-amber-950/40 text-amber-50' : 'border-stone-700 bg-stone-900 hover:border-sky-500'}`}
             >
               <span className="min-w-0 flex-1">
                 {mio === i ? '✅ ' : ''}
@@ -664,7 +664,7 @@ function NuevaVotacion({
   const [otras, setOtras] = useState(['', '']);
   const opciones = [...marcadas, ...otras.map((x) => x.trim()).filter(Boolean)].slice(0, 5);
   return (
-    <section className="space-y-2 rounded-lg border border-sky-700 bg-sky-950/40 p-2 text-sm" aria-label="Nueva votación">
+    <section className="space-y-2 rounded-xl border border-sky-700 bg-sky-950/40 p-2 text-sm" aria-label="Nueva votación">
       <p className="text-sky-100">🗳️ <strong>Nueva votación</strong>: lo que gane se manda al DM como la acción de todo el grupo.</p>
       <input
         value={pregunta}
@@ -672,7 +672,7 @@ function NuevaVotacion({
         maxLength={120}
         placeholder="¿Qué hacemos? (opcional)"
         aria-label="Pregunta"
-        className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+        className="h-9 w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3"
       />
       {sugerencias.map((s) => (
         <label key={s} className="flex items-start gap-2">
@@ -693,7 +693,7 @@ function NuevaVotacion({
           maxLength={200}
           placeholder="✏️ Otra opción…"
           aria-label={`Otra opción ${i + 1}`}
-          className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+          className="h-9 w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3"
         />
       ))}
       <div className="flex items-center gap-2">
@@ -711,7 +711,7 @@ function NuevaVotacion({
 
 function Aviso({ tono, children }: { tono: 'ambar' | 'rojo'; children: React.ReactNode }) {
   return (
-    <div className={`rounded-lg border px-3 py-1.5 text-sm ${tono === 'rojo' ? 'border-red-800 bg-red-950/50 text-red-100' : 'border-amber-800 bg-amber-950/40 text-amber-100'}`} role="status">
+    <div className={`rounded-xl border px-3 py-1.5 text-sm ${tono === 'rojo' ? 'border-red-800 bg-red-950/50 text-red-100' : 'border-amber-800 bg-amber-950/40 text-amber-100'}`} role="status">
       {children}
     </div>
   );

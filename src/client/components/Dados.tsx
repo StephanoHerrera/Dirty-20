@@ -34,7 +34,7 @@ export function Dados({ tirar }: { tirar: (p: PeticionTirada) => Promise<{ ok: b
             role="radio"
             aria-checked={caras === c}
             onClick={() => setCaras(c)}
-            className={`min-w-12 rounded-lg border px-2 py-1.5 font-semibold ${
+            className={`min-w-12 rounded-xl border px-2 py-1.5 font-semibold ${
               caras === c ? 'border-amber-400 bg-amber-400 text-stone-950' : 'border-stone-600 bg-stone-800 hover:bg-stone-700'
             }`}
           >
@@ -59,7 +59,7 @@ export function Dados({ tirar }: { tirar: (p: PeticionTirada) => Promise<{ ok: b
         {(['normal', 'ventaja', 'desventaja'] as const).map((m) => (
           <label
             key={m}
-            className={`cursor-pointer rounded-lg border px-3 py-1 text-sm capitalize has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-400 ${
+            className={`cursor-pointer rounded-xl border px-3 py-1 text-sm capitalize has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-amber-400 ${
               (permiteVentaja ? modo : 'normal') === m ? 'border-amber-400 text-amber-200' : 'border-stone-600 text-stone-300'
             }`}
           >

@@ -96,7 +96,7 @@ export function VistaEscena({
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 py-2">
         {!imagen ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-stone-700 p-4 text-center text-stone-400">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-700 p-4 text-center text-stone-400">
             <span className="text-4xl" aria-hidden>
               🖼️
             </span>
@@ -109,7 +109,7 @@ export function VistaEscena({
           </div>
         ) : (
           // Movimiento lento tipo documental: la escena se siente viva (se apaga con «reducir movimiento»).
-          <div className="flex max-h-full max-w-full overflow-hidden rounded-lg shadow-lg">
+          <div className="flex max-h-full max-w-full overflow-hidden rounded-xl shadow-lg">
             <img key={imagen.id} src={urlImagen(imagen.id)} alt={imagen.descripcion || imagen.nombre} className="anim-ken-burns max-h-full max-w-full object-contain" />
           </div>
         )}
@@ -158,7 +158,7 @@ export function VistaEscena({
         <button
           onClick={() => archivo.current?.click()}
           disabled={subiendo}
-          className="flex h-16 w-16 flex-none flex-col items-center justify-center rounded-lg border-2 border-dashed border-stone-600 text-xs text-stone-300 hover:border-amber-400 hover:text-amber-200 disabled:opacity-50"
+          className="flex h-16 w-16 flex-none flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-600 text-xs text-stone-300 hover:border-amber-400 hover:text-amber-200 disabled:opacity-50"
           aria-label="Subir imagen"
         >
           <span className="text-xl" aria-hidden>
@@ -174,7 +174,7 @@ export function VistaEscena({
             title={i.nombre}
             aria-label={`Ver ${i.nombre}`}
             aria-pressed={i.id === id}
-            className={`relative h-16 w-16 flex-none overflow-hidden rounded-lg border-2 ${i.id === id ? 'border-amber-400' : 'border-transparent hover:border-stone-500'}`}
+            className={`relative h-16 w-16 flex-none overflow-hidden rounded-xl border-2 ${i.id === id ? 'border-amber-400' : 'border-transparent hover:border-stone-500'}`}
           >
             <Miniatura imagen={i} className="h-full w-full" />
             {i.id === enEscena && (
@@ -214,7 +214,7 @@ export function DadosRapidos({ tirar }: { tirar: (p: PeticionTirada) => Promise<
             const r = await tirar({ caras: c, cantidad: 1, modificador: 0, modo: 'normal' });
             setError(r.ok ? null : (r.error ?? 'No se pudo tirar'));
           }}
-          className="min-w-11 rounded-lg border border-stone-600 bg-stone-800 px-2 py-1 text-sm font-semibold hover:border-amber-400 hover:bg-stone-700"
+          className="min-w-11 rounded-xl border border-stone-600 bg-stone-800 px-2 py-1 text-sm font-semibold hover:border-amber-400 hover:bg-stone-700"
         >
           d{c}
         </button>

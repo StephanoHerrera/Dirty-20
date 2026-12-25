@@ -144,3 +144,10 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Creación rápida**: tres preguntas en lenguaje de quien nunca ha jugado («¿cómo te gustaría jugar?» → clase; «¿qué tipo de ser eres?» → raza, con ⭐ las que suben su característica principal; nombre y trasfondo opcionales). Lo demás (características, habilidades, equipo, conjuros) se elige solo con el mismo generador de «Sorpréndeme». Siempre se puede pasar al asistente completo con «Ajustar a detalle».
 - **Al llevarlo a una mesa** el servidor lo valida igual que cualquier personaje, sin estado ni retrato (las imágenes son de cada campaña), y con la experiencia mínima de su nivel: lo que diga el archivo no cuenta. Un personaje que ya juega en esa mesa no se reemplaza al volver a entrar.
 - Se pregunta en tres lugares: al crear la partida, al unirse por invitación y, si se entra sin personaje, con una ventana en la mesa. En la partida rápida, sin elegir, sigue tocando uno listo.
+
+## Interfaz más humana (pedido del dueño)
+
+- **Sin cambiar la estructura**: el cambio se hizo redefiniendo las escalas `stone` y `amber` de Tailwind en `index.css` (neutros cálidos y dorado miel), más unas pocas clases (`superficie`, `pergamino`, `narracion`). Así toda la app cambia de golpe y cada pantalla sigue igual por dentro.
+- **Letras incluidas** con `@fontsource-variable` (Nunito para leer, Fraunces para títulos y narración), con licencia OFL. No se usan Google Fonts para no mandar la IP de los jugadores a terceros y para que funcione sin internet. Se fijó la versión 5.3.0 (de julio de 2026) en vez de la recién publicada.
+- La narración usa Fraunces un poco más ligera (peso 360, eje SOFT): a tamaño de lectura la normal se ve pesada.
+- La hoja de personaje usa *container queries* (`@container`): se acomoda al panel donde está y no al tamaño de la pantalla.

@@ -76,9 +76,9 @@ function Seccion({ titulo, children }: { titulo: ReactNode; children: ReactNode 
 
 function Dato({ etiqueta, valor, tirar, titulo }: { etiqueta: ReactNode; valor: ReactNode; tirar?: () => void; titulo?: string }) {
   return (
-    <div className="rounded-lg border border-stone-700 bg-stone-900 px-2 py-1.5 text-center">
-      <div className="text-xs text-stone-400">{etiqueta}</div>
-      <div className="text-xl font-bold tabular-nums">
+    <div className="rounded-xl border border-stone-700/80 bg-stone-900/80 px-1.5 py-1.5 text-center shadow-[0_1px_0_rgb(255_240_220/0.04)_inset]">
+      <div className="truncate text-xs text-stone-400">{etiqueta}</div>
+      <div className="text-xl font-extrabold whitespace-nowrap tabular-nums">
         <Tirable tirar={tirar} titulo={titulo ?? ''}>
           {valor}
         </Tirable>
@@ -97,7 +97,7 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
   const pv = p.estado?.pv ?? h.pvMax;
 
   return (
-    <div className="space-y-4 text-stone-100">
+    <div className="@container space-y-4 text-stone-100">
       <header className="flex items-center gap-3">
         <Retrato nombre={p.nombre || '?'} tam="lg" color="#fbbf24" imagen={p.identidad.imagen} />
         <div className="min-w-0">
@@ -118,7 +118,7 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
         </div>
       </header>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <div className="grid grid-cols-3 gap-2 @lg:grid-cols-6">
         <Dato etiqueta={<Termino id="ca">CA</Termino>} valor={h.ca} />
         <Dato etiqueta={<Termino id="pg">PG</Termino>} valor={`${pv}/${h.pvMax}`} />
         <Dato etiqueta={<Termino id="competencia">Compet.</Termino>} valor={conSigno(h.competencia)} />
@@ -127,12 +127,12 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
         <Dato etiqueta={<Termino id="dado-de-golpe">Dado G.</Termino>} valor={`${p.nivel}d${h.dadoGolpe}`} />
       </div>
       <p className="text-xs text-stone-400">CA: {h.caDetalle}</p>
-      {tirar && <p className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs text-stone-300">🎲 Toca un bono (habilidad, salvación, iniciativa o ataque) para tirarlo. Son tiros libres: lo que cuenta en la historia lo pide el DM.</p>}
+      {tirar && <p className="rounded-xl bg-stone-900 px-3 py-1.5 text-xs text-stone-300">🎲 Toca un bono (habilidad, salvación, iniciativa o ataque) para tirarlo. Son tiros libres: lo que cuenta en la historia lo pide el DM.</p>}
 
       <Seccion titulo={<Termino id="caracteristicas">Características</Termino>}>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2 @lg:grid-cols-6">
           {CARS.map((c) => (
-            <div key={c} className="rounded-lg border border-stone-700 bg-stone-900 p-1.5 text-center">
+            <div key={c} className="rounded-xl border border-stone-700 bg-stone-900 p-1.5 text-center">
               <div className="text-xs uppercase text-stone-400">
                 <Termino id={c}>{c}</Termino>
               </div>
@@ -150,7 +150,7 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
       </Seccion>
 
       <Seccion titulo={<Termino id="habilidad">Habilidades</Termino>}>
-        <ul className={`grid gap-x-4 gap-y-0.5 text-sm ${compacta ? 'grid-cols-1' : 'sm:grid-cols-2'}`}>
+        <ul className={`grid gap-x-4 gap-y-0.5 text-sm ${compacta ? 'grid-cols-1' : '@md:grid-cols-2'}`}>
           {HABILIDADES.map((s) => {
             const x = h.habilidades[s.id];
             return (

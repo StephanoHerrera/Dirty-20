@@ -56,7 +56,7 @@ export function Anfitrion({
           </Boton>
         </header>
         {mensaje && (
-          <p role="status" className="rounded-lg bg-stone-800 px-3 py-2 text-sm">
+          <p role="status" className="rounded-xl bg-stone-800 px-3 py-2 text-sm">
             {mensaje}
           </p>
         )}
@@ -75,7 +75,7 @@ export function Anfitrion({
             </Boton>
           </div>
           {estado.juego.iniciada && (
-            <div className="rounded-lg border border-stone-700 p-2">
+            <div className="rounded-xl border border-stone-700 p-2">
               {confirmarFin ? (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="min-w-0 flex-1">¿Terminar la sesión {estado.juego.sesion.numero}? Sale la tarjeta para compartir y se renuevan el giro del destino y «ya lo tenía preparado».</span>
@@ -130,7 +130,7 @@ export function Anfitrion({
         {fila && (
           <section className="space-y-3">
             <h3 className="font-serif text-lg text-amber-200">Corregir una hoja</h3>
-            <select value={pjId} onChange={(e) => setPjId(e.target.value)} className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2" aria-label="Personaje">
+            <select value={pjId} onChange={(e) => setPjId(e.target.value)} className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2" aria-label="Personaje">
               {estado.personajes.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.personaje.nombre}

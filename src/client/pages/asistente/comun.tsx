@@ -52,7 +52,7 @@ export function Casilla({
   nota?: string;
 }) {
   return (
-    <label className={`flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1 ${deshabilitada ? 'cursor-not-allowed opacity-50' : 'hover:bg-stone-800'}`}>
+    <label className={`flex cursor-pointer items-start gap-2 rounded-xl px-2 py-1 ${deshabilitada ? 'cursor-not-allowed opacity-50' : 'hover:bg-stone-800'}`}>
       <input type="checkbox" className="mt-1.5 h-4 w-4 accent-amber-400" checked={marcada} disabled={deshabilitada} onChange={(e) => onChange(e.target.checked)} />
       <span>
         {children}

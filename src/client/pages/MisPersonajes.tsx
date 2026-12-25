@@ -170,7 +170,7 @@ export function CreacionRapida({ salir }: { salir: () => void }) {
                 onChange={(e) => setNombre(e.target.value)}
                 maxLength={40}
                 placeholder="Ej.: Breña Altamira"
-                className="h-11 min-w-0 flex-1 rounded-lg border border-stone-600 bg-stone-900 px-3"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3"
               />
               <Boton type="button" variante="secundario" onClick={() => setNombre(generarNombre(razaFinal ?? 'humano'))} aria-label="Inventar un nombre">
                 🎲
@@ -244,13 +244,13 @@ function Resultado({ p, cambiarNombre, verHoja, setVerHoja }: { p: Personaje; ca
         </div>
       </div>
       <ul className="grid grid-cols-3 gap-2 text-center text-sm">
-        <li className="rounded-lg bg-stone-900 p-2">
+        <li className="rounded-xl bg-stone-900 p-2">
           <span className="block text-2xl font-bold">❤️ {h.pvMax}</span>Puntos de golpe
         </li>
-        <li className="rounded-lg bg-stone-900 p-2">
+        <li className="rounded-xl bg-stone-900 p-2">
           <span className="block text-2xl font-bold">🛡️ {h.ca}</span>Defensa (CA)
         </li>
-        <li className="rounded-lg bg-stone-900 p-2">
+        <li className="rounded-xl bg-stone-900 p-2">
           <span className="block text-2xl font-bold">💪 {conSigno(h.mods[principal])}</span>
           {NOMBRE_CAR[principal]}
         </li>

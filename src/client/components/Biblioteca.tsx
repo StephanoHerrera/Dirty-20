@@ -119,7 +119,7 @@ export function Biblioteca({
         <ul className="grid grid-cols-2 gap-2">
           {imagenes.map((i) => (
             <li key={i.id}>
-              <button type="button" onClick={() => setAbierta(i.id)} className="w-full overflow-hidden rounded-lg border border-stone-700 bg-stone-900 text-left hover:border-amber-400">
+              <button type="button" onClick={() => setAbierta(i.id)} className="w-full overflow-hidden rounded-xl border border-stone-700 bg-stone-900 text-left hover:border-amber-400">
                 <Miniatura imagen={i} className="h-28 w-full" />
                 <span className="block truncate px-2 pt-1 text-sm font-semibold">
                   {i.secreta && '🔒 '}
@@ -181,7 +181,7 @@ function DetalleImagen({ campanaId, imagen, puedeEditar, esAnfitrion, cerrar }: 
             ✕
           </Boton>
         </div>
-        <img src={urlImagen(imagen.id)} alt={imagen.nombre} className="max-h-[50vh] w-full rounded-lg object-contain" />
+        <img src={urlImagen(imagen.id)} alt={imagen.nombre} className="max-h-[50vh] w-full rounded-xl object-contain" />
         {imagen.estado === 'describiendo' && <p className="text-sm text-amber-200">La IA está describiendo la imagen…</p>}
         {mensaje && <p role="status" className="rounded bg-stone-800 px-3 py-1.5 text-sm">{mensaje}</p>}
         {puedeEditar ? (
@@ -189,7 +189,7 @@ function DetalleImagen({ campanaId, imagen, puedeEditar, esAnfitrion, cerrar }: 
             <Campo etiqueta="Nombre" value={nombre} maxLength={60} onChange={(e) => setNombre(e.target.value)} />
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-stone-300">Tipo</span>
-              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoImagen)} className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2">
+              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoImagen)} className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2">
                 {TIPOS_IMAGEN.map((t) => (
                   <option key={t} value={t}>
                     {NOMBRE_TIPO_IMAGEN[t]}
@@ -199,7 +199,7 @@ function DetalleImagen({ campanaId, imagen, puedeEditar, esAnfitrion, cerrar }: 
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-stone-300">Descripción (es lo único que lee el DM)</span>
-              <textarea value={descripcion} maxLength={400} rows={3} onChange={(e) => setDescripcion(e.target.value)} className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2" />
+              <textarea value={descripcion} maxLength={400} rows={3} onChange={(e) => setDescripcion(e.target.value)} className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2" />
             </label>
             <Campo etiqueta="Etiquetas (separadas por comas)" value={etiquetas} onChange={(e) => setEtiquetas(e.target.value)} />
             <div className="flex flex-wrap gap-2">

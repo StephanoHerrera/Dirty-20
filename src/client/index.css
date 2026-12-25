@@ -1,21 +1,96 @@
 @import "tailwindcss";
+/* Letras incluidas en el proyecto (licencia OFL): no se descargan de internet. */
+@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/fraunces";
 
+/*
+ * Tema «taberna a la luz de las velas»: neutros cálidos (madera y tinta) en vez de gris frío,
+ * y un dorado miel. Se redefinen las escalas stone y amber para que todo el juego cambie de golpe
+ * sin tocar la estructura de cada pantalla.
+ */
 @theme {
-  --font-serif: "Georgia", "Times New Roman", serif;
-  --color-tinta: #0c0a09;
-  --color-panel: #1c1917;
-  --color-borde: #44403c;
-  --color-oro: #fbbf24;
+  --font-sans: "Nunito Variable", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+
+  --color-stone-50: #fbf7f1;
+  --color-stone-100: #f4ede3;
+  --color-stone-200: #e7ddcf;
+  --color-stone-300: #d3c5b2;
+  --color-stone-400: #ad9a85;
+  --color-stone-500: #8a7662;
+  --color-stone-600: #6a5745;
+  --color-stone-700: #4e3f32;
+  --color-stone-800: #372c23;
+  --color-stone-900: #271f19;
+  --color-stone-950: #1a1410;
+
+  --color-amber-50: #fff8ec;
+  --color-amber-100: #ffeecb;
+  --color-amber-200: #fedd98;
+  --color-amber-300: #fac863;
+  --color-amber-400: #f3b03e;
+  --color-amber-500: #e39727;
+  --color-amber-600: #c3781c;
+  --color-amber-700: #9a5b19;
+  --color-amber-800: #7a471a;
+  --color-amber-900: #5e3818;
+  --color-amber-950: #361e0a;
+
+  --color-tinta: #1a1410;
+  --color-panel: #271f19;
+  --color-borde: #4e3f32;
+  --color-oro: #f3b03e;
+
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
 }
 
 html, body, #root { height: 100%; }
 /* En el celular, 100dvh es lo que de verdad se ve (sin la barra del navegador). */
 @supports (height: 100dvh) { #root { height: 100dvh; } }
 body {
-  background: var(--color-tinta);
-  color: #f5f5f4;
+  /* Un brillo cálido arriba, como una vela, sobre la madera oscura. */
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgb(243 176 62 / 0.09), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 100% 110%, rgb(154 91 25 / 0.08), transparent 60%),
+    var(--color-tinta);
+  background-attachment: fixed;
+  color: var(--color-stone-100);
+  font-family: var(--font-sans);
   font-size: 17px;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .font-serif { font-optical-sizing: auto; letter-spacing: 0.005em; }
+/* Fraunces a tamaño de lectura se ve pesada: la narración va un poco más ligera y suave. */
+.narracion { font-weight: 360; font-variation-settings: "SOFT" 100, "WONK" 0; }
+::selection { background: rgb(243 176 62 / 0.35); color: #fff; }
+
+/* Barras de desplazamiento finas y cálidas. */
+* { scrollbar-width: thin; scrollbar-color: var(--color-stone-700) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--color-stone-700); border-radius: 99px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Los botones responden al toque: se hunden un poquito. */
+button { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled) { transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+  button:not(:disabled):active { transform: scale(0.97); }
+}
+
+/* Superficies: tarjetas con relieve suave, como cuero o madera pulida. */
+.superficie {
+  background: linear-gradient(180deg, rgb(55 44 35 / 0.75), rgb(39 31 25 / 0.85));
+  border: 1px solid rgb(78 63 50 / 0.8);
+  box-shadow: 0 1px 0 rgb(255 240 220 / 0.05) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
+}
+/* La narración del DM: un pergamino oscuro con borde de tinta dorada. */
+.pergamino {
+  background: linear-gradient(180deg, rgb(58 44 30 / 0.92), rgb(43 33 24 / 0.92));
+  border: 1px solid rgb(154 91 25 / 0.45);
+  box-shadow: 0 1px 0 rgb(255 230 190 / 0.06) inset, 0 8px 24px -14px rgb(0 0 0 / 0.7);
 }
 
 :focus-visible { outline: 3px solid var(--color-oro); outline-offset: 2px; }

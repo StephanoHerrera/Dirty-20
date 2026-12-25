@@ -39,7 +39,7 @@ export function Escena({ estado, moverFicha }: { estado: EstadoSala; moverFicha:
 }
 
 function Hueco({ texto }: { texto: string }) {
-  return <div className="mx-4 mb-3 flex h-24 items-center justify-center rounded-lg bg-stone-800 text-stone-400">🖼️ {texto}</div>;
+  return <div className="mx-4 mb-3 flex h-24 items-center justify-center rounded-xl bg-stone-800 text-stone-400">🖼️ {texto}</div>;
 }
 
 function ImagenEscena({ imagen }: { imagen: Imagen }) {
@@ -53,7 +53,7 @@ function ImagenEscena({ imagen }: { imagen: Imagen }) {
           src={urlImagen(imagen.id)}
           alt={imagen.descripcion || imagen.nombre}
           onError={() => setFallo(true)}
-          className={`mx-auto rounded-lg object-contain ${grande ? 'max-h-[70vh]' : 'max-h-56'}`}
+          className={`mx-auto rounded-xl object-contain ${grande ? 'max-h-[70vh]' : 'max-h-56'}`}
         />
       </button>
       <figcaption className="mt-1 text-center text-sm text-stone-400">{imagen.nombre}</figcaption>
@@ -120,7 +120,7 @@ export function Mapa({ estado, mapa, moverFicha }: { estado: EstadoSala; mapa: I
   return (
     <div className="px-4 pb-3">
       <div
-        className="relative h-[45vh] touch-none overflow-hidden rounded-lg bg-stone-950 select-none"
+        className="relative h-[45vh] touch-none overflow-hidden rounded-xl bg-stone-950 select-none"
         onPointerDown={abajoFondo}
         onPointerMove={moverFondo}
         onPointerUp={arribaFondo}

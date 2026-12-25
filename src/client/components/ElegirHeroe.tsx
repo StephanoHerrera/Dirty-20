@@ -23,7 +23,7 @@ export function ElegirHeroe({
   const [lista] = useState(() => misPersonajes());
   if (!lista.length)
     return (
-      <p className="rounded-lg border border-dashed border-stone-700 p-3 text-sm text-stone-300">
+      <p className="rounded-xl border border-dashed border-stone-700 p-3 text-sm text-stone-300">
         🧙 ¿Quieres jugar con un personaje propio?{' '}
         <button type="button" className="font-semibold text-amber-300 underline" onClick={() => navegar('/personajes')}>
           Créalo en 2 minutos
@@ -43,7 +43,7 @@ export function ElegirHeroe({
           role="radio"
           aria-checked={valor === null}
           onClick={() => cambiar(null)}
-          className={`rounded-lg border px-3 py-2 text-left text-sm ${valor === null ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
+          className={`rounded-xl border px-3 py-2 text-left text-sm ${valor === null ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
         >
           🎲 {otraOpcion}
         </button>
@@ -60,7 +60,7 @@ function Fila({ g, elegida, onClick }: { g: PersonajeGuardado; elegida: boolean;
       role="radio"
       aria-checked={elegida}
       onClick={onClick}
-      className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-left ${elegida ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
+      className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left ${elegida ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
     >
       <Retrato nombre={p.nombre} tam="sm" />
       <span className="min-w-0 flex-1">

@@ -88,7 +88,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
         </header>
 
         <section className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-lg bg-stone-900 p-2">
+          <div className="rounded-xl bg-stone-900 p-2">
             <div className="text-xs text-stone-400">
               <Termino id="pg">PG máximos</Termino>
             </div>
@@ -96,7 +96,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
               {antes.pvMax} → {despues.pvMax}
             </div>
           </div>
-          <div className="rounded-lg bg-stone-900 p-2">
+          <div className="rounded-xl bg-stone-900 p-2">
             <div className="text-xs text-stone-400">
               <Termino id="competencia">Competencia</Termino>
             </div>
@@ -104,7 +104,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
               +{antes.competencia} → +{despues.competencia}
             </div>
           </div>
-          <div className="rounded-lg bg-stone-900 p-2">
+          <div className="rounded-xl bg-stone-900 p-2">
             <div className="text-xs text-stone-400">
               <Termino id="espacio-conjuro">Espacios</Termino>
             </div>
@@ -143,7 +143,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
                     xs[p.mejoras.length + i] = e.target.value as Car;
                     cambiar({ mejoras: xs.filter(Boolean) });
                   }}
-                  className="rounded-lg border border-stone-600 bg-stone-900 px-3 py-2"
+                  className="rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
                 >
                   <option value="">+1 a…</option>
                   {CARS.map((c) => (
@@ -162,7 +162,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
             <legend className="font-serif text-lg text-amber-200">Estilo de combate</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {ESTILOS.filter(([id]) => p.clase !== 'paladin' || id !== 'tiro-con-arco').map(([id, nombre, texto]) => (
-                <label key={id} className={`cursor-pointer rounded-lg border p-2 text-sm ${nuevo.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
+                <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm ${nuevo.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
                   <input type="radio" name="estilo-nivel" className="mr-2 accent-amber-400" checked={nuevo.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
                   <strong>{nombre}</strong> <span className="text-stone-300">{texto}</span>
                 </label>
@@ -229,7 +229,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
         )}
 
         {(error || (faltan.length === 0 && errores.length > 0)) && (
-          <p role="alert" className="rounded-lg border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+          <p role="alert" className="rounded-xl border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
             {error ?? errores.join('. ')}
           </p>
         )}

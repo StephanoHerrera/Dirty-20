@@ -111,7 +111,7 @@ export function Glosario({ cerrar }: { cerrar: () => void }) {
     <Dialogo titulo="📖 Glosario" cerrar={cerrar}>
       <label className="block">
         <span className="sr-only">Buscar</span>
-        <input autoFocus value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar: ventaja, CA, envenenado…" className="w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2" />
+        <input autoFocus value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar: ventaja, CA, envenenado…" className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2" />
       </label>
       <dl className="space-y-3">
         {lista.map((g) => (

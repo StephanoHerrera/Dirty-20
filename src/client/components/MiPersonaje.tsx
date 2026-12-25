@@ -48,7 +48,7 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
     <>
       <input ref={archivo} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
       <Boton variante="secundario" onClick={() => archivo.current?.click()}>
-        Importar JSON
+        📂 Importar
       </Boton>
     </>
   );
@@ -77,12 +77,13 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
           </Boton>
         )}
         {subir && <SubirNivel campanaId={campanaId} p={personaje} cerrar={() => setSubir(false)} />}
-        <div className="flex flex-wrap gap-2">
+        {/* Acciones secundarias: pequeñas, para que la hoja sea lo principal. */}
+        <div className="flex flex-wrap gap-1.5 [&>button]:px-3 [&>button]:py-1.5 [&>button]:text-sm">
           <Boton variante="secundario" onClick={() => navegar(`/c/${campanaId}/personaje`)}>
             ✏️ Editar
           </Boton>
           <Boton variante="secundario" onClick={() => descargar(personaje)}>
-            Exportar JSON
+            📤 Exportar
           </Boton>
           <Boton
             variante="secundario"
