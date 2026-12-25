@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+### Corregido
+- En el celular, la sala de espera ya no se encima sobre la barra de acciones: se desliza dentro de su espacio.
+
 ### Agregado
 - 🗣️ El DM puede hablar en voz alta (voz del navegador, gratis): botón 🔊 en cada narración y opción para leerlas solas.
 - 🔔 Aviso de «te toca»: vibración en el celular, campanita y contador en la pestaña cuando el DM espera tu acción o te pide una tirada.
@@ -19,7 +22,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - 🧠 Concentración automática: si le pegan a quien mantiene un conjuro, el servidor le pide la salvación de Constitución; a 0 PG la pierde sola.
 - 👹 Turnos de monstruos sin IA: el servidor resuelve sus ataques (al azar, al más débil o al más fuerte) y la IA solo narra. El DM puede manejar a mano a los que hablan o huyen.
 - 👁️ Percepción pasiva: trampas y emboscadas se revisan sin interrumpir con tiradas.
-- 💰 Botín común: los objetos encontrados se toman con un toque; el oro se reparte solo, incluso lo que sobra.
+- 💰 Botín común: los objetos encontrados se toman con un toque (en el celular va plegado para no tapar el chat); el oro se reparte solo, incluso lo que sobra.
 - 🤝 Ayudar: das ventaja a la tirada de otro a cambio de tu acción.
 - 🌀 Giro del destino: una vez por sesión, cada jugador agrega un detalle al mundo y el DM lo incorpora.
 - 🎒 «Ya lo tenía preparado»: una vez por sesión, pagas ahora algo del catálogo (hasta 50 po) que compraste antes de salir.

@@ -123,7 +123,7 @@ export function SalaEspera({
   const presentes = estado.jugadores.filter((j) => j.conectado && !j.ausente);
   const listos = presentes.filter((j) => j.listo).length;
   return (
-    <section className="m-3 rounded-xl border border-amber-700/60 bg-amber-950/20 p-3" aria-label="Sala de espera">
+    <section className="m-3 max-h-[60%] min-h-0 flex-none overflow-y-auto rounded-xl border border-amber-700/60 bg-amber-950/20 p-3" aria-label="Sala de espera">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="flex-1 font-serif text-lg text-amber-200">
           🏕️ Sala de espera <span className="text-sm text-stone-300">· {listos} de {presentes.length} listos</span>

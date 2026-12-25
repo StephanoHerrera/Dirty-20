@@ -68,6 +68,7 @@ export function BarraAcciones({
   saltar = ok,
 }: Props) {
   const [especial, setEspecial] = useState<Especial>(null);
+  const [verBotin, setVerBotin] = useState(false);
   const [texto, setTexto] = useState('');
   const [ooc, setOoc] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -233,8 +234,20 @@ export function BarraAcciones({
       {/* Botín común: cada quien toma lo suyo */}
       {j.botin.length > 0 && (
         <section className="space-y-1 rounded-lg border border-yellow-700/70 bg-yellow-950/30 p-2 text-sm" aria-label="Botín">
-          <p className="text-yellow-100">💰 <strong>Botín</strong> · toma lo que quieras (si dos lo quieren, ¡voten!)</p>
-          <ul className="space-y-1">
+          {/* En el celular va plegado para no tapar el chat; en la computadora siempre abierto. */}
+          <button
+            type="button"
+            onClick={() => setVerBotin((x) => !x)}
+            aria-expanded={verBotin}
+            className="flex w-full items-center gap-2 text-left text-yellow-100 sm:pointer-events-none"
+          >
+            <span className="min-w-0 flex-1">
+              💰 <strong>Botín</strong> <span className="sm:hidden">({j.botin.reduce((n, o) => n + o.cantidad, 0)})</span>
+              <span className={verBotin ? '' : 'hidden sm:inline'}> · toma lo que quieras (si dos lo quieren, ¡voten!)</span>
+            </span>
+            <span className="flex-none text-xs text-yellow-300 sm:hidden">{verBotin ? '▲ Ocultar' : '▼ Ver y tomar'}</span>
+          </button>
+          <ul className={`space-y-1 ${verBotin ? '' : 'hidden sm:block'}`}>
             {j.botin.map((o, i) => (
               <li key={`${o.nombre}-${i}`} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate" title={o.descripcion}>
