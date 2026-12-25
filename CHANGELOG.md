@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-25
+
 ### Corregido
 - En el celular, la sala de espera ya no se encima sobre la barra de acciones: se desliza dentro de su espacio.
 
@@ -50,4 +52,6 @@ Primera versión pública.
 - Cadena de IA principal → respaldo → salvavidas (OpenRouter, Gemini, DeepSeek, Ollama o cualquier API compatible con OpenAI), con tope de gasto mensual.
 - Controles del anfitrión: pausar, deshacer, rehacer, ausentes, corregir hojas, exportar la campaña y borrar todas las partidas (solo desde su PC).
 
+[Sin publicar]: https://github.com/StephanoHerrera/Dirty-20/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/StephanoHerrera/Dirty-20/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/StephanoHerrera/Dirty-20/releases/tag/v1.0.0
