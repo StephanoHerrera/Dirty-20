@@ -35,7 +35,18 @@ export interface Mensaje {
   /** Charla fuera del juego: la IA no la ve. */
   ooc?: boolean;
   personaje?: string;
+  /** Tarjeta de fin de sesión. */
+  resumenSesion?: ResumenSesion;
   creado: string;
+}
+
+export interface ResumenSesion {
+  numero: number;
+  campana: string;
+  historia: string;
+  frase?: string;
+  xp: { nombre: string; xp: number }[];
+  destacados: string[];
 }
 
 export interface JugadorPublico {

@@ -24,6 +24,7 @@ const AccionAnfitrion = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('pausar'), valor: z.boolean() }),
   z.object({ accion: z.literal('deshacer') }),
   z.object({ accion: z.literal('rehacer') }),
+  z.object({ accion: z.literal('terminar_sesion') }),
   z.object({ accion: z.literal('ausente'), jugadorId: z.string().max(30), valor: z.boolean() }),
   z.object({
     accion: z.literal('corregir'),
@@ -344,6 +345,17 @@ export class Salas {
       ),
     );
 
+    // Mecánicas para jugar en equipo y con libertad.
+    socket.on('ayudar', manejar(z.object({ id: z.string().max(40) }), (d) => this.motor.ayudar(campanaId, jugadorId, d.id)));
+    socket.on('giro', manejar(z.object({ texto: z.string().trim().min(3, 'Escribe el detalle que agregas').max(200) }), (d) => this.motor.giro(campanaId, jugadorId, d.texto)));
+    socket.on('preparado', manejar(z.object({ objeto: z.string().max(60) }), (d) => this.motor.preparado(campanaId, jugadorId, d.objeto)));
+    socket.on(
+      'tomar_botin',
+      manejar(z.object({ indice: z.number().int().min(0).max(19), todo: z.boolean().default(false) }), (d) => this.motor.tomarBotin(campanaId, jugadorId, d.indice, d.todo)),
+    );
+    // Anónimo: no se guarda ni se dice quién lo pidió.
+    socket.on('saltar', manejar(z.object({ tema: z.string().trim().max(60).optional() }), (d) => this.motor.saltar(campanaId, d.tema || undefined)));
+
     // Tiro libre (no lo pidió el DM).
     socket.on(
       'tirar',
@@ -362,6 +374,12 @@ export class Salas {
         if (d.accion === 'pausar') this.motor.pausar(campanaId, d.valor);
         if (d.accion === 'deshacer') this.motor.deshacer(campanaId);
         if (d.accion === 'rehacer') this.motor.rehacer(campanaId);
+        if (d.accion === 'terminar_sesion') {
+          if (this.motor.ocupado(campanaId)) throw new Error('Espera a que el DM termine');
+          if (!repo.leerEstado(this.db, campanaId).iniciada) throw new Error('La aventura aún no empieza');
+          this.sistema(campanaId, '🏁 El anfitrión terminó la sesión. Armando el resumen…');
+          void this.motor.terminarSesion(campanaId).catch((e) => this.sistema(campanaId, `No se pudo armar el resumen: ${(e as Error).message}`));
+        }
         if (d.accion === 'ausente') {
           const j = repo.obtenerJugador(this.db, d.jugadorId);
           if (!j || j.campana_id !== campanaId) throw new Error('Ese jugador no está en la campaña');

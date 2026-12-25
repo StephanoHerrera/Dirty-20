@@ -110,6 +110,11 @@ export function Hoja({ p, compacta = false, tirar }: { p: Personaje; compacta?: 
               ✨ Tienes inspiración: úsala en una tirada del DM para tener ventaja
             </p>
           )}
+          {p.estado?.concentracion && (
+            <p className="mt-1 ml-1 inline-block rounded-full border border-violet-400/70 bg-violet-950/40 px-2 py-0.5 text-xs text-violet-200">
+              🧠 Concentrado en {conjuroPorId.get(p.estado.concentracion)?.nombre ?? p.estado.concentracion}: si te pegan, tiras para no perderlo
+            </p>
+          )}
         </div>
       </header>
 

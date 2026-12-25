@@ -70,11 +70,17 @@ tests/              pruebas
 | `accion` | Lo que hace el personaje (o un mensaje fuera del juego) |
 | `chat` | Charla fuera del juego |
 | `tirar` | Tiro libre (no resuelve nada en la historia) |
-| `tirar_pendiente` | La tirada que pidió el DM |
+| `tirar_pendiente` | La tirada que pidió el DM (con o sin inspiración) |
+| `ayudar` | Dar ventaja a la tirada pendiente de otro (gasta tu acción) |
+| `giro` | Giro del destino: un detalle del mundo, una vez por sesión |
+| `preparado` | «Ya lo tenía preparado»: comprar algo del catálogo, una vez por sesión |
+| `tomar_botin` | Tomar un objeto del botín común |
+| `saltar` | Saltar la escena, anónimo (con tema a evitar opcional) |
+| `sesion_cero` | Dificultad, enfoque y temas a evitar |
 | `forzar` / `reintentar` | Que el DM responda sin esperar / reintentar tras un error |
 | `votacion_abrir`, `votar`, `votacion_cerrar` | Votaciones del grupo |
 | `mover_ficha` | Mover una ficha en un mapa |
-| `anfitrion` | Iniciar, pausar, deshacer, rehacer, ausentes, corregir hojas |
+| `anfitrion` | Iniciar, pausar, deshacer, rehacer, terminar la sesión, ausentes, corregir hojas |
 
 ## El motor del DM
 
@@ -84,9 +90,12 @@ tests/              pruebas
 - **Un turno a la vez** por campaña. Lo que llega mientras el DM piensa se encola y se aplica al terminar.
 - **Ciclo con herramientas**: el prompt incluye el estado (escena, personajes, monstruos, combate, imágenes), el resumen de la historia y los últimos 20 mensajes. La IA responde con texto o pide herramientas; el servidor las valida, las aplica y le devuelve el resultado, hasta 8 rondas por turno.
 - **Reglas automáticas** (`src/shared/condiciones.ts`, la misma lógica en servidor y pantalla): las condiciones dan ventaja o desventaja solas, y una ventaja y una desventaja se anulan. Las condiciones con duración se guardan en `duraciones` y vencen por rondas (fuera de combate, cada turno del DM cuenta como 10), al terminar el combate o al descansar.
-- **Herramientas**: `pedir_tirada`, `tirar_dm`, `dar_inspiracion`, `aplicar_dano`, `curar`, `poner_condicion`, `quitar_condicion`, `dar_objeto`, `quitar_objeto`, `dar_oro`, `iniciar_combate`, `siguiente_turno`, `terminar_combate`, `dar_experiencia`, `usar_recurso`, `descansar`, `cambiar_escena`, `mostrar_imagen`, `pedir_imagen` y `anotar_diario`. Una llamada inválida devuelve `ERROR` para que la IA se corrija (máximo 2 veces).
+- **Monstruos automáticos**: `siguiente_turno` resuelve solo los ataques de los monstruos (táctica al azar, al más débil o al más fuerte) hasta que le toca a un personaje; la IA solo narra. Los marcados `manual` los resuelve la IA.
+- **Avisos para la IA**: el servidor agrega al turno quién lleva rato sin actuar (protagonismo), cómo va la vida del grupo (ritmo), la memoria de reglas y PNJ, los relojes y el botín sin repartir.
+- **Herramientas**: `pedir_tirada`, `tirar_dm`, `dar_inspiracion`, `concentracion`, `percepcion_pasiva`, `dejar_botin`, `recordar`, `reloj`, `aplicar_dano`, `curar`, `poner_condicion`, `quitar_condicion`, `dar_objeto`, `quitar_objeto`, `dar_oro`, `iniciar_combate`, `siguiente_turno`, `terminar_combate`, `dar_experiencia`, `usar_recurso`, `descansar`, `cambiar_escena`, `mostrar_imagen`, `pedir_imagen` y `anotar_diario`. Una llamada inválida devuelve `ERROR` para que la IA se corrija (máximo 2 veces).
 - **Deshacer**: antes de cada turno se guarda una foto del estado (tabla `turns`), así el anfitrión puede deshacerlo o pedir que se rehaga.
 - **Resumen**: cada 15 turnos la IA resume la historia, y el resumen sustituye al historial largo. Así cada turno cuesta poco.
+- **Fin de sesión**: el anfitrión la termina desde ⚙️; el servidor cuenta los momentos destacados, la IA escribe el resumen y se publica una tarjeta para compartir. Empieza una sesión nueva en `estado.sesion`.
 - **Tope de gasto**: si el gasto del mes llega a `MAX_USD_MES`, el DM se pausa.
 
 ### Seguridad del prompt

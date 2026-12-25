@@ -121,4 +121,19 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Ventaja/desventaja por condiciones** con reglas del SRD simplificadas para zonas: «derribado» siempre da ventaja a quien ataca (no se distingue cuerpo a cuerpo de distancia). Paralizado, aturdido, inconsciente y petrificado fallan solas las salvaciones de Fuerza y Destreza. La misma función calcula el modo en el servidor y lo muestra en la pantalla antes de tirar.
 - **Inspiración** como sí/no por personaje (como en el SRD), solo para tiradas que pide el DM. Se llama «inspiración» a secas para no confundirla con la Inspiración bárdica.
 - **Duraciones** en el estado del juego, no en cada personaje. Fuera de combate, cada turno del DM cuenta como 10 rondas (un minuto, aprox.). Un descanso vence todo lo que dure rondas.
-- **Sesión cero** en el estado del juego: dificultad y enfoque solo los cambia el anfitrión; temas a evitar los agrega cualquiera y el aviso a la mesa no dice quién. En «tranquila», el tercer fallo de muerte deja al personaje estable en vez de muerto (lo hace el servidor, no la IA).
+- **Sesión cero** en el estado del juego (también editable desde ⚙️ Anfitrión a mitad de partida): dificultad y enfoque solo los cambia el anfitrión; temas a evitar los agrega cualquiera y el aviso a la mesa no dice quién. En «tranquila», el tercer fallo de muerte deja al personaje estable en vez de muerto (lo hace el servidor, no la IA).
+
+## El resto de la lista (pedido del dueño)
+
+- **Concentración**: el DM la marca con la herramienta `concentracion`; el servidor pide la salvación (CD = mayor entre 10 y la mitad del daño). Si llegan varios golpes antes de tirar, se junta en una sola salvación con la CD más alta (simplificación). Los descansos la terminan.
+- **Monstruos automáticos**: `siguiente_turno` resuelve los ataques sin pasar por la IA (más rápido y barato). Sin posiciones en el mapa no se puede «atacar al más cercano»: las tácticas son al azar, al más débil o al más fuerte; en «letal», por defecto al más débil. Nunca atacan a quien ya está en el suelo. Los monstruos sin ataques, los `manual` y los que el DM quiera controlar (`automatico: false`) los resuelve la IA.
+- **Percepción pasiva**: el aviso a la mesa dice quién nota algo, pero no qué (eso lo narra el DM).
+- **Botín**: tomar es de uno en uno o todo, sin turnos ni reservas; si dos quieren lo mismo, para eso están las votaciones.
+- **Ayudar** solo fuera de combate (en combate se hace en tu turno, como acción escrita) y cuenta como tu acción del turno.
+- **Sesión** = desde que se empieza (o desde el último «🏁 Terminar la sesión») hasta que el anfitrión la termina. El giro del destino y «ya lo tenía preparado» son uno por sesión. «Ya lo tenía preparado» solo con objetos y armas del catálogo de hasta 50 po, para no comprar armaduras ni cosas mágicas.
+- **Giro del destino** va al DM en su propia etiqueta `<giro>` con la regla de que cambia la historia, no las reglas (no da objetos, oro ni éxitos). No cuenta como la acción del jugador.
+- **Protagonismo y ritmo** los calcula el servidor (turnos sin actuar ≥ 3; vida promedio del grupo y de los enemigos) y se los pasa a la IA como sugerencia: la IA decide cómo.
+- **Memoria**: hasta 40 recuerdos (los más viejos se olvidan). Las reglas se muestran en el diario; lo que el DM piensa de los PNJ no, porque puede ser secreto.
+- **Relojes**: máximo 3. Los que avanzan solos suben un paso por turno del DM fuera de combate; al llenarse, el aviso le llega al DM en el siguiente turno.
+- **Saltar esto** no guarda quién lo pidió en ningún lado (ni en el mensaje ni en el estado). El DM responde de inmediato si no hay tiradas pendientes.
+- **Fin de sesión**: los números (experiencia, mejor tirada, 20 y 1 naturales, enemigos derrotados, giros) los cuenta el servidor; la IA solo escribe el «qué pasó» y elige la frase. Si la frase no aparece tal cual en lo que escribió un jugador, no se usa (para que la IA no la invente). Sin IA, la tarjeta sale igual con los números.

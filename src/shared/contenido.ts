@@ -204,3 +204,20 @@ export const glosarioPorId = indice(GLOSARIO);
 export function nombreObjeto(id: string): string | undefined {
   return armaPorId.get(id)?.nombre ?? armaduraPorId.get(id)?.nombre ?? objetoPorId.get(id)?.nombre;
 }
+
+/** Precio del catálogo en piezas de oro, redondeado hacia arriba («5 pp» = 1 po). «1 po (20)» trae 20 piezas. */
+export function precioEnPo(precio: string): { po: number; cantidad: number } | null {
+  const m = precio.match(/^(\d+)\s*(po|pp|pc)(?:\s*\((\d+)\))?/);
+  if (!m) return null;
+  const valor = Number(m[1]) / (m[2] === 'po' ? 1 : m[2] === 'pp' ? 10 : 100);
+  return { po: Math.max(1, Math.ceil(valor)), cantidad: m[3] ? Number(m[3]) : 1 };
+}
+
+/** Lo máximo que cuesta algo que «ya tenías preparado». */
+export const MAX_PREPARADO_PO = 50;
+
+/** Objetos y armas que se pueden «haber comprado antes» (con precio y hasta MAX_PREPARADO_PO). */
+export const PREPARABLES = [...OBJETOS, ...ARMAS]
+  .map((o) => ({ id: o.id, nombre: o.nombre, precio: precioEnPo(o.precio) }))
+  .filter((o): o is { id: string; nombre: string; precio: { po: number; cantidad: number } } => !!o.precio && o.precio.po <= MAX_PREPARADO_PO)
+  .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

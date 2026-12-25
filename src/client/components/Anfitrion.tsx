@@ -4,9 +4,21 @@ import { calcular, type ObjetoInventario } from '../../shared/personaje';
 import type { EstadoSala } from '../../shared/types';
 import { Boton } from '../ui';
 import type { Respuesta } from '../useSala';
+import { SesionCeroPanel } from './Espectaculo';
 
-/** Menú del anfitrión: pausa, deshacer, rehacer, ausentes, corregir hojas y gasto. */
-export function Anfitrion({ estado, anfitrion, cerrar }: { estado: EstadoSala; anfitrion: (d: Record<string, unknown>) => Promise<Respuesta>; cerrar: () => void }) {
+/** Menú del anfitrión: pausa, deshacer, rehacer, fin de sesión, acuerdos de la mesa, ausentes, corregir hojas y gasto. */
+export function Anfitrion({
+  estado,
+  anfitrion,
+  ajustarSesion,
+  cerrar,
+}: {
+  estado: EstadoSala;
+  anfitrion: (d: Record<string, unknown>) => Promise<Respuesta>;
+  ajustarSesion?: (d: Record<string, unknown>) => Promise<Respuesta>;
+  cerrar: () => void;
+}) {
+  const [confirmarFin, setConfirmarFin] = useState(false);
   const dialogo = useRef<HTMLDialogElement>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [pjId, setPjId] = useState(estado.personajes[0]?.id ?? '');
@@ -62,10 +74,43 @@ export function Anfitrion({ estado, anfitrion, cerrar }: { estado: EstadoSala; a
               🔁 Pedir al DM que rehaga la narración
             </Boton>
           </div>
+          {estado.juego.iniciada && (
+            <div className="rounded-lg border border-stone-700 p-2">
+              {confirmarFin ? (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="min-w-0 flex-1">¿Terminar la sesión {estado.juego.sesion.numero}? Sale la tarjeta para compartir y se renuevan el giro del destino y «ya lo tenía preparado».</span>
+                  <Boton
+                    disabled={ocupado}
+                    onClick={async () => {
+                      setConfirmarFin(false);
+                      await hacer({ accion: 'terminar_sesion' }, '🏁 Sesión terminada: el resumen aparece en el chat en unos segundos.');
+                    }}
+                  >
+                    🏁 Sí, terminar
+                  </Boton>
+                  <button className="text-stone-400 underline" onClick={() => setConfirmarFin(false)}>
+                    Seguir jugando
+                  </button>
+                </div>
+              ) : (
+                <Boton variante="secundario" disabled={ocupado} onClick={() => setConfirmarFin(true)}>
+                  🏁 Terminar la sesión {estado.juego.sesion.numero}
+                </Boton>
+              )}
+            </div>
+          )}
           <p className="text-sm text-stone-400">
             Gasto de IA: esta campaña US${estado.gasto.campana.toFixed(3)} · este mes US${estado.gasto.mes.toFixed(3)} de US${estado.gasto.tope}
           </p>
         </section>
+
+        {ajustarSesion && (
+          <section className="space-y-1">
+            <h3 className="font-serif text-lg text-amber-200">Acuerdos de la mesa</h3>
+            <p className="text-sm text-stone-400">Se pueden cambiar a mitad de la partida: el DM los toma en cuenta desde su siguiente turno.</p>
+            <SesionCeroPanel estado={estado} ajustar={ajustarSesion} titulo={null} />
+          </section>
+        )}
 
         <section className="space-y-2">
           <h3 className="font-serif text-lg text-amber-200">Jugadores ausentes</h3>

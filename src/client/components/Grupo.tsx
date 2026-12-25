@@ -1,4 +1,4 @@
-import { clasePorId } from '../../shared/contenido';
+import { clasePorId, conjuroPorId } from '../../shared/contenido';
 import { calcular } from '../../shared/personaje';
 import type { EstadoSala } from '../../shared/types';
 import { BarraVida, Retrato } from './Hoja';
@@ -34,6 +34,11 @@ export function Grupo({ estado }: { estado: EstadoSala }) {
                       {pj?.estado?.inspirado && (
                         <span className="flex-none" title="Tiene inspiración: puede tirar con ventaja una vez" aria-label="Tiene inspiración">
                           ✨
+                        </span>
+                      )}
+                      {pj?.estado?.concentracion && (
+                        <span className="flex-none" title={`Concentrado en ${conjuroPorId.get(pj.estado.concentracion)?.nombre ?? pj.estado.concentracion}: si le pegan, tira para no perderlo`} aria-label="Concentrado">
+                          🧠
                         </span>
                       )}
                     </div>

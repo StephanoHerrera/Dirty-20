@@ -125,3 +125,57 @@ describe('mecánicas en pantalla', async () => {
     expect(otro).toContain('Tema a evitar');
   });
 });
+
+describe('la lista en pantalla', async () => {
+  const { BarraAcciones } = await import('../src/client/components/BarraAcciones');
+  const { Anfitrion } = await import('../src/client/components/Anfitrion');
+  const ok = async () => ({ ok: true as const });
+  const est = { pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false };
+  const base = (juego: object): EstadoSala => ({
+    campana: { id: 'c', nombre: 'P', tono: 'heroico', resumen: '', anfitrionId: 'j0' },
+    yo: 'j0',
+    jugadores: ['Ana', 'Beto'].map((nombre, i) => ({ id: `j${i}`, nombre, color: '#f00', anfitrion: i === 0, ausente: false, conectado: true, listo: false })),
+    personajes: [0, 1].map((i) => ({ id: `p${i}`, jugadorId: `j${i}`, personaje: { ...p, estado: { pv: 10, ...est } } })),
+    mensajes: [],
+    imagenes: [],
+    fichas: {},
+    juego: EstadoJuego.parse({ iniciada: true, ...juego }),
+    pausada: false,
+    gasto: { campana: 0, mes: 0, tope: 3 },
+    votacion: null,
+  });
+  const barra = (e: EstadoSala) => limpio(renderToString(<BarraAcciones estado={e} esAnfitrion tengoPersonaje accion={ok} tirarPendiente={ok} forzar={ok} reintentar={ok} iniciar={ok} />));
+  const deBeto = { id: 't1', personajeId: 'p1', jugadorId: 'j1', nombre: 'Beto PJ', tipo: 'prueba', habilidad: 'atletismo', modo: 'normal', motivo: 'x', etiqueta: 'Tira Atletismo', bono: 5, cd: 15, riesgo: 'cae' };
+
+  it('🤝 se puede ayudar en la tirada de otro, y quien tira ve la ventaja', () => {
+    expect(barra(base({ tiradasPendientes: [deBeto] }))).toContain('🤝 Ayudar (usa tu acción)');
+    expect(barra(base({ tiradasPendientes: [deBeto], acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'X', texto: 'algo' }] }))).not.toContain('🤝 Ayudar');
+    const ayudada = barra({ ...base({ tiradasPendientes: [{ ...deBeto, ayuda: 'Ana PJ' }] }), yo: 'j1' });
+    expect(ayudada).toContain('con ventaja');
+    expect(ayudada).toContain('🤝 ayuda de Ana PJ');
+  });
+
+  it('💰 botín para tomar con un toque y ⏳ relojes visibles', () => {
+    const h = barra(base({ botin: [{ nombre: 'Flechas', cantidad: 20 }, { nombre: 'Llave', cantidad: 1 }], relojes: [{ nombre: 'El molino despierta', actual: 2, total: 6, solo: false }] }));
+    expect(h).toContain('20 × Flechas');
+    expect(h).toContain('Tomar 1');
+    expect(h).toContain('Todo');
+    expect(h).toContain('El molino despierta: 2 de 6');
+  });
+
+  it('🏁 el anfitrión tiene los acuerdos de la mesa y terminar la sesión a mitad de partida', () => {
+    const h = limpio(renderToString(<Anfitrion estado={base({ sesionCero: { dificultad: 'letal', enfoque: [], evitar: ['Payasos'] } })} anfitrion={ok} ajustarSesion={ok} cerrar={() => {}} />));
+    expect(h).toContain('Acuerdos de la mesa');
+    expect(h).toContain('💀 Letal');
+    expect(h).toContain('Quitar Payasos');
+    expect(h).toContain('🏁 Terminar la sesión 1');
+    expect(h).not.toContain('Antes de empezar');
+  });
+
+  it('📜 la tarjeta de fin de sesión se puede compartir', () => {
+    const resumenSesion = { numero: 2, campana: 'La torre', historia: 'Pasaron cosas.', frase: '«¡Soy un pato!» — Tobi', xp: [{ nombre: 'Tobi', xp: 100 }], destacados: ['🍀 2 veintes naturales'] };
+    const msj = [{ id: 1, tipo: 'sistema' as const, autorId: null, autor: 'Mesa', texto: '📜 La torre — Sesión 2', creado: '', resumenSesion }];
+    const h = limpio(renderToString(<Chat mensajes={msj} jugadores={[]} nuevosDesde={0} parcial={null} />));
+    for (const t of ['Fin de la sesión 2', 'Pasaron cosas.', 'Tobi +100 PX', '2 veintes naturales', '¡Soy un pato!', 'Compartir en el grupo']) expect(h).toContain(t);
+  });
+});

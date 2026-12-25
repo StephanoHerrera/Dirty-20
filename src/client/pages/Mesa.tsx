@@ -225,7 +225,7 @@ function Sala({ campanaId }: { campanaId: string }) {
           </Boton>
         )}
       </header>
-      {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} cerrar={() => setMenu(false)} />}
+      {menu && <Anfitrion estado={estado} anfitrion={sala.anfitrion} ajustarSesion={sala.ajustarSesion} cerrar={() => setMenu(false)} />}
       {dado && <DadoAnimado t={dado} cerrar={() => setDado(null)} />}
       {capitulo && <TituloCapitulo lugar={capitulo.lugar} objetivo={capitulo.objetivo} cerrar={() => setCapitulo(null)} />}
       {ayuda === 'tutorial' && (
@@ -342,6 +342,11 @@ function Sala({ campanaId }: { campanaId: string }) {
             abrirVotacion={sala.abrirVotacion}
             votar={sala.votar}
             cerrarVotacion={sala.cerrarVotacion}
+            ayudar={sala.ayudar}
+            giro={sala.giro}
+            preparado={sala.preparado}
+            tomarBotin={sala.tomarBotin}
+            saltar={sala.saltar}
           />
         </section>
 

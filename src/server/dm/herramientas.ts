@@ -171,6 +171,54 @@ const necesitaSalvarMuerte = (p: Personaje) => {
   return !!e && e.pv === 0 && !e.condiciones.includes('estable') && !e.condiciones.includes('muerto');
 };
 
+/* ---------- Concentración ---------- */
+
+/** Nombre legible de un conjuro (id o texto libre). */
+const nombreConjuro = (id: string) => conjuroPorId.get(id)?.nombre ?? id;
+
+/**
+ * Daño a un personaje con todo lo que trae: en «tranquila» nadie muere, y si se estaba concentrando
+ * se le pide sola la salvación de Constitución (o pierde el conjuro si cae a 0 PG).
+ */
+export function danarPJConEfectos(ctx: Contexto, pj: FilaPersonaje, cantidad: number, critico = false, avisos?: string[]): string {
+  // Los avisos se publican después del mensaje del golpe, para que se lean en orden.
+  const avisar = (t: string) => (avisos ? avisos.push(t) : ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: t }));
+  const texto = danarPJ(pj, cantidad, critico, sinMuerte(ctx));
+  const p = pj.personaje;
+  const e = p.estado;
+  if (!e?.concentracion || cantidad <= 0) return texto;
+  const conjuro = nombreConjuro(e.concentracion);
+  if (e.pv === 0) {
+    e.concentracion = undefined;
+    ctx.estado.tiradasPendientes = ctx.estado.tiradasPendientes.filter((t) => !(t.personajeId === pj.id && t.concentracion));
+    avisar(`🧠 ${p.nombre} pierde la concentración: ${conjuro} termina.`);
+    return texto;
+  }
+  const cd = Math.max(10, Math.floor(cantidad / 2));
+  const ya = ctx.estado.tiradasPendientes.find((t) => t.personajeId === pj.id && t.concentracion);
+  if (ya) ya.cd = Math.max(ya.cd ?? 10, cd);
+  else {
+    const info = bonoDeTirada(p, { tipo: 'salvacion', caracteristica: 'con' });
+    ctx.estado.tiradasPendientes.push({
+      id: `t-${randomUUID().slice(0, 8)}`,
+      personajeId: pj.id,
+      jugadorId: pj.jugadorId,
+      nombre: p.nombre,
+      tipo: 'salvacion',
+      caracteristica: 'con',
+      cd,
+      modo: 'normal',
+      motivo: `mantener ${conjuro}`,
+      etiqueta: 'Tira Salvación de Constitución',
+      bono: info.bono,
+      riesgo: `pierdes la concentración y ${conjuro} termina`,
+      concentracion: true,
+    });
+  }
+  avisar(`🧠 ${p.nombre} recibió daño mientras se concentra en ${conjuro}: tira salvación de Constitución (CD ${ya?.cd ?? cd}).`);
+  return texto;
+}
+
 function danarMonstruo(m: MonstruoEnJuego, cantidad: number): string {
   m.pv = Math.max(0, m.pv - cantidad);
   if (m.pv === 0 && !m.condiciones.includes('muerto')) m.condiciones.push('muerto');
@@ -178,6 +226,48 @@ function danarMonstruo(m: MonstruoEnJuego, cantidad: number): string {
 }
 
 /* ---------- Tiradas pedidas a jugadores ---------- */
+
+/* ---------- Monstruos ---------- */
+
+type AccionAtaque = { nombre: string; ataque: { bono: number; dano: string; tipoDano: string } };
+
+/** Un monstruo ataca a un personaje: el servidor tira ataque y daño y los aplica. */
+function ataqueMonstruo(ctx: Contexto, m: MonstruoEnJuego, accion: AccionAtaque, pj: FilaPersonaje, modoBase: Modo = 'normal'): string {
+  const ca = calcular(pj.personaje).ca;
+  const { modo, razon } = combinarModo(modoBase, influencias('ataque', m.condiciones, pj.personaje.estado?.condiciones ?? []));
+  const r = tirar({ cantidad: 1, caras: 20, modificador: accion.ataque.bono, modo }, ctx.azar, true);
+  const impacta = !r.natural1 && (r.natural20 || r.total >= ca);
+  const avisos: string[] = [];
+  let texto = `${m.nombre} — ${accion.nombre} contra ${pj.personaje.nombre}: ${r.texto} vs CA ${ca} → ${r.natural20 ? '¡CRÍTICO!' : impacta ? 'impacta' : 'falla'}.`;
+  if (impacta) {
+    const d = tirarFormula(accion.ataque.dano, ctx.azar, r.natural20);
+    texto += ` Daño ${d.texto} ${accion.ataque.tipoDano}. ${danarPJConEfectos(ctx, pj, d.total, r.natural20, avisos)}`;
+  }
+  if (razon) texto += ` (${razon})`;
+  ctx.publicar({ tipo: 'tirada', autor: m.nombre, texto, tirada: { ...r, etiqueta: `${accion.nombre} → ${pj.personaje.nombre}`, exito: impacta, ...(razon ? { razon } : {}) } });
+  for (const t of avisos) ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: t });
+  return [texto, ...avisos].join(' ');
+}
+
+const NO_ACTUA = ['incapacitado', 'aturdido', 'paralizado', 'inconsciente', 'petrificado', 'muerto'];
+
+/**
+ * Turno automático de un monstruo: ataca con una de sus armas a un personaje en pie.
+ * A quién: al azar, al más débil (menos PV) o al más fuerte. En «letal», por defecto, al más débil.
+ */
+export function turnoMonstruo(ctx: Contexto, m: MonstruoEnJuego): string {
+  const no = m.condiciones.find((c) => NO_ACTUA.includes(c));
+  if (no) return `${m.nombre} no puede actuar (${no}).`;
+  const ataques = (monstruoPorId.get(m.monstruoId)?.acciones ?? []).filter((x) => x.ataque) as AccionAtaque[];
+  if (!ataques.length) return `${m.nombre} no tiene ataques: decide tú qué hace (narra su acción).`;
+  const enPie = ctx.personajes.filter((p) => !jugadorDe(ctx, p)?.ausente && (p.personaje.estado?.pv ?? 1) > 0 && !p.personaje.estado?.condiciones.includes('muerto'));
+  if (!enPie.length) return `${m.nombre} no tiene a quién atacar: todos están en el suelo.`;
+  const tactica = m.tactica ?? (ctx.estado.sesionCero?.dificultad === 'letal' ? 'debil' : 'azar');
+  const pv = (p: FilaPersonaje) => p.personaje.estado?.pv ?? calcular(p.personaje).pvMax;
+  const objetivo =
+    tactica === 'debil' ? [...enPie].sort((x, y) => pv(x) - pv(y))[0] : tactica === 'fuerte' ? [...enPie].sort((x, y) => pv(y) - pv(x))[0] : enPie[ctx.azar(enPie.length) - 1];
+  return ataqueMonstruo(ctx, m, ataques[ctx.azar(ataques.length) - 1], objetivo);
+}
 
 const NOMBRE_TIPO = { prueba: 'Prueba', salvacion: 'Salvación', ataque: 'Ataque', ataque_conjuro: 'Ataque de conjuro', muerte: 'Salvación de muerte' };
 
@@ -213,6 +303,7 @@ export function modoDeTirada(ctx: Contexto, t: TiradaPendiente, usarInspiracion 
   const pj = buscarPJ(ctx, t.personajeId);
   const inf = influencias(t.tipo as TipoTirada, pj.personaje.estado?.condiciones ?? [], condicionesDeObjetivo(ctx, t), t.caracteristica);
   if (usarInspiracion) inf.ventaja.push('✨ inspiración');
+  if (t.ayuda) inf.ventaja.push(`🤝 ayuda de ${t.ayuda}`);
   return { ...combinarModo(t.modo as Modo, inf), fallaSola: inf.fallaSola };
 }
 
@@ -245,7 +336,13 @@ export function resolverTirada(ctx: Contexto, t: TiradaPendiente, usarInspiracio
   } else {
     exito = !fallaSola && r.total >= (t.cd ?? 10);
     texto = `${p.nombre} — ${info.nombre} (CD ${t.cd}): ${r.texto} → ${exito ? 'ÉXITO' : 'FALLO'}${r.natural20 ? ' (20 natural)' : r.natural1 ? ' (1 natural)' : ''}.`;
-    if (!exito && t.riesgo) texto += ` Riesgo anunciado, cúmplelo: ${t.riesgo}.`;
+    if (t.concentracion) {
+      const e = estadoPJ(p);
+      const conjuro = e.concentracion ? nombreConjuro(e.concentracion) : 'su conjuro';
+      if (!exito) e.concentracion = undefined;
+      texto += exito ? ` Mantiene la concentración en ${conjuro}.` : ` Pierde la concentración: ${conjuro} termina.`;
+      if (!exito) ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🧠 ${p.nombre} pierde la concentración: ${conjuro} termina.` });
+    } else if (!exito && t.riesgo) texto += ` Riesgo anunciado, cúmplelo: ${t.riesgo}.`;
   }
   if (porque) texto += ` (${porque})`;
   ctx.publicar({
@@ -299,6 +396,40 @@ function levantarse(ctx: Contexto, id: string): string {
   const nombre = pj?.nombre ?? m!.nombre;
   ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🧍 ${nombre} se levanta.` });
   return ` (${nombre} se levantó: ya no está derribado.)`;
+}
+
+/* ---------- Inventario ---------- */
+
+/** Mete un objeto al inventario (junta los iguales). Devuelve cuántos tiene ahora. */
+export function agregarObjeto(p: Personaje, o: { nombre: string; cantidad: number; descripcion?: string; imagen?: string }): number {
+  const n = normalizar(o.nombre);
+  const idCatalogo = [...armaPorId.keys(), ...armaduraPorId.keys(), ...objetoPorId.keys()].find((id) => id === o.nombre || normalizar(nombreObjeto(id)!) === n);
+  const ya = p.equipo.find((x) => (idCatalogo ? x.id === idCatalogo : normalizar(x.nombre) === n));
+  if (ya) {
+    ya.cantidad += o.cantidad;
+    return ya.cantidad;
+  }
+  p.equipo.push({
+    id: idCatalogo ?? `x-${n.replace(/[^a-z0-9]+/g, '-').slice(0, 50)}`,
+    nombre: idCatalogo ? nombreObjeto(idCatalogo)! : o.nombre,
+    cantidad: o.cantidad,
+    ...(o.descripcion ? { descripcion: o.descripcion } : {}),
+    ...(o.imagen ? { imagen: o.imagen } : {}),
+  });
+  return o.cantidad;
+}
+
+/* ---------- Relojes de amenaza ---------- */
+
+/** Avanza (o retrocede) un reloj. Si se llena, avisa a la mesa y le dice al DM que lo haga pasar. */
+export function moverReloj(ctx: Contexto, r: EstadoJuego['relojes'][number], pasos: number): string {
+  const antes = r.actual;
+  r.actual = Math.max(0, Math.min(r.total, r.actual + pasos));
+  if (r.actual >= r.total && antes < r.total) {
+    ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `⏰ ¡${r.nombre}! El reloj se llenó.` });
+    return `El reloj «${r.nombre}» se llenó (${r.total}/${r.total}): haz que pase ahora y luego quítalo.`;
+  }
+  return `Reloj «${r.nombre}»: ${r.actual}/${r.total}.`;
 }
 
 /* ---------- Definición de herramientas ---------- */
@@ -408,18 +539,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         const accion = ficha.acciones.find((x) => normalizar(x.nombre).startsWith(normalizar(a.accion!)));
         if (!accion?.ataque) falla(`${m.nombre} no tiene un ataque «${a.accion}». Ataques: ${ficha.acciones.filter((x) => x.ataque).map((x) => x.nombre).join(', ')}`);
         const pj = buscarPJ(ctx, a.objetivo!);
-        const ca = calcular(pj.personaje).ca;
-        const { modo, razon } = combinarModo(a.modo, influencias('ataque', m.condiciones, pj.personaje.estado?.condiciones ?? []));
-        const r = tirar({ cantidad: 1, caras: 20, modificador: accion!.ataque!.bono, modo }, ctx.azar, true);
-        const impacta = !r.natural1 && (r.natural20 || r.total >= ca);
-        let texto = `${m.nombre} — ${accion!.nombre} contra ${pj.personaje.nombre}: ${r.texto} vs CA ${ca} → ${r.natural20 ? '¡CRÍTICO!' : impacta ? 'impacta' : 'falla'}.`;
-        if (impacta) {
-          const d = tirarFormula(accion!.ataque!.dano, ctx.azar, r.natural20);
-          texto += ` Daño ${d.texto} ${accion!.ataque!.tipoDano}. ${danarPJ(pj, d.total, r.natural20, sinMuerte(ctx))}`;
-        }
-        if (razon) texto += ` (${razon})`;
-        ctx.publicar({ tipo: 'tirada', autor: m.nombre, texto, tirada: { ...r, etiqueta: `${accion!.nombre} → ${pj.personaje.nombre}`, exito: impacta, ...(razon ? { razon } : {}) } });
-        return texto;
+        return ataqueMonstruo(ctx, m, accion as AccionAtaque, pj, a.modo);
       }
       if (a.tipo === 'salvacion') {
         if (!a.monstruo || !a.caracteristica || !a.cd) falla('Para una salvación indica monstruo, caracteristica y cd');
@@ -474,9 +594,11 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
       }
       if (a.mitad) total = Math.floor(total / 2);
       const o = buscarObjetivo(ctx, a.objetivo);
-      const res = o.tipo === 'pj' ? danarPJ(o.pj, total, false, sinMuerte(ctx)) : danarMonstruo(o.m, total);
+      const avisos: string[] = [];
+      const res = o.tipo === 'pj' ? danarPJConEfectos(ctx, o.pj, total, false, avisos) : danarMonstruo(o.m, total);
       ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💥 ${a.motivo ? `${a.motivo}: ` : ''}${detalle}${a.mitad ? ' (mitad)' : ''} ${a.tipoDano}. ${res}` });
-      return res;
+      for (const t of avisos) ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: t });
+      return [res, ...avisos].join(' ');
     },
   }),
 
@@ -575,20 +697,9 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
     aplicar(ctx, a) {
       const pj = buscarPJ(ctx, a.personaje);
       if (a.imagen && !ctx.imagenes.some((i) => i.id === a.imagen)) falla(`No existe la imagen ${a.imagen}`);
-      const n = normalizar(a.nombre);
-      const idCatalogo = [...armaPorId.keys(), ...armaduraPorId.keys(), ...objetoPorId.keys()].find((id) => id === a.nombre || normalizar(nombreObjeto(id)!) === n);
-      const ya = pj.personaje.equipo.find((o) => (idCatalogo ? o.id === idCatalogo : normalizar(o.nombre) === n));
-      if (ya) ya.cantidad += a.cantidad;
-      else
-        pj.personaje.equipo.push({
-          id: idCatalogo ?? `x-${n.replace(/[^a-z0-9]+/g, '-').slice(0, 50)}`,
-          nombre: idCatalogo ? nombreObjeto(idCatalogo)! : a.nombre,
-          cantidad: a.cantidad,
-          ...(a.descripcion ? { descripcion: a.descripcion } : {}),
-          ...(a.imagen ? { imagen: a.imagen } : {}),
-        });
+      const total = agregarObjeto(pj.personaje, a);
       ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🎁 ${pj.personaje.nombre} obtiene ${a.cantidad > 1 ? `${a.cantidad} × ` : ''}${a.nombre}.` });
-      return `${pj.personaje.nombre} ahora tiene ${a.nombre} (×${(ya?.cantidad ?? a.cantidad)}).`;
+      return `${pj.personaje.nombre} ahora tiene ${a.nombre} (×${total}).`;
     },
   }),
 
@@ -617,12 +728,16 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
     aplicar(ctx, a) {
       if (a.cantidad === 0) falla('La cantidad no puede ser 0');
       const destino = a.personaje ? [buscarPJ(ctx, a.personaje)] : ctx.personajes.filter((p) => !jugadorDe(ctx, p)?.ausente);
+      if (!destino.length) falla('No hay personajes para repartir');
       const parte = a.personaje ? a.cantidad : Math.trunc(a.cantidad / destino.length);
-      if (parte === 0) falla('No alcanza para repartir');
+      // Lo que no se puede dividir parejo (solo al repartir ganancias) va a los primeros, una moneda a cada uno.
+      const sobra = a.personaje || a.cantidad < 0 ? 0 : a.cantidad - parte * destino.length;
+      if (parte === 0 && !sobra) falla('No alcanza para repartir');
       for (const pj of destino) if (pj.personaje.oro + parte < 0) falla(`${pj.personaje.nombre} solo tiene ${pj.personaje.oro} po`);
-      for (const pj of destino) pj.personaje.oro += parte;
+      destino.forEach((pj, i) => (pj.personaje.oro += parte + (i < sobra ? 1 : 0)));
       const texto = destino.map((p) => `${p.personaje.nombre}: ${p.personaje.oro} po`).join(', ');
-      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🪙 ${parte > 0 ? '+' : ''}${parte} po ${destino.length > 1 ? 'para cada uno' : `para ${destino[0].personaje.nombre}`}.` });
+      const extra = sobra ? ` (sobraron ${sobra}: +1 para ${destino.slice(0, sobra).map((p) => p.personaje.nombre).join(', ')})` : '';
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🪙 ${parte > 0 ? '+' : ''}${parte} po ${destino.length > 1 ? 'para cada uno' : `para ${destino[0].personaje.nombre}`}${extra}.` });
       return texto;
     },
   }),
@@ -632,7 +747,15 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
     descripcion: 'Empieza un combate (o añade refuerzos): crea monstruos del catálogo y el servidor tira la iniciativa de todos.',
     esquema: z.object({
       monstruos: z
-        .array(z.object({ id: z.string().max(40).describe('id del catálogo, p. ej. "goblin"'), cantidad: z.number().int().min(1).max(8).default(1), nombre: z.string().max(40).optional() }))
+        .array(
+          z.object({
+            id: z.string().max(40).describe('id del catálogo, p. ej. "goblin"'),
+            cantidad: z.number().int().min(1).max(8).default(1),
+            nombre: z.string().max(40).optional(),
+            tactica: z.enum(['azar', 'debil', 'fuerte']).optional().describe('A quién atacan en su turno automático: azar, debil (el de menos PV) o fuerte'),
+            manual: z.boolean().default(false).describe('true si tú decides sus turnos (hablan, huyen, usan poderes especiales)'),
+          }),
+        )
         .min(1)
         .max(6),
     }),
@@ -650,6 +773,8 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
             pvMax: ficha!.pv,
             ca: ficha!.ca,
             condiciones: [],
+            ...(g.tactica ? { tactica: g.tactica } : {}),
+            ...(g.manual ? { manual: true } : {}),
           });
         }
       }
@@ -690,9 +815,10 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
 
   h({
     nombre: 'siguiente_turno',
-    descripcion: 'Avanza al siguiente en el orden de iniciativa (salta a los derrotados y ausentes). Si toca a un monstruo, resuelve su turno con tirar_dm.',
-    esquema: z.object({}),
-    aplicar(ctx) {
+    descripcion:
+      'Avanza al siguiente en el orden de iniciativa (salta a los derrotados y ausentes). Los turnos de los monstruos los resuelve el servidor solo (atacan con sus armas) hasta que le toque a un personaje; tú solo narras lo que pasó. Con automatico:false se detiene en el monstruo para que lo resuelvas tú (huir, hablar, un poder especial).',
+    esquema: z.object({ automatico: z.boolean().default(true) }),
+    aplicar(ctx, a) {
       const c = ctx.estado.combate ?? falla('No hay combate en curso');
       const vivo = (x: (typeof c.orden)[number]) => {
         if (x.tipo === 'monstruo') return (ctx.estado.monstruos.find((m) => m.id === x.id)?.pv ?? 0) > 0;
@@ -700,19 +826,33 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         return !!pj && !jugadorDe(ctx, pj)?.ausente;
       };
       if (!c!.orden.some(vivo)) falla('No queda nadie en pie en el combate: termínalo');
-      do {
-        c!.turno++;
-        if (c!.turno >= c!.orden.length) {
-          c!.turno = 0;
-          c!.ronda++;
-          pasarRondas(ctx, 1);
-        }
-      } while (!vivo(c!.orden[c!.turno]));
-      const x = c!.orden[c!.turno];
-      const avisoLevanta = levantarse(ctx, x.id);
+      const avanzar = () => {
+        do {
+          c!.turno++;
+          if (c!.turno >= c!.orden.length) {
+            c!.turno = 0;
+            c!.ronda++;
+            pasarRondas(ctx, 1);
+          }
+        } while (!vivo(c!.orden[c!.turno]));
+        return c!.orden[c!.turno];
+      };
+      // Los monstruos actúan solos hasta que le toque a un personaje (o a uno que maneja el DM).
+      const hechos: string[] = [];
+      const hayPJ = c!.orden.some((x) => x.tipo === 'pj' && vivo(x));
+      let x = avanzar();
+      let avisoLevanta = levantarse(ctx, x.id);
+      for (let i = 0; hayPJ && a.automatico && x.tipo === 'monstruo' && i < c!.orden.length * 3; i++) {
+        const m = ctx.estado.monstruos.find((y) => y.id === x.id)!;
+        if (m.manual) break;
+        hechos.push(`${turnoMonstruo(ctx, m)}${avisoLevanta}`);
+        x = avanzar();
+        avisoLevanta = levantarse(ctx, x.id);
+      }
+      const previo = hechos.length ? `Turnos de monstruos (ya resueltos por el servidor; nárralos en pocas palabras): ${hechos.join(' | ')}\n` : '';
       if (x.tipo === 'pj') {
         const pj = ctx.personajes.find((p) => p.id === x.id)!;
-        if (pj.personaje.estado?.condiciones.includes('muerto')) return `Ronda ${c!.ronda}. Turno de ${x.nombre}, que está muerto: usa siguiente_turno otra vez.`;
+        if (pj.personaje.estado?.condiciones.includes('muerto')) return `${previo}Ronda ${c!.ronda}. Turno de ${x.nombre}, que está muerto: usa siguiente_turno otra vez.`;
         if (necesitaSalvarMuerte(pj.personaje)) {
           if (!ctx.estado.tiradasPendientes.some((t) => t.personajeId === pj.id))
             ctx.estado.tiradasPendientes.push({
@@ -727,12 +867,12 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
               bono: 0,
             });
           ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💀 ${x.nombre} está a 0 PG: debe tirar una salvación de muerte.` });
-          return `Ronda ${c!.ronda}. Turno de ${x.nombre}: está a 0 PG y el servidor le pidió una salvación de muerte. Termina tu narración con tensión y espera el resultado.`;
+          return `${previo}Ronda ${c!.ronda}. Turno de ${x.nombre}: está a 0 PG y el servidor le pidió una salvación de muerte. Termina tu narración con tensión y espera el resultado.`;
         }
-        if (pj.personaje.estado?.pv === 0) return `Ronda ${c!.ronda}. Turno de ${x.nombre}, inconsciente pero estable: no puede actuar, usa siguiente_turno.`;
+        if (pj.personaje.estado?.pv === 0) return `${previo}Ronda ${c!.ronda}. Turno de ${x.nombre}, inconsciente pero estable: no puede actuar, usa siguiente_turno.`;
       }
       const quien = x.tipo === 'pj' ? `${x.nombre} (personaje: espera su acción)` : `${x.nombre} [${x.id}] (monstruo: resuélvelo tú)`;
-      return `Ronda ${c!.ronda}. Turno de ${quien}.${avisoLevanta}`;
+      return `${previo}Ronda ${c!.ronda}. Turno de ${quien}.${avisoLevanta}`;
     },
   }),
 
@@ -844,6 +984,128 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
   }),
 
   h({
+    nombre: 'concentracion',
+    descripcion:
+      'Cuando un personaje lanza un conjuro de concentración, márcalo aquí (con "conjuro"). Si le hacen daño, el servidor le pide solo la salvación para no perderlo. Sin "conjuro", la concentración termina (se acabó el efecto o la soltó). Solo se mantiene uno a la vez.',
+    esquema: z.object({ personaje: Nombre, conjuro: z.string().max(60).optional().describe('id del conjuro') }),
+    aplicar(ctx, a) {
+      const pj = buscarPJ(ctx, a.personaje);
+      const p = pj.personaje;
+      const e = estadoPJ(p);
+      const antes = e.concentracion ? nombreConjuro(e.concentracion) : '';
+      if (!a.conjuro) {
+        if (!e.concentracion) falla(`${p.nombre} no se está concentrando en nada`);
+        e.concentracion = undefined;
+        ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🧠 ${p.nombre} deja de concentrarse: ${antes} termina.` });
+        return `${p.nombre} ya no se concentra.`;
+      }
+      const n = normalizar(a.conjuro);
+      const id = [...p.trucos, ...p.conjuros, ...p.preparados].find((c) => c === a.conjuro || normalizar(nombreConjuro(c)) === n);
+      if (!id) falla(`${p.nombre} no conoce ese conjuro. Conoce: ${[...new Set([...p.trucos, ...p.conjuros])].join(', ') || 'ninguno'}`);
+      if (!conjuroPorId.get(id!)?.concentracion) falla(`${nombreConjuro(id!)} no es de concentración`);
+      e.concentracion = id!;
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `🧠 ${p.nombre} se concentra en ${nombreConjuro(id!)}${antes && antes !== nombreConjuro(id!) ? ` (suelta ${antes})` : ''}.` });
+      return `${p.nombre} se concentra en ${nombreConjuro(id!)}. Si recibe daño, el servidor le pedirá la salvación.`;
+    },
+  }),
+
+  h({
+    nombre: 'percepcion_pasiva',
+    descripcion:
+      'Revisa sin interrumpir con tiradas si alguien nota algo escondido (una trampa, una emboscada, una puerta secreta): compara la Percepción pasiva de cada personaje con la CD. Narra solo a quienes lo notaron.',
+    esquema: z.object({ cd: z.number().int().min(5).max(30), que: z.string().trim().min(1).max(120).describe('Qué hay escondido (solo lo ves tú)') }),
+    aplicar(ctx, a) {
+      const presentes = ctx.personajes.filter((p) => !jugadorDe(ctx, p)?.ausente && (p.personaje.estado?.pv ?? 1) > 0);
+      const valor = (p: FilaPersonaje) => calcular(p.personaje).percepcionPasiva;
+      const notan = presentes.filter((p) => valor(p) >= a.cd);
+      const no = presentes.filter((p) => valor(p) < a.cd);
+      ctx.publicar({
+        tipo: 'sistema',
+        autor: 'DM',
+        texto: notan.length ? `👁️ ${notan.map((p) => p.personaje.nombre).join(', ')} ${notan.length > 1 ? 'notan' : 'nota'} algo…` : '👁️ Nadie nota nada raro… por ahora.',
+      });
+      const lista = (xs: FilaPersonaje[]) => xs.map((p) => `${p.personaje.nombre} (${valor(p)})`).join(', ') || 'nadie';
+      return `Percepción pasiva contra CD ${a.cd} (${a.que}). Lo notan: ${lista(notan)}. No lo notan: ${lista(no)}.`;
+    },
+  }),
+
+  h({
+    nombre: 'dejar_botin',
+    descripcion:
+      'Deja objetos encontrados en un botín común: cada jugador toma lo que quiera con un toque (o lo votan). Úsalo para tesoros de un cofre o de enemigos derrotados. Para el oro usa dar_oro sin personaje (se reparte solo).',
+    esquema: z.object({
+      objetos: z
+        .array(z.object({ nombre: z.string().trim().min(1).max(60), cantidad: z.number().int().min(1).max(100).default(1), descripcion: z.string().max(300).optional() }))
+        .min(1)
+        .max(10),
+    }),
+    aplicar(ctx, a) {
+      const b = ctx.estado.botin;
+      for (const o of a.objetos) {
+        const ya = b.find((x) => normalizar(x.nombre) === normalizar(o.nombre));
+        if (ya) ya.cantidad = Math.min(100, ya.cantidad + o.cantidad);
+        else if (b.length < 20) b.push({ nombre: o.nombre, cantidad: o.cantidad, ...(o.descripcion ? { descripcion: o.descripcion } : {}) });
+      }
+      const texto = a.objetos.map((o) => `${o.cantidad > 1 ? `${o.cantidad} × ` : ''}${o.nombre}`).join(', ');
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💰 Botín para repartir: ${texto}. Tomen lo que quieran desde «💰 Botín».` });
+      return `Botín listo para repartir: ${texto}.`;
+    },
+  }),
+
+  h({
+    nombre: 'recordar',
+    descripcion:
+      'Guarda lo que decidiste para ser consistente después. tipo "regla": cómo resolviste algo («trepar el molino: Atletismo CD 12»). tipo "pnj": cómo trató el grupo a un PNJ y qué piensa de ellos (con "nombre"; se actualiza).',
+    esquema: z.object({ tipo: z.enum(['regla', 'pnj']), nombre: z.string().trim().max(60).optional(), texto: z.string().trim().min(1).max(200) }),
+    aplicar(ctx, a) {
+      const m = ctx.estado.memoria;
+      if (a.tipo === 'pnj') {
+        if (!a.nombre) falla('Para un PNJ indica su nombre');
+        const ya = m.find((x) => x.tipo === 'pnj' && normalizar(x.nombre ?? '') === normalizar(a.nombre!));
+        if (ya) ya.texto = a.texto;
+        else m.push({ tipo: 'pnj', nombre: a.nombre, texto: a.texto });
+      } else {
+        if (m.some((x) => x.tipo === 'regla' && normalizar(x.texto) === normalizar(a.texto))) return 'Ya estaba anotada.';
+        m.push({ tipo: 'regla', texto: a.texto });
+        ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `📏 Regla de la mesa: ${a.texto}` });
+      }
+      // Lo más viejo se olvida primero.
+      if (m.length > 40) m.splice(0, m.length - 40);
+      return 'Recordado.';
+    },
+  }),
+
+  h({
+    nombre: 'reloj',
+    descripcion:
+      'Reloj de amenaza que todos ven («⏳ El molino despierta»): da ritmo sin presionar. crear (con total de segmentos, 4–8 es lo normal; "solo": true si avanza un paso por cada turno tuyo fuera de combate), avanzar o retroceder (pasos), quitar. Cuando se llena, haz que pase. Máximo 3.',
+    esquema: z.object({
+      accion: z.enum(['crear', 'avanzar', 'retroceder', 'quitar']),
+      nombre: z.string().trim().min(1).max(60),
+      total: z.number().int().min(2).max(12).default(6),
+      pasos: z.number().int().min(1).max(12).default(1),
+      solo: z.boolean().default(false),
+    }),
+    aplicar(ctx, a) {
+      const rs = ctx.estado.relojes;
+      const r = rs.find((x) => normalizar(x.nombre) === normalizar(a.nombre));
+      if (a.accion === 'crear') {
+        if (r) falla(`Ya existe el reloj «${r.nombre}»`);
+        if (rs.length >= 3) falla(`Ya hay 3 relojes: quita uno. Relojes: ${rs.map((x) => x.nombre).join(', ')}`);
+        rs.push({ nombre: a.nombre, actual: 0, total: a.total, solo: a.solo });
+        ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `⏳ Nuevo reloj: ${a.nombre} (0/${a.total}).` });
+        return `Reloj «${a.nombre}» creado (0/${a.total}).`;
+      }
+      if (!r) falla(`No hay un reloj «${a.nombre}». Relojes: ${rs.map((x) => x.nombre).join(', ') || 'ninguno'}`);
+      if (a.accion === 'quitar') {
+        ctx.estado.relojes = rs.filter((x) => x !== r);
+        return `Reloj «${r!.nombre}» quitado.`;
+      }
+      return moverReloj(ctx, r!, a.accion === 'avanzar' ? a.pasos : -a.pasos);
+    },
+  }),
+
+  h({
     nombre: 'descansar',
     descripcion: 'El grupo descansa. Corto (1 hora): cada herido gasta un Dado de Golpe y recupera algunos recursos. Largo (8 horas): recupera toda la vida, los espacios de conjuro y los recursos.',
     esquema: z.object({ tipo: z.enum(['corto', 'largo']) }),
@@ -862,9 +1124,11 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
           e.dadosGolpeUsados = Math.max(0, e.dadosGolpeUsados - Math.max(1, Math.floor(p.nivel / 2)));
           e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente');
           e.salvacionesMuerte = { exitos: 0, fallos: 0 };
+          e.concentracion = undefined;
           lineas.push(`${p.nombre}: PV ${e.pv}/${hoja.pvMax}`);
         } else {
           for (const r of RECURSOS_DESCANSO_CORTO) delete e.recursos[r];
+          e.concentracion = undefined; // una hora de descanso: casi ningún conjuro dura tanto
           if (p.clase === 'brujo') e.espaciosUsados = [];
           if (p.clase === 'bardo' && p.nivel >= 5) delete e.recursos.inspiracion;
           if (e.pv < hoja.pvMax && e.dadosGolpeUsados < p.nivel) {

@@ -15,7 +15,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - ✨ Inspiración: el DM la da por una buena idea o un buen momento; el jugador la gasta para tirar con ventaja.
 - Ventaja y desventaja automáticas por condiciones (envenenado, derribado, invisible, paralizado…), con el porqué a la vista antes y después de tirar.
 - Condiciones que se quitan solas: por rondas, al terminar el combate o al descansar; quien está derribado se levanta en su turno.
-- 🧭 Sesión cero: dificultad (tranquila, donde nadie muere; heroica; letal), qué le gusta al grupo y temas a evitar, anónimos.
+- 🧭 Sesión cero: dificultad (tranquila, donde nadie muere; heroica; letal), qué le gusta al grupo y temas a evitar, anónimos. También en ⚙️ Anfitrión, para cambiarla a mitad de partida.
+- 🧠 Concentración automática: si le pegan a quien mantiene un conjuro, el servidor le pide la salvación de Constitución; a 0 PG la pierde sola.
+- 👹 Turnos de monstruos sin IA: el servidor resuelve sus ataques (al azar, al más débil o al más fuerte) y la IA solo narra. El DM puede manejar a mano a los que hablan o huyen.
+- 👁️ Percepción pasiva: trampas y emboscadas se revisan sin interrumpir con tiradas.
+- 💰 Botín común: los objetos encontrados se toman con un toque; el oro se reparte solo, incluso lo que sobra.
+- 🤝 Ayudar: das ventaja a la tirada de otro a cambio de tu acción.
+- 🌀 Giro del destino: una vez por sesión, cada jugador agrega un detalle al mundo y el DM lo incorpora.
+- 🎒 «Ya lo tenía preparado»: una vez por sesión, pagas ahora algo del catálogo (hasta 50 po) que compraste antes de salir.
+- 🎭 Reparto del protagonismo y 📈 dificultad que se adapta: el servidor le señala al DM quién lleva rato sin actuar y si el grupo va muy herido o arrasando.
+- 📏 Memoria de lo decidido: el DM guarda las reglas que decide y cómo quedó cada PNJ; las reglas se ven en el diario.
+- ⏳ Relojes de amenaza visibles, que el DM avanza o que suben solos si el grupo se tarda.
+- 🚫 «Saltar esto», anónimo: el DM deja atrás la escena sin saber quién lo pidió (y, si se quiere, el tema queda prohibido).
+- 🏁 Fin de sesión: tarjeta con lo que pasó, la experiencia, los momentos destacados y la frase de la noche, lista para compartir en WhatsApp.
 
 ## [1.0.0] - 2026-12-24
 

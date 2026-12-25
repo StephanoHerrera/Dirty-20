@@ -63,6 +63,8 @@ function responder(p: PeticionLLM): Partial<RespuestaLLM> {
   const ultimo = p.mensajes.at(-1)!;
   const sistema = typeof p.mensajes[0].content === 'string' ? p.mensajes[0].content : '';
   if (p.json && (sistema.startsWith('Diseñas aventuras') || sistema.startsWith('Ordenas bosquejos'))) return { contenido: JSON.stringify(AVENTURA_MOCK) };
+  if (p.json && sistema.startsWith('Eres el cronista de una partida de rol entre amigos'))
+    return { contenido: JSON.stringify({ historia: 'El grupo exploró, discutió mucho y sobrevivió de milagro.', frase: '' }) };
   if (p.json)
     return {
       contenido: JSON.stringify({ nombre: 'Imagen misteriosa', descripcion: 'Una escena en tonos oscuros con detalles difíciles de distinguir.', etiquetas: ['misterio', 'fantasía'], tipo: 'lugar' }),

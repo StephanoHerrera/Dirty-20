@@ -186,7 +186,16 @@ const SUGERENCIAS_EVITAR = ['Arañas', 'Violencia muy gráfica', 'Daño a niños
  * Lo que acuerda el grupo antes de jugar. La dificultad y el enfoque los elige el anfitrión;
  * cualquiera agrega temas a evitar y nadie sabe quién fue.
  */
-export function SesionCeroPanel({ estado, ajustar }: { estado: EstadoSala; ajustar: (datos: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }> }) {
+export function SesionCeroPanel({
+  estado,
+  ajustar,
+  titulo = '🧭 Antes de empezar, pónganse de acuerdo',
+}: {
+  estado: EstadoSala;
+  ajustar: (datos: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>;
+  /** null: sin título (dentro del menú del anfitrión). */
+  titulo?: string | null;
+}) {
   const s = estado.juego.sesionCero;
   const esAnfitrion = estado.campana.anfitrionId === estado.yo;
   const [tema, setTema] = useState('');
@@ -201,7 +210,7 @@ export function SesionCeroPanel({ estado, ajustar }: { estado: EstadoSala; ajust
   };
   return (
     <div className="mt-3 space-y-3 border-t border-amber-800/40 pt-3" aria-label="Sesión cero">
-      <h3 className="font-serif text-base text-amber-200">🧭 Antes de empezar, pónganse de acuerdo</h3>
+      {titulo && <h3 className="font-serif text-base text-amber-200">{titulo}</h3>}
 
       <fieldset>
         <legend className="mb-1 text-sm text-stone-300">Dificultad {!esAnfitrion && <span className="text-xs text-stone-400">(la elige el anfitrión)</span>}</legend>

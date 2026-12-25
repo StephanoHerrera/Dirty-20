@@ -103,9 +103,21 @@ export function Conjuros({ p }: { p?: Personaje }) {
 const TITULOS = { mision: '🎯 Misiones', pista: '🔎 Pistas', personaje: '👤 Personajes' } as const;
 
 export function Diario({ juego }: { juego: EstadoJuego }) {
-  if (!juego.diario.length) return <p className="text-stone-400">El DM anotará aquí pistas, misiones y personajes importantes.</p>;
+  // Las notas del DM sobre los PNJ son suyas; las reglas que decidió sí se muestran, para que todos sepan cómo se juega.
+  const reglas = juego.memoria.filter((m) => m.tipo === 'regla');
+  if (!juego.diario.length && !reglas.length) return <p className="text-stone-400">El DM anotará aquí pistas, misiones y personajes importantes.</p>;
   return (
     <div className="space-y-4">
+      {reglas.length > 0 && (
+        <section>
+          <h3 className="mb-1 font-serif text-lg text-amber-200">📏 Reglas de la mesa</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {reglas.map((r, i) => (
+              <li key={i}>{r.texto}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {(['mision', 'pista', 'personaje'] as const).map((t) => {
         const xs = juego.diario.filter((d) => d.tipo === t);
         if (!xs.length) return null;

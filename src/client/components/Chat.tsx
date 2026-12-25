@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JugadorPublico, Mensaje } from '../../shared/types';
 
 /** Quita el bloque de sugerencias del texto que llega en streaming. */
@@ -61,6 +61,7 @@ function Burbuja({ m, color, nuevo, leer }: { m: Mensaje; color?: string; nuevo:
       </div>
     );
 
+  if (m.resumenSesion) return <TarjetaSesion m={m} />;
   if (m.tipo === 'sistema') return <p className="text-center text-sm text-stone-400">{m.texto}</p>;
 
   if (m.tipo === 'tirada' && m.tirada) return <TarjetaTirada m={m} color={color} nuevo={nuevo} />;
@@ -131,5 +132,49 @@ function TarjetaTirada({ m, color, nuevo }: { m: Mensaje; color?: string; nuevo:
       {especial === 'veinte' && !(esAtaque && t.exito) && <div className="text-sm font-semibold text-amber-300">✨ ¡20 natural!</div>}
       {especial === 'uno' && <div className="text-sm font-semibold text-red-300">💀 1 natural… algo sale muy mal</div>}
     </div>
+  );
+}
+
+/** Tarjeta de fin de sesión: qué pasó, la experiencia y los momentos destacados, lista para compartir. */
+function TarjetaSesion({ m }: { m: Mensaje }) {
+  const r = m.resumenSesion!;
+  const [copiado, setCopiado] = useState(false);
+  async function compartir() {
+    try {
+      if (navigator.share) await navigator.share({ text: m.texto });
+      else {
+        await navigator.clipboard.writeText(m.texto);
+        setCopiado(true);
+      }
+    } catch {
+      // Cancelado o sin permiso: no pasa nada.
+    }
+  }
+  return (
+    <article className="mx-auto max-w-md space-y-2 rounded-2xl border border-amber-500/70 bg-gradient-to-b from-amber-950/60 to-stone-950 p-4" aria-label="Resumen de la sesión">
+      <header className="text-center">
+        <p className="text-xs tracking-widest text-amber-300/80 uppercase">Fin de la sesión {r.numero}</p>
+        <h3 className="font-serif text-xl text-amber-200">📜 {r.campana}</h3>
+      </header>
+      <p className="font-serif leading-relaxed text-stone-100">{r.historia}</p>
+      {r.xp.length > 0 && (
+        <p className="text-sm text-amber-100">
+          ⭐ {r.xp.map((x) => `${x.nombre} +${x.xp} PX`).join(' · ')}
+        </p>
+      )}
+      {r.destacados.length > 0 && (
+        <ul className="space-y-0.5 text-sm text-stone-200">
+          {r.destacados.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      )}
+      {r.frase && <blockquote className="border-l-2 border-amber-500 pl-2 text-sm text-amber-50 italic">💬 {r.frase}</blockquote>}
+      <div className="text-center">
+        <button type="button" onClick={() => void compartir()} className="rounded-lg bg-green-800 px-3 py-1.5 text-sm text-green-50 hover:bg-green-700">
+          {copiado ? '✅ Copiado: pégalo en WhatsApp' : '📲 Compartir en el grupo'}
+        </button>
+      </div>
+    </article>
   );
 }

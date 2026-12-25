@@ -3,6 +3,7 @@ import type { EstadoSala, Votacion } from '../../shared/types';
 import type { PeticionTirada } from '../../shared/schemas';
 import { CARAS } from '../../shared/schemas';
 import { conSigno } from '../../shared/personaje';
+import { PREPARABLES } from '../../shared/contenido';
 import { combinarModo, influencias, type Modo, type TipoTirada } from '../../shared/condiciones';
 import type { TiradaPendiente } from '../../shared/juego';
 import { local } from '../api';
@@ -33,7 +34,14 @@ interface Props {
   abrirVotacion?: (pregunta: string, opciones: string[]) => Promise<Respuesta>;
   votar?: (opcion: number) => Promise<Respuesta>;
   cerrarVotacion?: (cancelar?: boolean) => Promise<Respuesta>;
+  ayudar?: (id: string) => Promise<Respuesta>;
+  giro?: (texto: string) => Promise<Respuesta>;
+  preparado?: (objeto: string) => Promise<Respuesta>;
+  tomarBotin?: (indice: number, todo?: boolean) => Promise<Respuesta>;
+  saltar?: (tema?: string) => Promise<Respuesta>;
 }
+
+type Especial = 'giro' | 'preparado' | 'saltar' | null;
 
 /**
  * Lo que el jugador tiene a la mano debajo del chat, pensado primero para el celular:
@@ -53,7 +61,13 @@ export function BarraAcciones({
   abrirVotacion = ok,
   votar = ok,
   cerrarVotacion = ok,
+  ayudar = ok,
+  giro = ok,
+  preparado = ok,
+  tomarBotin = ok,
+  saltar = ok,
 }: Props) {
+  const [especial, setEspecial] = useState<Especial>(null);
   const [texto, setTexto] = useState('');
   const [ooc, setOoc] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +79,9 @@ export function BarraAcciones({
   const j = estado.juego;
   const misTiradas = j.tiradasPendientes.filter((t) => t.jugadorId === estado.yo);
   const otrasTiradas = j.tiradasPendientes.filter((t) => t.jugadorId !== estado.yo);
-  const yaActue = j.acciones.some((a) => a.jugadorId === estado.yo);
+  const yaActue = j.acciones.some((a) => a.jugadorId === estado.yo && !a.giro);
+  const miPJ = estado.personajes.find((p) => p.jugadorId === estado.yo)?.personaje;
+  const puedoAyudar = tengoPersonaje && !j.combate && !yaActue && (miPJ?.estado?.pv ?? 1) > 0;
   const fueraDelJuego = ooc || !tengoPersonaje;
 
   const jugador = (id: string) => estado.jugadores.find((x) => x.id === id);
@@ -73,7 +89,7 @@ export function BarraAcciones({
   const enMesa = estado.personajes.filter((p) => !jugador(p.jugadorId)?.ausente);
   const conectados = enMesa.filter((p) => jugador(p.jugadorId)?.conectado);
   const esperados = conectados.length ? conectados : enMesa;
-  const faltan = j.combate ? [] : esperados.filter((p) => !j.acciones.some((a) => a.jugadorId === p.jugadorId)).map((p) => jugador(p.jugadorId)?.nombre ?? '?');
+  const faltan = j.combate ? [] : esperados.filter((p) => !j.acciones.some((a) => a.jugadorId === p.jugadorId && !a.giro)).map((p) => jugador(p.jugadorId)?.nombre ?? '?');
   const turno = j.combate?.orden[j.combate.turno];
   const esperando = j.iniciada && j.dm === 'libre' && !estado.pausada && j.acciones.length > 0 && !j.tiradasPendientes.length;
 
@@ -174,13 +190,73 @@ export function BarraAcciones({
       {otrasTiradas.length > 0 && (
         <div className="space-y-0.5 text-sm text-stone-300">
           {otrasTiradas.map((t) => (
-            <p key={t.id}>
-              ⏳ Esperando a {t.nombre}: {t.etiqueta.replace('Tira ', '')}
-              {t.cd ? `, CD ${t.cd}` : ''}
-              {t.riesgo && <span className="text-amber-200"> · ⚠️ si falla: {t.riesgo}</span>}
+            <p key={t.id} className="flex flex-wrap items-center gap-x-2">
+              <span className="min-w-0 flex-1">
+                ⏳ Esperando a {t.nombre}: {t.etiqueta.replace('Tira ', '')}
+                {t.cd ? `, CD ${t.cd}` : ''}
+                {t.riesgo && <span className="text-amber-200"> · ⚠️ si falla: {t.riesgo}</span>}
+                {t.ayuda && <span className="text-green-300"> · 🤝 le ayuda {t.ayuda}</span>}
+              </span>
+              {puedoAyudar && !t.ayuda && t.tipo !== 'muerte' && !t.concentracion && (
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  onClick={() => ejecutar(() => ayudar(t.id))}
+                  title="Le das ventaja en esta tirada. Gastas tu acción de este turno."
+                  className="flex-none rounded-full border border-green-700 bg-green-950/40 px-2.5 py-0.5 text-xs text-green-100 hover:bg-green-900/50"
+                >
+                  🤝 Ayudar (usa tu acción)
+                </button>
+              )}
             </p>
           ))}
         </div>
+      )}
+
+      {/* Relojes de amenaza: todos ven cuánto falta */}
+      {j.relojes.map((r) => (
+        <div key={r.nombre} className="flex items-center gap-2 text-sm" aria-label={`${r.nombre}: ${r.actual} de ${r.total}`}>
+          <span className={`min-w-0 flex-1 truncate ${r.actual >= r.total ? 'font-semibold text-red-300' : 'text-orange-200'}`}>
+            {r.actual >= r.total ? '⏰' : '⏳'} {r.nombre}
+          </span>
+          <span className="flex flex-none gap-0.5" aria-hidden>
+            {Array.from({ length: r.total }, (_, i) => (
+              <span key={i} className={`h-2.5 w-3 rounded-sm ${i < r.actual ? 'bg-orange-500' : 'bg-stone-700'}`} />
+            ))}
+          </span>
+          <span className="flex-none text-xs text-stone-400 tabular-nums" aria-hidden>
+            {r.actual}/{r.total}
+          </span>
+        </div>
+      ))}
+
+      {/* Botín común: cada quien toma lo suyo */}
+      {j.botin.length > 0 && (
+        <section className="space-y-1 rounded-lg border border-yellow-700/70 bg-yellow-950/30 p-2 text-sm" aria-label="Botín">
+          <p className="text-yellow-100">💰 <strong>Botín</strong> · toma lo que quieras (si dos lo quieren, ¡voten!)</p>
+          <ul className="space-y-1">
+            {j.botin.map((o, i) => (
+              <li key={`${o.nombre}-${i}`} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate" title={o.descripcion}>
+                  {o.cantidad > 1 ? `${o.cantidad} × ` : ''}
+                  {o.nombre}
+                </span>
+                {tengoPersonaje && (
+                  <>
+                    <button type="button" disabled={ocupado} onClick={() => ejecutar(() => tomarBotin(i))} className="rounded bg-stone-800 px-2 py-0.5 text-xs hover:bg-stone-700">
+                      {o.cantidad > 1 ? 'Tomar 1' : 'Tomar'}
+                    </button>
+                    {o.cantidad > 1 && (
+                      <button type="button" disabled={ocupado} onClick={() => ejecutar(() => tomarBotin(i, true))} className="rounded bg-stone-800 px-2 py-0.5 text-xs hover:bg-stone-700">
+                        Todo
+                      </button>
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* Sugerencias del DM: una sola fila que se desliza */}
@@ -220,6 +296,39 @@ export function BarraAcciones({
               {nombre}
             </button>
           ))}
+          {tengoPersonaje && j.iniciada && (
+            <>
+              <BotonEspecial
+                icono="🌀"
+                nombre="Giro del destino"
+                usado={j.sesion.giros.includes(estado.yo)}
+                titulo="Una vez por sesión: agrega un detalle al mundo y el DM lo hace verdad"
+                abrir={() => {
+                  setEspecial('giro');
+                  setMas(false);
+                }}
+              />
+              <BotonEspecial
+                icono="🎒"
+                nombre="Ya lo tenía preparado"
+                usado={j.sesion.preparados.includes(estado.yo)}
+                titulo="Una vez por sesión: pagas ahora algo que compraste antes de salir"
+                abrir={() => {
+                  setEspecial('preparado');
+                  setMas(false);
+                }}
+              />
+              <BotonEspecial
+                icono="🚫"
+                nombre="Saltar esto"
+                titulo="Anónimo: si algo te incomoda, el DM cambia la escena sin saber quién fue"
+                abrir={() => {
+                  setEspecial('saltar');
+                  setMas(false);
+                }}
+              />
+            </>
+          )}
           {tengoPersonaje && (
             <button
               type="button"
@@ -234,6 +343,19 @@ export function BarraAcciones({
             </button>
           )}
         </div>
+      )}
+
+      {especial && (
+        <PanelEspecial
+          tipo={especial}
+          oro={miPJ?.oro ?? 0}
+          ocupado={ocupado}
+          cerrar={() => setEspecial(null)}
+          enviar={async (valor) => {
+            const f = especial === 'giro' ? () => giro(valor) : especial === 'preparado' ? () => preparado(valor) : () => saltar(valor || undefined);
+            if (await ejecutar(f)) setEspecial(null);
+          }}
+        />
       )}
 
       {fueraDelJuego && tengoPersonaje && (
@@ -318,7 +440,103 @@ export function modoPrevisto(estado: EstadoSala, t: TiradaPendiente, inspiracion
   const objetivo = t.objetivo ? (estado.juego.monstruos.find((m) => m.id === t.objetivo)?.condiciones ?? []) : [];
   const inf = influencias(t.tipo as TipoTirada, pj?.estado?.condiciones ?? [], objetivo, t.caracteristica);
   if (inspiracion) inf.ventaja.push('✨ inspiración');
+  if (t.ayuda) inf.ventaja.push(`🤝 ayuda de ${t.ayuda}`);
   return { ...combinarModo(t.modo as Modo, inf), fallaSola: inf.fallaSola };
+}
+
+function BotonEspecial({ icono, nombre, titulo, usado, abrir }: { icono: string; nombre: string; titulo: string; usado?: boolean; abrir: () => void }) {
+  return (
+    <button type="button" onClick={abrir} disabled={usado} title={usado ? 'Ya lo usaste en esta sesión' : titulo} className="rounded-lg bg-stone-800 px-2 py-2 text-sm hover:bg-stone-700 disabled:opacity-40">
+      <span className="block text-lg" aria-hidden>
+        {icono}
+      </span>
+      {nombre}
+      {usado && <span className="block text-xs text-stone-400">ya usado</span>}
+    </button>
+  );
+}
+
+const TEXTOS_ESPECIAL = {
+  giro: {
+    titulo: '🌀 Giro del destino',
+    ayuda: 'Una vez por sesión agregas un detalle al mundo y el DM lo hace verdad. Cambia la historia, no las reglas: no te da objetos, oro ni éxitos.',
+    ejemplo: '¡El tabernero es mi primo!',
+    boton: '🌀 Que así sea',
+  },
+  saltar: {
+    titulo: '🚫 Saltar esto',
+    ayuda: 'Es anónimo: nadie sabe quién lo pidió. El DM deja atrás la escena con naturalidad. Si quieres, di el tema para que no vuelva a salir.',
+    ejemplo: 'Tema a evitar (opcional)',
+    boton: '🚫 Saltar',
+  },
+} as const;
+
+/** El panel de una mecánica especial: giro del destino, «ya lo tenía preparado» o saltar esto. */
+function PanelEspecial({
+  tipo,
+  oro,
+  ocupado,
+  cerrar,
+  enviar,
+}: {
+  tipo: Exclude<Especial, null>;
+  oro: number;
+  ocupado: boolean;
+  cerrar: () => void;
+  enviar: (valor: string) => void;
+}) {
+  const [valor, setValor] = useState('');
+  if (tipo === 'preparado') {
+    const elegido = PREPARABLES.find((o) => o.id === valor);
+    return (
+      <section className="space-y-2 rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm" aria-label="Ya lo tenía preparado">
+        <p className="text-amber-100">
+          🎒 <strong>Ya lo tenía preparado</strong>: una vez por sesión, pagas ahora algo que compraste antes de salir (hasta 50 po). Tienes {oro} po.
+        </p>
+        <select value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Qué compraste" className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-2">
+          <option value="">Elige qué compraste…</option>
+          {PREPARABLES.map((o) => (
+            <option key={o.id} value={o.id} disabled={o.precio.po > oro}>
+              {o.nombre}
+              {o.precio.cantidad > 1 ? ` (×${o.precio.cantidad})` : ''} · {o.precio.po} po
+            </option>
+          ))}
+        </select>
+        <div className="flex items-center gap-2">
+          <Boton className="py-1" disabled={ocupado || !elegido} onClick={() => enviar(valor)}>
+            🎒 {elegido ? `Pagar ${elegido.precio.po} po` : 'Pagar'}
+          </Boton>
+          <button className="text-stone-400 underline hover:text-stone-200" onClick={cerrar}>
+            Cancelar
+          </button>
+        </div>
+      </section>
+    );
+  }
+  const t = TEXTOS_ESPECIAL[tipo];
+  return (
+    <section className={`space-y-2 rounded-lg border p-2 text-sm ${tipo === 'saltar' ? 'border-red-800 bg-red-950/30' : 'border-violet-700 bg-violet-950/30'}`} aria-label={t.titulo}>
+      <p>
+        <strong>{t.titulo}</strong>: {t.ayuda}
+      </p>
+      <input
+        value={valor}
+        onChange={(e) => setValor(e.target.value)}
+        maxLength={tipo === 'giro' ? 200 : 60}
+        placeholder={t.ejemplo}
+        aria-label={t.titulo}
+        className="h-9 w-full rounded-lg border border-stone-600 bg-stone-900 px-3"
+      />
+      <div className="flex items-center gap-2">
+        <Boton className="py-1" disabled={ocupado || (tipo === 'giro' && valor.trim().length < 3)} onClick={() => enviar(valor.trim())}>
+          {t.boton}
+        </Boton>
+        <button className="text-stone-400 underline hover:text-stone-200" onClick={cerrar}>
+          Cancelar
+        </button>
+      </div>
+    </section>
+  );
 }
 
 /** La tirada que pidió el DM: qué se arriesga, con qué ventaja o desventaja, y la opción de gastar inspiración. */

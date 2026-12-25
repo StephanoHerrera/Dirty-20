@@ -47,6 +47,8 @@ export const EstadoPersonaje = z.object({
   recursos: z.record(z.string().max(30), z.number().int().min(0).max(99)).default({}),
   /** ✨ Inspiración que da el DM por una buena idea: se gasta para tirar con ventaja. */
   inspirado: z.boolean().default(false),
+  /** Conjuro que mantiene con concentración (si le pegan, tira para no perderlo). */
+  concentracion: z.string().max(60).optional(),
 });
 export type EstadoPersonaje = z.infer<typeof EstadoPersonaje>;
 

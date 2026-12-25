@@ -137,10 +137,11 @@ describe('combate y tiradas', () => {
       ['m2', 7, 15],
     ]);
     run(c, 'aplicar_dano', { objetivo: 'm1', cantidad: 7 });
-    expect(run(c, 'siguiente_turno', {})).toContain('Breña');
-    run(c, 'siguiente_turno', {});
-    expect(run(c, 'siguiente_turno', {})).toContain('Goblin 2');
-    expect(run(c, 'siguiente_turno', {})).toMatch(/Ronda 2.*Tobías/);
+    const manual = { automatico: false };
+    expect(run(c, 'siguiente_turno', manual)).toContain('Breña');
+    run(c, 'siguiente_turno', manual);
+    expect(run(c, 'siguiente_turno', manual)).toContain('Goblin 2');
+    expect(run(c, 'siguiente_turno', manual)).toMatch(/Ronda 2.*Tobías/);
     expect(() => run(c, 'iniciar_combate', { monstruos: [{ id: 'dragon-rojo' }] })).toThrow('No existe el monstruo');
     run(c, 'terminar_combate', {});
     expect(c.estado.combate).toBeNull();
