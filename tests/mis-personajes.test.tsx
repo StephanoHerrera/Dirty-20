@@ -33,7 +33,7 @@ describe('creación rápida de personajes', () => {
 
   it('la página explica todo en palabras sencillas y empieza por la creación rápida', () => {
     const h = limpio(renderToString(<MisPersonajes />));
-    expect(h).toContain('Mis personajes');
+    // Sin personajes todavía, se entra directo a crear el primero.
     expect(h).toContain('¿Cómo te gustaría jugar?');
     expect(h).toContain('Pelear de frente');
     expect(h).toContain('No hay respuesta incorrecta');

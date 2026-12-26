@@ -47,8 +47,15 @@ src/
     llm/            proveedores de IA: OpenAI-compatible, simulado, cadena de respaldo y precios
   client/
     pages/          Acceso, Inicio, Unirse, Mesa, Mis personajes, asistente de personaje, Créditos
+    components/     Escenario, Chat, BarraAcciones, Grupo, Hoja, Paneles, Biblioteca, Anfitrión…
+    components/acciones/  paneles de Atacar, Magia, Objeto…, votación y tirada pedida
+    ui.tsx          piezas comunes: botón, campo, interruptor, aviso, tarjeta y ventana
+    ambiente.ts     del nombre del lugar, su paisaje y los colores de la mesa
+    actores.ts      héroes y enemigos con lo que se ve de cada uno (vida, turno, condiciones)
+    iconos.tsx      iconos y colores de clases, condiciones, criaturas y avisos
+    dados3d.ts      dados con volumen, dibujados en un <canvas>
+    estilos/        piezas.css (componentes), paisaje.css (escenario) y animaciones.css
     biblioteca.ts   «Mis personajes» guardados en el navegador
-    components/     Chat, BarraAcciones, VistaEscena, Grupo, Hoja, Biblioteca, Anfitrión…
     useSala.ts      conexión Socket.IO y estado de la sala
   shared/           reglas y tipos compartidos: personaje, dados, juego, contenido, esquemas
 content/            datos del juego en JSON (SRD 5.1 y contenido original)
@@ -87,7 +94,7 @@ tests/              pruebas
 
 `MotorDM` decide **cuándo** responde la IA y **cómo** se aplican sus decisiones.
 
-- **Cuándo**: cuando actuaron todos los personajes de jugadores **conectados** y no ausentes, cuando alguien pulsa «Que siga el DM», cuando se resuelven las tiradas pendientes o cuando gana una votación. En combate basta con el personaje en turno. Si alguien se desconecta, se vuelve a revisar.
+- **Cuándo**: cuando actuaron todos los personajes en pie de jugadores **conectados** y no ausentes (a un héroe inconsciente no se le espera), cuando alguien pulsa «Que siga el DM», cuando se resuelven las tiradas pendientes o cuando gana una votación. En combate basta con el personaje en turno. Si alguien se desconecta, se vuelve a revisar.
 - **Un turno a la vez** por campaña. Lo que llega mientras el DM piensa se encola y se aplica al terminar.
 - **Ciclo con herramientas**: el prompt incluye el estado (escena, personajes, monstruos, combate, imágenes), el resumen de la historia y los últimos 20 mensajes. La IA responde con texto o pide herramientas; el servidor las valida, las aplica y le devuelve el resultado, hasta 8 rondas por turno.
 - **Reglas automáticas** (`src/shared/condiciones.ts`, la misma lógica en servidor y pantalla): las condiciones dan ventaja o desventaja solas, y una ventaja y una desventaja se anulan. Las condiciones con duración se guardan en `duraciones` y vencen por rondas (fuera de combate, cada turno del DM cuenta como 10), al terminar el combate o al descansar.
@@ -122,8 +129,12 @@ Las imágenes se guardan en `data/uploads/<campaña>/` en WebP, en tamaño grand
 
 ## Cliente
 
-- **Mesa**: imagen de la escena arriba (se puede plegar), chat en medio y la barra de acciones abajo: aviso de a quién espera el DM, votación, sugerencias, y una línea con ➕, el texto, el dado y enviar.
-- **Computadora**: grupo a la izquierda y panel personal a la derecha, plegado en pestañas de carpeta. **Celular**: una sección a la vez (Mesa, Grupo, Mi hoja).
+- **Mesa** (`pages/Mesa.tsx`): el escenario con el lugar y el grupo, la historia y, abajo, la barra de acciones: aviso de a quién espera el DM, votación o tirada pedida, ideas, acciones rápidas, y una línea con los dados, el texto y enviar.
+- **Computadora** (desde 900 px de ancho): escenario y grupo a la izquierda, la historia en medio y el panel personal a la derecha, en pestañas de carpeta. **Celular y tableta**: el escenario arriba (se puede plegar) y una sección a la vez: Aventura, Hoja, Mochila, Magia y Diario (sin magia, en su lugar va Imágenes).
+- **Color del lugar**: `ambienteDe()` lee el nombre del lugar, elige uno de 16 paisajes y entrega un matiz y una intensidad. Con esas dos variables de CSS (`--h` y `--c`, en `oklch`) se tiñen barras, bordes y fondos. El combate, la noche y el atardecer tienen su propia versión.
+- **Familias de color** (`.fam-rubi`, `.fam-oro`…): cada una da color pleno, claro, de texto y de borde. Siempre significan lo mismo: rubí es daño y combate; oro, premios y la acción principal; bosque, curar y lo que sale bien; cielo, votar e informar; violeta, magia y dados; turquesa, pistas; brasa, peligro y tiempo; rosa, cuidar a la mesa.
+- **Fluidez**: las animaciones solo mueven `transform` y `opacity`, no hay ninguna corriendo si nada cambia (salvo el paisaje, en CSS) y se apagan con «reducir movimiento».
+- `npm run build` deja cada archivo también en `.br` y `.gz`. El servidor manda el más ligero que entienda el navegador y marca `/assets` (con huella en el nombre) para guardarse para siempre.
 - La página usa `100dvh` para que en el celular nada quede detrás de la barra del navegador.
 
 ## Lanzadores

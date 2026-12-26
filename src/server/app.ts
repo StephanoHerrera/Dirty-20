@@ -3,7 +3,7 @@ import cookie from '@fastify/cookie';
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { Server } from 'socket.io';
 import { z } from 'zod';
 import { Personaje, XP_POR_NIVEL, nivelPorXp, prepararPersonaje, validarPersonaje } from '../shared/personaje';
@@ -32,6 +32,8 @@ export interface OpcionesApp {
   db: DB;
   /** 'vite' en desarrollo, 'estatico' en producción, 'ninguno' en pruebas. */
   cliente: 'vite' | 'estatico' | 'ninguno';
+  /** Carpeta de la página ya construida. Por defecto, dist/client. */
+  dist?: string;
   azar?: Azar;
   logger?: boolean | { level: string };
   /** Proveedor de IA (en pruebas, uno simulado). Por defecto, según .env. */
@@ -457,6 +459,17 @@ export async function crearApp(op: OpcionesApp) {
     return { ok: true };
   });
 
+  /** Deja de mostrar la imagen: la mesa vuelve a ver el paisaje del lugar. */
+  app.delete('/api/campanas/:id/escena', async (req) => {
+    const { campanaId } = exigirJugador(req);
+    if (motor.ocupado(campanaId)) throw new ErrorHttp(409, 'Espera a que el DM termine');
+    const e = repo.leerEstado(db, campanaId);
+    e.escena.imagenId = undefined;
+    repo.guardarEstado(db, campanaId, e);
+    salas.avisarJuego(campanaId);
+    return { ok: true };
+  });
+
   /** Fondo fijo del lugar (detrás del chat). Cualquier jugador lo pone o lo quita. */
   app.post('/api/campanas/:id/imagenes/:img/fondo', async (req) => {
     const { campanaId, jugador, imagen } = exigirImagen(req);
@@ -549,14 +562,14 @@ export async function crearApp(op: OpcionesApp) {
     salas.conectar(socket, campanaId, jugadorId);
   });
 
-  await montarCliente(app, op.cliente);
+  await montarCliente(app, op.cliente, op.dist);
   app.addHook('onClose', async () => {
     io.close();
   });
   return { app, io, salas, motor };
 }
 
-async function montarCliente(app: ReturnType<typeof Fastify>, modo: OpcionesApp['cliente']) {
+async function montarCliente(app: ReturnType<typeof Fastify>, modo: OpcionesApp['cliente'], dist = resolve('dist/client')) {
   if (modo === 'ninguno') return;
   const raiz = resolve('src/client');
 
@@ -578,13 +591,21 @@ async function montarCliente(app: ReturnType<typeof Fastify>, modo: OpcionesApp[
     return;
   }
 
-  const dist = resolve('dist/client');
   if (!existsSync(resolve(dist, 'index.html'))) {
-    throw new Error('No existe dist/client. Corre "npm run build" antes de "npm start".');
+    throw new Error(`No existe ${dist}. Corre "npm run build" antes de "npm start".`);
   }
   const estatico = (await import('@fastify/static')).default;
   // wildcard: busca cada archivo al pedirlo, así una página reconstruida funciona sin reiniciar el servidor.
-  await app.register(estatico, { root: dist, wildcard: true });
+  await app.register(estatico, {
+    root: dist,
+    wildcard: true,
+    // `npm run build` deja también .br y .gz: se manda el más ligero que entienda el navegador.
+    preCompressed: true,
+    // Lo de /assets lleva una huella en el nombre: si cambia, cambia de nombre. Se puede guardar para siempre.
+    setHeaders: (respuesta: FastifyReply, ruta: string) => {
+      if (/^assets[\\/]/.test(relative(dist, ruta))) respuesta.header('cache-control', 'public, max-age=31536000, immutable');
+    },
+  });
   app.setNotFoundHandler(async (req: FastifyRequest, reply: FastifyReply) => {
     // Un archivo de la página que no existe es un 404 de verdad (no la página, que el navegador no sabría leer).
     if (req.url.startsWith('/assets/') || req.url.startsWith('/api/')) return reply.status(404).send({ error: 'No existe' });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Backpack, Brain, Check, ChevronDown, Coins, Dices, HeartPulse, ImagePlus, Languages, PartyPopper, RotateCcw, Shirt, Sparkles, Star, Swords, X, Zap } from 'lucide-react';
 import { api, subirImagen } from '../../api';
 import type { Imagen } from '../../../shared/imagenes';
 import { Miniatura } from '../../components/Biblioteca';
@@ -32,11 +33,12 @@ import {
   type Personaje,
 } from '../../../shared/personaje';
 import { CONJUROS } from '../../../shared/contenido';
-import { Boton, Campo } from '../../ui';
+import { Aviso, Boton, Campo } from '../../ui';
+import { COLOR_CAR, type Familia, type Icono } from '../../iconos';
 import { Termino } from '../../components/Termino';
 import { Hoja } from '../../components/Hoja';
 import { alAzar, equipoRecomendado, generarNombre } from '../../generadores';
-import { Casilla, Contador, TarjetaOpcion, Tarjetas, alternar, type Cambiar } from './comun';
+import { Casilla, Contador, Subtitulo, TarjetaOpcion, Tarjetas, alternar, type Cambiar } from './comun';
 
 const IDIOMAS = ['común', 'elfo', 'enano', 'gnomo', 'mediano', 'orco', 'goblin', 'gigante', 'dracónico', 'infernal', 'abisal', 'celestial', 'silvano', 'profundo'];
 export const ESTILOS = [
@@ -68,7 +70,7 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <p className="text-stone-300">
+        <p className="text-tinta-2">
           El <Termino id="trasfondo">trasfondo</Termino> es lo que hacías antes de ser aventurero.
         </p>
         <Tarjetas>
@@ -79,25 +81,25 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
               elegida={p.trasfondo === t.id}
               onClick={() => cambiar({ trasfondo: t.id, habilidades: p.habilidades.filter((h) => !t.habilidades.includes(h)), pericias: [], idiomas: p.idiomas.slice(0, idiomasAElegir({ ...p, trasfondo: t.id })) })}
             >
-              <span className="text-sm text-stone-300">{t.resumen}</span>
-              <span className="text-xs text-amber-300">{t.habilidades.map((h) => habilidadPorId.get(h)?.nombre).join(' y ')}</span>
+              <span className="text-sm text-tinta-2">{t.resumen}</span>
+              <span className="text-[0.8rem] font-extrabold text-amb-tinta">{t.habilidades.map((h) => habilidadPorId.get(h)?.nombre).join(' y ')}</span>
             </TarjetaOpcion>
           ))}
         </Tarjetas>
         {trasfondoPorId.get(p.trasfondo) && (
-          <p className="rounded-xl border border-stone-700 p-3 text-sm">
-            <strong>{trasfondoPorId.get(p.trasfondo)!.rasgo.nombre}.</strong> <span className="text-stone-300">{trasfondoPorId.get(p.trasfondo)!.rasgo.texto}</span>
+          <p className="aviso fam-oro anim-subir px-3.5 py-2.5 text-[0.95rem]">
+            <strong>{trasfondoPorId.get(p.trasfondo)!.rasgo.nombre}.</strong> {trasfondoPorId.get(p.trasfondo)!.rasgo.texto}
           </p>
         )}
       </section>
 
       {clase && (
         <section className="space-y-2">
-          <h3 className="font-serif text-xl text-amber-200">
+          <Subtitulo Icono={Star} familia="turquesa">
             <Termino id="habilidad">Habilidades</Termino>
-          </h3>
+          </Subtitulo>
           <Contador actual={elegidas.length} total={total} texto={`Elige ${clase.habilidades.elige} de tu clase${extraRaza ? ` y ${extraRaza} cualquiera por ser ${raza?.nombre.toLowerCase()}` : ''}`} />
-          <div className="grid gap-x-4 sm:grid-cols-2">
+          <div className="carta grid gap-x-3 gap-y-0.5 p-2 sm:grid-cols-2">
             {HABILIDADES.filter((h) => opciones.includes(h.id) || fijas.includes(h.id) || extraRaza > 0).map((h) => {
               const fija = fijas.includes(h.id);
               const marcada = fija || p.habilidades.includes(h.id);
@@ -109,7 +111,10 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
                   onChange={(v) => cambiar({ habilidades: alternar(p.habilidades, h.id, v), pericias: v ? p.pericias : p.pericias.filter((x) => x !== h.id) })}
                   nota={fija ? '(ya la tienes)' : undefined}
                 >
-                  {h.nombre} <span className="text-xs text-stone-400">— {h.ayuda}</span>
+                  <span className={`fam-${COLOR_CAR[h.caracteristica]} mr-1.5 inline-block rounded-md px-1 text-[0.68rem] font-extrabold uppercase`} style={{ background: 'var(--f-claro)', color: 'var(--f-tinta)' }}>
+                    {h.caracteristica}
+                  </span>
+                  <strong>{h.nombre}</strong> <span className="block text-[0.82rem] leading-snug text-tinta-3">{h.ayuda}</span>
                 </Casilla>
               );
             })}
@@ -119,11 +124,11 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
 
       {maxPericias > 0 && (
         <section className="space-y-2">
-          <h3 className="font-serif text-xl text-amber-200">
+          <Subtitulo Icono={Sparkles} familia="oro">
             <Termino id="pericia">Pericia</Termino>
-          </h3>
+          </Subtitulo>
           <Contador actual={p.pericias.length} total={maxPericias} texto="Elige habilidades en las que eres experto" />
-          <div className="grid gap-x-4 sm:grid-cols-2">
+          <div className="carta grid gap-x-3 gap-y-0.5 p-2 sm:grid-cols-2">
             {[...fijas, ...p.habilidades].map((h) => {
               const marcada = p.pericias.includes(h);
               return (
@@ -138,12 +143,16 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
 
       {p.clase === 'guerrero' && (
         <fieldset className="space-y-2">
-          <legend className="font-serif text-xl text-amber-200">Estilo de combate</legend>
+          <legend className="mb-2 w-full">
+            <Subtitulo Icono={Swords} familia="rubi">
+              Estilo de combate
+            </Subtitulo>
+          </legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {ESTILOS.map(([id, nombre, texto]) => (
-              <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm ${p.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
-                <input type="radio" name="estilo" className="mr-2 accent-amber-400" checked={p.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
-                <strong>{nombre}</strong> <span className="text-stone-300">{texto}</span>
+              <label key={id} className="carta-tocable p-3 text-[0.95rem]">
+                <input type="radio" name="estilo" className="mr-2" checked={p.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
+                <strong>{nombre}</strong> <span className="text-tinta-2">{texto}</span>
               </label>
             ))}
           </div>
@@ -152,7 +161,9 @@ export function PasoTrasfondo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }
 
       {nIdiomas > 0 && (
         <section className="space-y-2">
-          <h3 className="font-serif text-xl text-amber-200">Idiomas extra ({nIdiomas})</h3>
+          <Subtitulo Icono={Languages} familia="cielo">
+            Idiomas extra ({nIdiomas})
+          </Subtitulo>
           <datalist id="idiomas">
             {IDIOMAS.map((i) => (
               <option key={i} value={i} />
@@ -204,34 +215,61 @@ export function ListaConjuros({
 }) {
   const propios = elegidos.filter((x) => !fijos.includes(x));
   return (
-    <section className="space-y-2">
-      <h3 className="font-serif text-lg text-amber-200">{titulo}</h3>
+    <section className="space-y-2.5">
+      <Subtitulo Icono={Sparkles} familia="violeta">
+        {titulo}
+      </Subtitulo>
       <Contador actual={propios.length} total={max} texto="Elegidos" />
-      <ul className="grid gap-1 sm:grid-cols-2">
+      <ul className="grid items-start gap-2 sm:grid-cols-2">
         {conjuros.map((s) => {
           const fijo = fijos.includes(s.id);
           const marcado = fijo || elegidos.includes(s.id);
-          return (
-            <li key={s.id} className="rounded-xl border border-stone-800 bg-stone-900/60">
-              <Casilla marcada={marcado} deshabilitada={fijo || (!marcado && propios.length >= max)} onChange={(v) => alCambiar(alternar(elegidos, s.id, v))} nota={fijo ? '(siempre preparado)' : undefined}>
-                <strong>{s.nombre}</strong>{' '}
-                <span className="text-xs text-stone-400">
-                  {s.nivel ? `nivel ${s.nivel}` : 'truco'} · {s.escuela}
-                  {s.concentracion ? ' · concentración' : ''}
-                </span>
-                <details className="text-sm text-stone-300">
-                  <summary className="cursor-pointer text-xs text-amber-300/80">{primeraFrase(s.descripcion)}</summary>
-                  <p className="mt-1 text-xs text-stone-400">
-                    {s.tiempo} · {s.alcance} · {s.duracion}
-                  </p>
-                  <p className="mt-1 whitespace-pre-line">{s.descripcion}</p>
-                </details>
-              </Casilla>
-            </li>
-          );
+          return <FilaConjuro key={s.id} s={s} fijo={fijo} marcado={marcado} lleno={!marcado && propios.length >= max} marcar={(v) => alCambiar(alternar(elegidos, s.id, v))} />;
         })}
       </ul>
     </section>
+  );
+}
+
+function FilaConjuro({ s, fijo, marcado, lleno, marcar }: { s: Conjuro; fijo: boolean; marcado: boolean; lleno: boolean; marcar: (v: boolean) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const [Icono, familia]: [Icono, Familia] = s.mecanica.tipo === 'curacion' ? [HeartPulse, 'bosque'] : s.mecanica.dano ? [Zap, 'rubi'] : [Sparkles, 'violeta'];
+  return (
+    <li className={`carta fam-${familia} overflow-hidden transition-colors ${marcado ? 'border-amb! bg-amb-claro!' : ''} ${lleno ? 'opacity-55' : ''}`}>
+      <div className="flex items-stretch">
+        <label className={`flex min-w-0 flex-1 items-center gap-2.5 py-2 pl-2.5 ${fijo || lleno ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+          <input type="checkbox" className="sr-only" checked={marcado} disabled={fijo || lleno} onChange={(e) => marcar(e.target.checked)} />
+          <span className={`insignia size-9 ${marcado ? 'bg-amb! text-white!' : ''}`} aria-hidden>
+            {marcado ? <Check className="anim-brotar stroke-[4]" /> : <Icono />}
+          </span>
+          <span className="min-w-0 leading-tight">
+            <strong className="block">{s.nombre}</strong>
+            <span className="text-[0.8rem] text-tinta-3">
+              {s.nivel ? `nivel ${s.nivel}` : 'truco'} · {s.escuela.toLowerCase()}
+              {s.concentracion && (
+                <>
+                  {' '}
+                  · <Brain className="inline size-3.5! text-violeta" /> concentración
+                </>
+              )}
+              {fijo && <strong> · siempre preparado</strong>}
+            </span>
+          </span>
+        </label>
+        <button type="button" onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-label={`Qué hace ${s.nombre}`} className="flex w-11 flex-none items-center justify-center text-tinta-3 hover:bg-white/70">
+          <ChevronDown className={`transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+      {!abierto && <p className="px-3 pb-2 text-[0.85rem] leading-snug text-tinta-2">{primeraFrase(s.descripcion)}</p>}
+      {abierto && (
+        <div className="anim-aparecer space-y-1.5 border-t border-linea bg-white px-3 py-2.5 text-[0.92rem]">
+          <p className="text-[0.8rem] font-bold text-tinta-3">
+            {s.tiempo} · {s.alcance} · {s.duracion}
+          </p>
+          <p className="whitespace-pre-line text-tinta-2">{s.descripcion}</p>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -255,24 +293,27 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-serif text-xl text-amber-200">Equipo</h3>
-          <Boton variante="secundario" onClick={() => cambiar({ equipo: equipoRecomendado(p.clase, p.trasfondo), oro: trasfondoPorId.get(p.trasfondo)?.oro ?? 0 })}>
-            Restablecer paquete recomendado
+          <div className="flex-1">
+            <Subtitulo Icono={Backpack} familia="brasa">
+              Equipo
+            </Subtitulo>
+          </div>
+          <Boton variante="secundario" tam="chico" onClick={() => cambiar({ equipo: equipoRecomendado(p.clase, p.trasfondo), oro: trasfondoPorId.get(p.trasfondo)?.oro ?? 0 })}>
+            <RotateCcw /> Volver al recomendado
           </Boton>
         </div>
-        <p className="text-sm text-stone-400">Es el equipo recomendado para tu clase y trasfondo. Puedes quitar o agregar cosas.</p>
-        <ul className="divide-y divide-stone-800 rounded-xl border border-stone-700">
+        <p className="text-[0.95rem] text-tinta-2">Es el equipo recomendado para tu clase y trasfondo. Puedes quitar o agregar cosas.</p>
+        <ul className="carta divide-y divide-linea">
           {p.equipo.map((o, i) => (
-            <li key={`${o.id}-${i}`} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
-              <span className="flex-1">
+            <li key={`${o.id}-${i}`} className="flex flex-wrap items-center gap-2 py-1.5 pr-1.5 pl-3.5">
+              <span className="flex-1 font-bold">
                 {o.cantidad > 1 && <span className="tabular-nums">{o.cantidad} × </span>}
                 {o.nombre}
               </span>
               {esEquipable(o.id) && (
-                <label className="flex items-center gap-1 text-sm text-stone-300">
+                <label className="pastilla fam-cielo cursor-pointer py-1">
                   <input
                     type="checkbox"
-                    className="accent-amber-400"
                     checked={!!o.equipado}
                     onChange={(e) => {
                       const tipo = armaduraPorId.get(o.id)!.tipo;
@@ -287,21 +328,21 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
                       );
                     }}
                   />
-                  Puesto
+                  <Shirt className="size-4!" /> Puesto
                 </label>
               )}
-              <button type="button" onClick={() => actualizarEquipo(p.equipo.filter((_, j) => j !== i))} className="rounded px-2 text-stone-400 hover:bg-stone-800 hover:text-red-300" aria-label={`Quitar ${o.nombre}`}>
-                ✕
+              <button type="button" onClick={() => actualizarEquipo(p.equipo.filter((_, j) => j !== i))} className="redondo size-9 text-tinta-3 hover:bg-rubi-claro hover:text-rubi" aria-label={`Quitar ${o.nombre}`}>
+                <X />
               </button>
             </li>
           ))}
-          {p.equipo.length === 0 && <li className="px-3 py-2 text-sm text-stone-400">Sin equipo.</li>}
+          {p.equipo.length === 0 && <li className="px-3.5 py-2.5 text-tinta-3">Sin equipo.</li>}
         </ul>
         <div className="flex gap-2">
           <label htmlFor="agregar-objeto" className="sr-only">
             Agregar objeto
           </label>
-          <select id="agregar-objeto" value={agregar} onChange={(e) => setAgregar(e.target.value)} className="flex-1 rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2">
+          <select id="agregar-objeto" value={agregar} onChange={(e) => setAgregar(e.target.value)} className="campo min-w-0 flex-1">
             <option value="">Agregar objeto…</option>
             <optgroup label="Armas">
               {ARMAS.map((a) => (
@@ -337,20 +378,20 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
             Agregar
           </Boton>
         </div>
-        <p className="text-sm">
-          <Termino id="oro">Oro</Termino>: {p.oro} po
+        <p className="pastilla fam-oro px-3 py-1 text-sm">
+          <Coins className="size-4!" /> <Termino id="oro">Oro</Termino>: {p.oro} po
         </p>
       </section>
 
       {trucosFijos.length > 0 && (
-        <p className="text-sm text-stone-300">Por tu raza conoces: {trucosFijos.map((t) => conjuroPorId.get(t)?.nombre).join(', ')}.</p>
+        <p className="aviso fam-violeta px-3.5 py-2.5 text-[0.95rem] font-semibold">Por tu raza conoces: {trucosFijos.map((t) => conjuroPorId.get(t)?.nombre).join(', ')}.</p>
       )}
       {m && m.trucos > 0 && (
         <ListaConjuros
           titulo={
             <>
-              ✨ <Termino id="truco">Trucos</Termino>
-              {compartido && <span className="ml-2 text-sm text-stone-300">({m.trucos} de tu clase + 1 extra por ser alto elfo)</span>}
+              <Termino id="truco">Trucos</Termino>
+              {compartido && <span className="ml-2 font-sans text-sm font-bold text-tinta-3">({m.trucos} de tu clase + 1 extra por ser alto elfo)</span>}
             </>
           }
           conjuros={trucosClase}
@@ -387,7 +428,7 @@ export function PasoEquipo({ p, cambiar }: { p: Personaje; cambiar: Cambiar }) {
           alCambiar={(ids) => cambiar({ preparados: ids })}
         />
       )}
-      {!m && clasePorId.get(p.clase)?.conjuros && <p className="text-sm text-stone-400">Tu clase empieza a lanzar conjuros en nivel {clasePorId.get(p.clase)!.conjuros!.desdeNivel}.</p>}
+      {!m && clasePorId.get(p.clase)?.conjuros && <p className="text-sm text-tinta-3">Tu clase empieza a lanzar conjuros en nivel {clasePorId.get(p.clase)!.conjuros!.desdeNivel}.</p>}
     </div>
   );
 }
@@ -421,12 +462,12 @@ function SelectorRetrato({ campanaId, p, cambiar }: { campanaId: string; p: Pers
 
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium text-stone-300">Retrato (opcional)</h3>
+      <h3 className="text-sm font-bold text-tinta-2">Retrato (opcional)</h3>
       <div className="flex flex-wrap items-center gap-3">
-        <Retrato nombre={p.nombre || '?'} tam="lg" color="#fbbf24" imagen={p.identidad.imagen} />
+        <Retrato nombre={p.nombre || '?'} tam="lg" color="#e39a1c" clase={p.clase} imagen={p.identidad.imagen} />
         <input ref={archivo} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && subir(e.target.files[0])} />
         <Boton variante="secundario" disabled={subiendo} onClick={() => archivo.current?.click()}>
-          {subiendo ? 'Subiendo…' : '📷 Subir retrato'}
+          <ImagePlus /> {subiendo ? 'Subiendo…' : 'Subir retrato'}
         </Boton>
         {p.identidad.imagen && (
           <Boton variante="fantasma" onClick={() => cambiar({ identidad: { ...p.identidad, imagen: undefined } })}>
@@ -444,14 +485,14 @@ function SelectorRetrato({ campanaId, p, cambiar }: { campanaId: string; p: Pers
               aria-checked={p.identidad.imagen === i.id}
               title={i.nombre}
               onClick={() => cambiar({ identidad: { ...p.identidad, imagen: i.id } })}
-              className={`overflow-hidden rounded-xl border-2 ${p.identidad.imagen === i.id ? 'border-amber-400' : 'border-transparent'}`}
+              className={`overflow-hidden rounded-2xl border-[3px] ${p.identidad.imagen === i.id ? 'border-amb' : 'border-transparent'}`}
             >
               <Miniatura imagen={i} className="h-16 w-16" />
             </button>
           ))}
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="font-bold text-rubi">{error}</p>}
     </section>
   );
 }
@@ -464,8 +505,8 @@ export function PasoIdentidad({ p, cambiar, campanaId }: { p: Personaje; cambiar
         <Campo etiqueta={etiqueta} maxLength={300} value={p.identidad[k]} onChange={(e) => cambiar({ identidad: { ...p.identidad, [k]: e.target.value } })} />
       </div>
       {t && (
-        <Boton variante="secundario" aria-label={`Sugerir ${etiqueta.toLowerCase()}`} title="Sugerir" onClick={() => cambiar({ identidad: { ...p.identidad, [k]: alAzar(t.sugerencias[k]) } })}>
-          🎲
+        <Boton variante="secundario" className="min-h-12" aria-label={`Sugerir ${etiqueta.toLowerCase()}`} title="Sugerir" onClick={() => cambiar({ identidad: { ...p.identidad, [k]: alAzar(t.sugerencias[k]) } })}>
+          <Dices />
         </Boton>
       )}
     </div>
@@ -476,8 +517,8 @@ export function PasoIdentidad({ p, cambiar, campanaId }: { p: Personaje; cambiar
         <div className="flex-1">
           <Campo etiqueta="Nombre" maxLength={40} value={p.nombre} onChange={(e) => cambiar({ nombre: e.target.value })} />
         </div>
-        <Boton variante="secundario" onClick={() => cambiar({ nombre: generarNombre(p.raza) })}>
-          🎲 Generar
+        <Boton variante="secundario" className="min-h-12" aria-label="Inventar un nombre" onClick={() => cambiar({ nombre: generarNombre(p.raza) })}>
+          <Dices /> <span className="hidden sm:inline">Inventar</span>
         </Boton>
       </div>
       {campo('personalidad', 'Personalidad')}
@@ -485,13 +526,13 @@ export function PasoIdentidad({ p, cambiar, campanaId }: { p: Personaje; cambiar
       {campo('vinculo', 'Vínculo')}
       {campo('defecto', 'Defecto')}
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-stone-300">Historia corta (opcional)</span>
+        <span className="mb-1 block text-sm font-bold text-tinta-2">Historia corta (opcional)</span>
         <textarea
           rows={4}
           maxLength={1500}
           value={p.identidad.historia}
           onChange={(e) => cambiar({ identidad: { ...p.identidad, historia: e.target.value } })}
-          className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
+          className="campo"
           placeholder="¿De dónde vienes? ¿Por qué sales de aventuras?"
         />
       </label>
@@ -507,16 +548,18 @@ export function PasoResumen({ p }: { p: Personaje }) {
   return (
     <div className="space-y-4">
       {errores.length > 0 ? (
-        <div role="alert" className="rounded-xl border border-red-800 bg-red-950/50 p-3 text-red-200">
-          <p className="font-semibold">Falta corregir:</p>
+        <Aviso familia="rubi" papel="alert">
+          <p className="font-extrabold">Falta corregir:</p>
           <ul className="list-disc pl-5">
             {errores.map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ul>
-        </div>
+        </Aviso>
       ) : (
-        <p className="text-green-300">¡Todo en orden! Revisa tu hoja y cuando quieras, a la aventura.</p>
+        <Aviso familia="bosque" Icono={PartyPopper} className="font-bold">
+          ¡Todo en orden! Revisa tu hoja y cuando quieras, a la aventura.
+        </Aviso>
       )}
       <Hoja p={p} />
     </div>

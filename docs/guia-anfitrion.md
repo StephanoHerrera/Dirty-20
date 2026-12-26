@@ -16,9 +16,9 @@ El anfitrión es quien monta la mesa en su PC. Los demás jugadores solo necesit
    - instala lo necesario (tarda unos minutos, solo esa vez);
    - te pide una **contraseña** para la mesa y **quién hará de DM**;
    - te ofrece un acceso directo **«Dirty 20»** en el escritorio.
-3. Se abre el navegador en `http://localhost:3000`. Entra con tu contraseña y pulsa **⚡ Partida rápida** (aventura y personajes ya asignados) o **Nueva campaña**.
+3. Se abre el navegador en `http://localhost:3000`. Entra con tu contraseña y pulsa **Partida rápida** (aventura y personajes ya asignados) o **Nueva campaña**.
 4. Comparte el enlace con tus amigos (ver abajo). Ellos abren el enlace, escriben la contraseña, tocan **Unirme** en tu mesa y eligen un nombre y un PIN.
-5. Cuando estén todos, pulsa **⚔️ Empezar aventura**.
+5. Cuando estén todos, pulsa **Empezar la aventura**.
 
 **Para cerrar la mesa**, cierra la ventana del lanzador: el servidor y el enlace de internet se cierran con ella. Todo queda guardado; la próxima vez, doble clic otra vez y siguen donde iban.
 
@@ -72,9 +72,10 @@ Mándales algo así por chat:
 
 ## Durante la partida
 
-- **⚙️ Anfitrión**: pausar, deshacer el último turno del DM, pedirle que rehaga la narración, marcar jugadores ausentes (el DM no los espera), corregir hojas y exportar la campaña.
-- El DM espera a que actúen todos los que están conectados. Cualquiera puede tocar **▶️ Que siga el DM** para no esperar.
-- **🗳️ Votar**: cualquiera abre una votación; lo que gana se manda al DM como la acción de todo el grupo.
+- **Menú del anfitrión** (en la computadora, el botón dorado **Anfitrión**; en el celular, dentro del menú **☰**): pausar, deshacer el último turno del DM, pedirle que lo narre distinto, terminar la sesión, cambiar los acuerdos de la mesa, marcar jugadores ausentes (el DM no los espera), corregir hojas y descargar la campaña.
+- El DM espera a que actúen todos los que están conectados y con su héroe en pie. Cualquiera puede tocar **Que siga el DM** para no esperar.
+- **Más → Votar**: cualquiera abre una votación; lo que gana se manda al DM como la acción de todo el grupo.
+- **Imágenes**: cualquiera sube una y la muestra a todos o la pone de fondo. En la computadora es una pestaña de la derecha; en el celular, está en el menú **☰**. Si nadie muestra nada, se ve el paisaje del lugar.
 
 ## Configuración (`.env`)
 
@@ -93,9 +94,9 @@ El lanzador crea el archivo `.env` la primera vez; lo puedes editar con el Bloc 
 ## Respaldos
 
 - Todo vive en la carpeta **`data/`** (base de datos e imágenes). Para respaldar, copia esa carpeta con la mesa cerrada.
-- **⚙️ Anfitrión → Exportar** descarga la campaña completa (datos e imágenes) en un `.zip`.
-- Cada jugador puede exportar e importar su personaje en JSON desde **Mi hoja**.
-- **🗑️ Borrar todas las partidas** aparece al final del inicio, **solo en la PC de la mesa** (tus amigos no lo ven ni pueden usarlo). Antes de borrar, guarda un respaldo en `data/respaldos/`.
+- **Menú del anfitrión → Descargar la campaña** guarda todo (datos e imágenes) en un `.zip`.
+- Cada jugador puede exportar e importar su personaje en JSON desde **Hoja**.
+- **Borrar todas las partidas** aparece al final del inicio, **solo en la PC de la mesa** (tus amigos no lo ven ni pueden usarlo). Antes de borrar, guarda un respaldo en `data/respaldos/`.
 
 ## Docker (opcional)
 
@@ -114,6 +115,6 @@ Con Ollama en la misma PC, usa `LLM_BASE_URL=http://host.docker.internal:11434/v
 | Tus amigos no pueden entrar | Revisa que la ventana del lanzador siga abierta. Con Cloudflare, el enlace cambia cada vez. |
 | Cada quien está en una partida distinta | Tienen que tocar **Unirme** en tu mesa, no «Crear y jugar». Tú debes estar dentro para que aparezca. |
 | «Falta la contraseña del sitio» o «Contraseña incorrecta» | Es la de `APP_PASSWORD`. Tras varios intentos fallidos se bloquea unos minutos. |
-| El DM no responde | Mira el aviso arriba del campo de texto: o espera a alguien (**▶️ Que siga el DM**) o falló la IA (**🔄 Reintentar**). |
+| El DM no responde | Mira el aviso arriba del campo de texto: o espera a alguien (**Que siga el DM**) o falló la IA (**Reintentar**). |
 | Se acabó el presupuesto | Sube `MAX_USD_MES` en `.env` y reinicia la mesa. |
 | La página sale en blanco | Recárgala. Si sigue, cierra la mesa y vuelve a abrirla. |

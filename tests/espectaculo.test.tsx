@@ -18,7 +18,7 @@ describe('mesa más viva', () => {
     expect(sin).not.toContain('Tirar Sigilo');
     const con = limpio(renderToString(<Hoja p={p} tirar={() => {}} />));
     for (const t of ['Tirar Sigilo', 'Tirar iniciativa', 'Tirar salvación de Fuerza', 'Tirar ataque con', 'Tirar daño de']) expect(con).toContain(t);
-    expect(con).toContain('Toca un bono');
+    expect(con).toContain('Toca cualquier número violeta');
   });
 
   it('lee fórmulas de daño solo con dados que existen', () => {
@@ -115,8 +115,7 @@ describe('mecánicas en pantalla', async () => {
   it('sesión cero: el anfitrión elige; los demás solo ven y agregan temas', () => {
     const e = base({ iniciada: false, sesionCero: { dificultad: 'tranquila', enfoque: ['misterio'], evitar: ['Arañas'] } });
     const host = limpio(renderToString(<SesionCeroPanel estado={e} ajustar={ok} />));
-    expect(host).toContain('🌱 Tranquila');
-    expect(host).toContain('🚫 Arañas');
+    for (const t of ['Tranquila', 'Heroica', 'Letal', 'Arañas']) expect(host).toContain(t);
     expect(host).toContain('Quitar Arañas');
     expect(host).not.toContain('+ Arañas');
     const otro = limpio(renderToString(<SesionCeroPanel estado={{ ...e, yo: 'j1' }} ajustar={ok} />));
@@ -129,6 +128,8 @@ describe('mecánicas en pantalla', async () => {
 describe('la lista en pantalla', async () => {
   const { BarraAcciones } = await import('../src/client/components/BarraAcciones');
   const { Anfitrion } = await import('../src/client/components/Anfitrion');
+  const { EscenarioColumna } = await import('../src/client/components/Escenario');
+  const { ambienteDe } = await import('../src/client/ambiente');
   const ok = async () => ({ ok: true as const });
   const est = { pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false };
   const base = (juego: object): EstadoSala => ({
@@ -148,27 +149,33 @@ describe('la lista en pantalla', async () => {
   const deBeto = { id: 't1', personajeId: 'p1', jugadorId: 'j1', nombre: 'Beto PJ', tipo: 'prueba', habilidad: 'atletismo', modo: 'normal', motivo: 'x', etiqueta: 'Tira Atletismo', bono: 5, cd: 15, riesgo: 'cae' };
 
   it('🤝 se puede ayudar en la tirada de otro, y quien tira ve la ventaja', () => {
-    expect(barra(base({ tiradasPendientes: [deBeto] }))).toContain('🤝 Ayudar (usa tu acción)');
-    expect(barra(base({ tiradasPendientes: [deBeto], acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'X', texto: 'algo' }] }))).not.toContain('🤝 Ayudar');
+    expect(barra(base({ tiradasPendientes: [deBeto] }))).toContain('Ayudar (usa tu acción)');
+    expect(barra(base({ tiradasPendientes: [deBeto], acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'X', texto: 'algo' }] }))).not.toContain('Ayudar (usa');
     const ayudada = barra({ ...base({ tiradasPendientes: [{ ...deBeto, ayuda: 'Ana PJ' }] }), yo: 'j1' });
     expect(ayudada).toContain('con ventaja');
     expect(ayudada).toContain('🤝 ayuda de Ana PJ');
   });
 
-  it('💰 botín para tomar con un toque y ⏳ relojes visibles', () => {
-    const h = barra(base({ botin: [{ nombre: 'Flechas', cantidad: 20 }, { nombre: 'Llave', cantidad: 1 }], relojes: [{ nombre: 'El molino despierta', actual: 2, total: 6, solo: false }] }));
+  it('💰 botín para tomar con un toque', () => {
+    const h = barra(base({ botin: [{ nombre: 'Flechas', cantidad: 20 }, { nombre: 'Llave', cantidad: 1 }] }));
     expect(h).toContain('20 × Flechas');
     expect(h).toContain('Tomar 1');
     expect(h).toContain('Todo');
+  });
+
+  it('los relojes de amenaza se ven en el escenario, con cuánto llevan', () => {
+    const e = base({ relojes: [{ nombre: 'El molino despierta', actual: 2, total: 6, solo: false }] });
+    const h = limpio(renderToString(<EscenarioColumna estado={e} ambiente={ambienteDe(e.juego)} moverFicha={() => {}} amplio={false} ampliar={() => {}} enlace={null} tocarEnemigo={() => {}} />));
     expect(h).toContain('El molino despierta: 2 de 6');
   });
 
   it('🏁 el anfitrión tiene los acuerdos de la mesa y terminar la sesión a mitad de partida', () => {
     const h = limpio(renderToString(<Anfitrion estado={base({ sesionCero: { dificultad: 'letal', enfoque: [], evitar: ['Payasos'] } })} anfitrion={ok} ajustarSesion={ok} cerrar={() => {}} />));
     expect(h).toContain('Acuerdos de la mesa');
-    expect(h).toContain('💀 Letal');
+    expect(h).toContain('Letal');
     expect(h).toContain('Quitar Payasos');
-    expect(h).toContain('🏁 Terminar la sesión 1');
+    expect(h).toContain('Terminar la sesión 1');
+    expect(h).toContain('/api/campanas/c/exportar');
     expect(h).not.toContain('Antes de empezar');
   });
 

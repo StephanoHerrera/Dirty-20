@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import { DoorOpen, KeyRound } from 'lucide-react';
 import { api } from '../api';
-import { AvisoError, Boton, Campo, Pantalla, Tarjeta } from '../ui';
+import { Pantalla } from '../components/Portada';
+import { AvisoError, Boton, Campo, Tarjeta } from '../ui';
 
 export function Acceso({ alEntrar }: { alEntrar: () => void }) {
   const [password, setPassword] = useState('');
@@ -22,14 +24,14 @@ export function Acceso({ alEntrar }: { alEntrar: () => void }) {
   }
 
   return (
-    <Pantalla>
-      <Tarjeta titulo="Mesa privada">
+    <Pantalla lugar="El castillo">
+      <Tarjeta titulo="Mesa privada" Icono={KeyRound} familia="oro">
         <form onSubmit={enviar} className="space-y-4">
-          <p className="text-stone-300">Pide la contraseña a quien organiza la partida.</p>
-          <Campo etiqueta="Contraseña del sitio" type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
+          <p className="text-tinta-2">Pide la contraseña a quien organiza la partida.</p>
+          <Campo etiqueta="Contraseña del sitio" type="password" autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <AvisoError texto={error} />
-          <Boton type="submit" disabled={!password || enviando} className="w-full">
-            Entrar
+          <Boton type="submit" tam="grande" disabled={!password || enviando} className="w-full">
+            <DoorOpen /> Entrar
           </Boton>
         </form>
       </Tarjeta>

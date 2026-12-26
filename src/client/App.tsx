@@ -8,12 +8,16 @@ import { Mesa } from './pages/Mesa';
 const Asistente = lazy(() => import('./pages/asistente/Asistente').then((m) => ({ default: m.Asistente })));
 const MisPersonajes = lazy(() => import('./pages/MisPersonajes').then((m) => ({ default: m.MisPersonajes })));
 const Creditos = lazy(() => import('./pages/Creditos').then((m) => ({ default: m.Creditos })));
-import { Pantalla } from './ui';
+import { Pantalla } from './components/Portada';
+import { Cargando } from './ui';
 
 function useRuta() {
   const [ruta, setRuta] = useState(location.pathname);
   useEffect(() => {
-    const f = () => setRuta(location.pathname);
+    const f = () => {
+      setRuta(location.pathname);
+      window.scrollTo(0, 0);
+    };
     addEventListener('popstate', f);
     return () => removeEventListener('popstate', f);
   }, []);
@@ -30,9 +34,13 @@ export function App() {
       .catch(() => setAcceso(false));
   }, []);
 
-  const cargando = <Pantalla><p className="text-center text-stone-400">Cargando…</p></Pantalla>;
+  const cargando = (
+    <Pantalla>
+      <Cargando />
+    </Pantalla>
+  );
   if (ruta === '/creditos') return <Suspense fallback={cargando}><Creditos /></Suspense>;
-  if (acceso === null) return <Pantalla><p className="text-center text-stone-400">Cargando…</p></Pantalla>;
+  if (acceso === null) return cargando;
   if (!acceso) return <Acceso alEntrar={() => setAcceso(true)} />;
 
   const unirse = ruta.match(/^\/unirse\/([\w-]+)$/);

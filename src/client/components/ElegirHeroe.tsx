@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Check, Dices, Swords, UserRound } from 'lucide-react';
 import { clasePorId, razaPorId } from '../../shared/contenido';
 import type { Personaje } from '../../shared/personaje';
 import { api, navegar } from '../api';
-import { misPersonajes, paraLaMesa, type PersonajeGuardado } from '../biblioteca';
-import { AvisoError, Boton } from '../ui';
-import { Retrato } from './Hoja';
+import { misPersonajes, paraLaMesa } from '../biblioteca';
+import { AvisoError, Boton, Ventana } from '../ui';
+import { Retrato } from './Medalla';
 
 /**
  * «¿Con qué personaje quieres jugar?» al crear o unirte a una partida. Muestra «Mis personajes»
@@ -14,63 +15,56 @@ export function ElegirHeroe({
   valor,
   cambiar,
   otraOpcion,
+  siNo = 'eliges o creas uno en la mesa',
 }: {
   valor: string | null;
   cambiar: (id: string | null) => void;
-  /** Texto de la opción sin personaje propio: «Uno listo al azar» o «Elegir en la mesa». */
+  /** Texto de la opción sin personaje propio: «Uno listo, al azar» o «Elegir en la mesa». */
   otraOpcion: string;
+  /** Lo mismo, para completar la frase «Si no, …» cuando todavía no tienes ninguno. */
+  siNo?: string;
 }) {
   const [lista] = useState(() => misPersonajes());
   if (!lista.length)
     return (
-      <p className="rounded-xl border border-dashed border-stone-700 p-3 text-sm text-stone-300">
-        🧙 ¿Quieres jugar con un personaje propio?{' '}
-        <button type="button" className="font-semibold text-amber-300 underline" onClick={() => navegar('/personajes')}>
-          Créalo en 2 minutos
-        </button>{' '}
-        y vuelve aquí. Si no, {otraOpcion.toLowerCase()}.
-      </p>
+      <div className="aviso fam-amb flex items-center gap-3 px-3 py-2.5 text-[0.95rem]">
+        <span className="insignia" aria-hidden>
+          <UserRound />
+        </span>
+        <p className="leading-snug font-semibold">
+          ¿Quieres jugar con un personaje propio?{' '}
+          <button type="button" className="font-extrabold underline underline-offset-2" onClick={() => navegar('/personajes')}>
+            Créalo en 2 minutos
+          </button>{' '}
+          y vuelve aquí. Si no, {siNo}.
+        </p>
+      </div>
     );
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium text-stone-300">¿Con qué personaje quieres jugar?</legend>
-      <div className="grid gap-1.5" role="radiogroup">
-        {lista.map((g) => (
-          <Fila key={g.id} g={g} elegida={valor === g.id} onClick={() => cambiar(g.id)} />
-        ))}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={valor === null}
-          onClick={() => cambiar(null)}
-          className={`rounded-xl border px-3 py-2 text-left text-sm ${valor === null ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
-        >
-          🎲 {otraOpcion}
+      <legend className="mb-1.5 text-sm font-bold text-tinta-2">¿Con qué personaje quieres jugar?</legend>
+      <div className="grid gap-2" role="radiogroup">
+        {lista.map((g) => {
+          const p = g.personaje;
+          return (
+            <button key={g.id} type="button" role="radio" aria-checked={valor === g.id} onClick={() => cambiar(g.id)} className="carta-tocable flex items-center gap-3 px-3 py-2">
+              <Retrato nombre={p.nombre} clase={p.clase} color="#6d45bd" tam="sm" />
+              <span className="min-w-0 flex-1 leading-tight">
+                <strong className="block truncate">{p.nombre}</strong>
+                <span className="text-sm text-tinta-3">
+                  {razaPorId.get(p.raza)?.nombre} · {clasePorId.get(p.clase)?.nombre} {p.nivel}
+                </span>
+              </span>
+              {valor === g.id && <Check className="anim-brotar size-6! stroke-[3.5] text-amb" aria-hidden />}
+            </button>
+          );
+        })}
+        <button type="button" role="radio" aria-checked={valor === null} onClick={() => cambiar(null)} className="carta-tocable flex items-center gap-3 px-3 py-2.5 font-bold">
+          <Dices className="mx-2 size-6! text-violeta" /> <span className="flex-1">{otraOpcion}</span>
+          {valor === null && <Check className="anim-brotar size-6! stroke-[3.5] text-amb" aria-hidden />}
         </button>
       </div>
     </fieldset>
-  );
-}
-
-function Fila({ g, elegida, onClick }: { g: PersonajeGuardado; elegida: boolean; onClick: () => void }) {
-  const p = g.personaje;
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={elegida}
-      onClick={onClick}
-      className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left ${elegida ? 'border-amber-400 bg-amber-950/40' : 'border-stone-700 hover:border-stone-500'}`}
-    >
-      <Retrato nombre={p.nombre} tam="sm" />
-      <span className="min-w-0 flex-1">
-        <strong className="block truncate">{p.nombre}</strong>
-        <span className="text-xs text-amber-200">
-          {razaPorId.get(p.raza)?.nombre} · {clasePorId.get(p.clase)?.nombre} {p.nivel}
-        </span>
-      </span>
-      {elegida && <span aria-hidden>✅</span>}
-    </button>
   );
 }
 
@@ -85,25 +79,21 @@ export const heroePorDefecto = () => misPersonajes()[0]?.id ?? null;
 
 /**
  * Ventana que aparece al entrar a una mesa sin personaje, si tienes alguno guardado:
- * «¿Con cuál juegas?». También se puede cerrar y elegir uno listo o crear otro desde «Mi hoja».
+ * «¿Con cuál juegas?». También se puede cerrar y elegir uno listo o crear otro desde «Hoja».
  */
 export function ElegirEnLaMesa({ campanaId, cerrar }: { campanaId: string; cerrar: () => void }) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const [elegido, setElegido] = useState<string | null>(heroePorDefecto);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => {
-    dialogo.current?.showModal();
-  }, []);
 
-  async function jugar() {
+  async function jugar(salir: () => void) {
     const p = heroeElegido(elegido);
-    if (!p) return dialogo.current?.close();
+    if (!p) return salir();
     setOcupado(true);
     setError(null);
     try {
       await api(`/api/campanas/${campanaId}/personaje`, { personaje: p }, 'PUT');
-      dialogo.current?.close();
+      salir();
     } catch (e) {
       setError((e as Error).message);
       setOcupado(false);
@@ -111,15 +101,21 @@ export function ElegirEnLaMesa({ campanaId, cerrar }: { campanaId: string; cerra
   }
 
   return (
-    <dialog ref={dialogo} onClose={cerrar} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-stone-700 bg-stone-950 p-0 text-stone-100 backdrop:bg-black/70">
-      <div className="max-h-[85vh] space-y-4 overflow-y-auto p-5">
-        <h2 className="font-serif text-2xl text-amber-300">🧙 Elige tu personaje</h2>
+    <Ventana
+      titulo="Elige tu personaje"
+      Icono={UserRound}
+      ancho="30rem"
+      cerrar={cerrar}
+      pie={(salir) => (
+        <Boton className="w-full" disabled={ocupado} onClick={() => void jugar(salir)}>
+          {elegido && <Swords />} {elegido ? 'Jugar con este personaje' : 'Ver otras opciones'}
+        </Boton>
+      )}
+    >
+      <div className="space-y-3">
         <ElegirHeroe valor={elegido} cambiar={setElegido} otraOpcion="Elegir otro (uno listo o crear uno nuevo)" />
         <AvisoError texto={error} />
-        <Boton className="w-full" disabled={ocupado} onClick={jugar}>
-          {elegido ? '⚔️ Jugar con este personaje' : 'Ver otras opciones'}
-        </Boton>
       </div>
-    </dialog>
+    </Ventana>
   );
 }

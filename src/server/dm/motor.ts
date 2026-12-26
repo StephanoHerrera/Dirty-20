@@ -113,7 +113,10 @@ export class MotorDM {
     const esperados = personajes.filter((p) => !jugadores.find((j) => j.id === p.jugadorId)?.ausente).map((p) => p.jugadorId);
     // No se espera a quien cerró la página o se le fue el internet (si nadie está conectado, se espera a todos).
     const conectados = esperados.filter((id) => this.salas.estaConectado(campanaId, id));
-    return (conectados.length ? conectados : esperados).every((id) => e.acciones.some((a) => a.jugadorId === id && !a.giro));
+    const presentes = conectados.length ? conectados : esperados;
+    // Tampoco a un héroe inconsciente: no puede hacer nada hasta que lo ayuden (si cayeron todos, se espera a todos).
+    const enPie = presentes.filter((id) => (personajes.find((p) => p.jugadorId === id)?.personaje.estado?.pv ?? 1) > 0);
+    return (enPie.length ? enPie : presentes).every((id) => e.acciones.some((a) => a.jugadorId === id && !a.giro));
   }
 
   /** Alguien se desconectó: si ya solo faltaba esa persona, el DM sigue. */

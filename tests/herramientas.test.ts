@@ -113,6 +113,16 @@ describe('vida, condiciones e inventario', () => {
     run(c, 'descansar', { tipo: 'largo' });
     expect(c.personajes[2].personaje.estado!.espaciosUsados).toEqual([]);
   });
+  it('dormir despierta a quien quedó estable, pero no revive a los muertos', () => {
+    const c = ctx();
+    Object.assign(c.personajes[0].personaje.estado!, { pv: 0, condiciones: ['inconsciente', 'estable'] });
+    Object.assign(c.personajes[1].personaje.estado!, { pv: 0, condiciones: ['muerto'] });
+    expect(run(c, 'descansar', { tipo: 'largo' })).not.toContain('Tobi');
+    expect(pv(c, 0)).toBeGreaterThan(0);
+    expect(c.personajes[0].personaje.estado!.condiciones).toEqual([]);
+    expect(pv(c, 1)).toBe(0);
+    expect(c.personajes[1].personaje.estado!.condiciones).toEqual(['muerto']);
+  });
   it('experiencia avisa cuando se puede subir de nivel', () => {
     const c = ctx();
     expect(run(c, 'dar_experiencia', { cantidad: 300 })).toContain('Pueden subir de nivel');

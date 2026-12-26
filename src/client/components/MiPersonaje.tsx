@@ -1,29 +1,20 @@
 import { useRef, useState } from 'react';
+import { Check, Download, FolderOpen, Pencil, Save, Star, UserRound, WandSparkles } from 'lucide-react';
 import pregenerados from '../../../content/pregenerados.json';
 import { clasePorId, razaPorId } from '../../shared/contenido';
-import { Personaje, XP_POR_NIVEL } from '../../shared/personaje';
+import { Personaje, XP_POR_NIVEL, puedeSubir } from '../../shared/personaje';
 import { SubirNivel } from './SubirNivel';
 import { Termino } from './Termino';
 import { api, navegar } from '../api';
 import { AvisoError, Boton } from '../ui';
 import { Hoja, Retrato, type TirarDesdeHoja } from './Hoja';
 import { ElegirEnLaMesa } from './ElegirHeroe';
-import { guardarPersonaje, misPersonajes, paraLaMesa } from '../biblioteca';
+import { descargarPersonaje, guardarPersonaje, misPersonajes, paraLaMesa } from '../biblioteca';
 
 const PREGENERADOS = pregenerados as { id: string; resumen: string; personaje: { nombre: string; raza: string; subraza?: string; clase: string } }[];
 
-function descargar(p: Personaje) {
-  const { estado: _estado, ...limpio } = p;
-  const blob = new Blob([JSON.stringify(limpio, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${p.nombre.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'personaje'}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-/** Pestaña "Mi hoja": la hoja, o las formas de conseguir un personaje. */
-export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string; personaje?: Personaje; tirar?: TirarDesdeHoja }) {
+/** Pestaña «Hoja»: la hoja, o las formas de conseguir un personaje. */
+export function MiPersonaje({ campanaId, personaje, tirar, color }: { campanaId: string; personaje?: Personaje; tirar?: TirarDesdeHoja; color?: string }) {
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -47,46 +38,45 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
   const botonImportar = (
     <>
       <input ref={archivo} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
-      <Boton variante="secundario" onClick={() => archivo.current?.click()}>
-        📂 Importar
+      <Boton variante="secundario" tam={personaje ? 'chico' : undefined} onClick={() => archivo.current?.click()}>
+        <FolderOpen /> Importar
       </Boton>
     </>
   );
 
   if (personaje) {
     const siguiente = XP_POR_NIVEL[personaje.nivel];
-    const puedeSubir = personaje.nivel < 5 && personaje.xp >= siguiente;
     return (
-      <div className="space-y-3">
-        {personaje.nivel < 5 && (
-          <div>
-            <div className="mb-1 flex justify-between text-xs text-stone-400">
-              <Termino id="xp">Experiencia</Termino>
-              <span className="tabular-nums">
-                {personaje.xp} / {siguiente} PX
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-stone-700" role="meter" aria-valuemin={0} aria-valuemax={siguiente} aria-valuenow={personaje.xp} aria-label="Experiencia">
-              <div className="h-full bg-amber-400" style={{ width: `${Math.min(100, (personaje.xp / siguiente) * 100)}%` }} />
-            </div>
-          </div>
-        )}
-        {puedeSubir && (
-          <Boton className="anim-brillo w-full" onClick={() => setSubir(true)}>
-            ⭐ ¡Subir a nivel {personaje.nivel + 1}!
+      <div className="space-y-4">
+        {puedeSubir(personaje) && (
+          <Boton tam="grande" className="destello w-full" onClick={() => setSubir(true)}>
+            <Star className="fill-current" /> ¡Subir a nivel {personaje.nivel + 1}!
           </Boton>
         )}
         {subir && <SubirNivel campanaId={campanaId} p={personaje} cerrar={() => setSubir(false)} />}
-        {/* Acciones secundarias: pequeñas, para que la hoja sea lo principal. */}
-        <div className="flex flex-wrap gap-1.5 [&>button]:px-3 [&>button]:py-1.5 [&>button]:text-sm">
-          <Boton variante="secundario" onClick={() => navegar(`/c/${campanaId}/personaje`)}>
-            ✏️ Editar
-          </Boton>
-          <Boton variante="secundario" onClick={() => descargar(personaje)}>
-            📤 Exportar
+        <Hoja p={personaje} tirar={tirar} color={color} />
+        {personaje.nivel < 5 && (
+          <div className="carta px-3 py-2.5">
+            <div className="mb-1 flex justify-between text-sm font-bold">
+              <Termino id="xp">Experiencia</Termino>
+              <span className="text-tinta-3 tabular-nums">
+                {personaje.xp} / {siguiente} PX
+              </span>
+            </div>
+            <div className="h-3 overflow-hidden rounded-full bg-[#eee6d3]" role="meter" aria-valuemin={0} aria-valuemax={siguiente} aria-valuenow={personaje.xp} aria-label="Experiencia">
+              <div className="h-full origin-left rounded-full bg-oro transition-transform duration-700" style={{ transform: `scaleX(${Math.min(1, personaje.xp / siguiente)})` }} />
+            </div>
+          </div>
+        )}
+        <AvisoError texto={error} />
+        {/* Lo que casi no se usa, al final. */}
+        <div className="flex flex-wrap gap-2 border-t border-linea pt-4">
+          <Boton variante="secundario" tam="chico" onClick={() => navegar(`/c/${campanaId}/personaje`)}>
+            <Pencil /> Editar
           </Boton>
           <Boton
             variante="secundario"
+            tam="chico"
             disabled={guardado}
             title="Para jugar con este personaje en otra partida desde este dispositivo"
             onClick={() => {
@@ -96,28 +86,43 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
               setGuardado(true);
             }}
           >
-            {guardado ? '✅ Guardado en Mis personajes' : '🧙 Guardar en Mis personajes'}
+            {guardado ? <Check /> : <Save />} {guardado ? 'Guardado en Mis personajes' : 'Guardar en Mis personajes'}
+          </Boton>
+          <Boton variante="secundario" tam="chico" onClick={() => descargarPersonaje(personaje)}>
+            <Download /> Exportar
           </Boton>
           {botonImportar}
         </div>
-        <AvisoError texto={error} />
-        <Hoja p={personaje} tirar={tirar} />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <p className="text-stone-200">Aún no tienes personaje. Elige cómo empezar:</p>
+      <div className="fam-amb flex items-center gap-3">
+        <span className="insignia size-12 rounded-2xl text-xl" aria-hidden>
+          <UserRound />
+        </span>
+        <div>
+          <h2 className="titulo text-[1.7rem]">¿Quién vas a ser?</h2>
+          <p className="text-[0.95rem] text-tinta-2">Elige cómo empezar.</p>
+        </div>
+      </div>
       {elegir && <ElegirEnLaMesa campanaId={campanaId} cerrar={() => setElegir(false)} />}
-      <div className="flex flex-wrap gap-2">
-        {tengoGuardados && <Boton onClick={() => setElegir(true)}>🧙 De Mis personajes</Boton>}
-        <Boton onClick={() => navegar(`/c/${campanaId}/personaje`)}>Crear paso a paso</Boton>
+      <div className="grid gap-2">
+        {tengoGuardados && (
+          <Boton onClick={() => setElegir(true)}>
+            <UserRound /> Usar uno de Mis personajes
+          </Boton>
+        )}
+        <Boton variante={tengoGuardados ? 'secundario' : 'primario'} onClick={() => navegar(`/c/${campanaId}/personaje`)}>
+          <WandSparkles /> Crear paso a paso
+        </Boton>
         {botonImportar}
       </div>
       <AvisoError texto={error} />
-      <h3 className="font-serif text-lg text-amber-200">…o elige uno listo para jugar</h3>
-      <ul className="space-y-2">
+      <h3 className="titulo lanza pt-1 text-[1.35rem] text-amb-tinta">O elige uno listo para jugar</h3>
+      <ul className="space-y-2.5">
         {PREGENERADOS.map((x) => {
           const raza = razaPorId.get(x.personaje.raza);
           const sub = raza?.subrazas?.find((s) => s.id === x.personaje.subraza);
@@ -137,15 +142,15 @@ export function MiPersonaje({ campanaId, personaje, tirar }: { campanaId: string
                     setOcupado(false);
                   }
                 }}
-                className="flex w-full items-center gap-3 rounded-xl border border-stone-700 bg-stone-900 p-3 text-left hover:border-amber-400 disabled:opacity-50"
+                className="carta-tocable flex w-full items-center gap-3 p-3"
               >
-                <Retrato nombre={x.personaje.nombre} />
-                <span>
-                  <span className="block font-semibold">{x.personaje.nombre}</span>
-                  <span className="block text-sm text-amber-200">
+                <Retrato nombre={x.personaje.nombre} clase={x.personaje.clase} color={color ?? '#6d45bd'} />
+                <span className="min-w-0 leading-snug">
+                  <strong className="block">{x.personaje.nombre}</strong>
+                  <span className="block text-sm font-bold text-amb-tinta">
                     {sub?.nombre ?? raza?.nombre} · {clasePorId.get(x.personaje.clase)?.nombre}
                   </span>
-                  <span className="block text-sm text-stone-300">{x.resumen}</span>
+                  <span className="block text-sm text-tinta-2">{x.resumen}</span>
                 </span>
               </button>
             </li>

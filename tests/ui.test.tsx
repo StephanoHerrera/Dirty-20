@@ -91,18 +91,62 @@ describe('pantalla de juego', async () => {
     const conTirada = estado({
       tiradasPendientes: [{ id: 't1', personajeId: 'p0', jugadorId: 'j0', nombre: 'Breña', tipo: 'prueba', modo: 'normal', motivo: 'x', etiqueta: 'Tira Percepción', bono: 3, cd: 12 }],
     });
-    expect(barra(conTirada)).toContain('Tira Percepción (+3)');
+    expect(barra(conTirada)).toContain('Percepción');
+    expect(barra(conTirada)).toContain('9 o más'); // +3 contra CD 12
+    expect(barra(conTirada)).not.toContain('Huir'); // primero, el dado
     expect(barra(estado({ dm: 'error', error: 'error 503' }))).toContain('Reintentar');
-    expect(barra(estado({ iniciada: false }))).toContain('Empezar aventura');
+    expect(barra(estado({ iniciada: false }))).toContain('Empezar la aventura');
     const actuoAna = estado({ acciones: [{ jugadorId: 'j0', jugador: 'Ana', personaje: 'Breña', texto: 'x' }] });
     expect(barra(actuoAna)).toContain('El DM espera a: Beto, Caro');
     expect(barra(actuoAna)).toContain('Que siga el DM');
     // A quien se desconectó no se le espera.
     const sinCaro = { ...actuoAna, jugadores: actuoAna.jugadores.map((j) => (j.id === 'j2' ? { ...j, conectado: false } : j)) };
     expect(barra(sinCaro)).toContain('El DM espera a: Beto<');
-    // Dado de un clic junto al texto, y botón para votar.
-    expect(barra(estado())).toContain('Tirar un d20');
-    expect(barra(estado())).toContain('🗳️ Votar');
+    // Ni a quien tiene a su héroe inconsciente.
+    const caroCayo = { ...actuoAna, personajes: actuoAna.personajes.map((p) => (p.id === 'p2' ? { ...p, personaje: { ...p.personaje, estado: { pv: 0, pvTemp: 0, condiciones: ['inconsciente' as const], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false } } } : p)) };
+    expect(barra(caroCayo)).toContain('El DM espera a: Beto<');
+    // Siempre a la mano: las acciones rápidas, los dados y dónde escribir.
+    for (const t of ['Atacar', 'Objeto', 'Hablar', 'Buscar', 'Acampar', 'Más', 'aria-label="Dados"', '¿Qué hace Breña?']) expect(barra(estado())).toContain(t);
+  });
+
+  it('sin sentido o en pausa no se ofrecen acciones: se dice qué pasa', () => {
+    const conEstado = (e: object) => {
+      const x = estado();
+      const pj = x.personajes[0];
+      return { ...x, personajes: [{ ...pj, personaje: { ...pj.personaje, estado: { pv: 5, pvTemp: 0, condiciones: [], espaciosUsados: [], dadosGolpeUsados: 0, salvacionesMuerte: { exitos: 0, fallos: 0 }, recursos: {}, inspirado: false, ...e } } }, ...x.personajes.slice(1)] };
+    };
+    const caida = barra(conEstado({ pv: 0, condiciones: ['inconsciente'], salvacionesMuerte: { exitos: 2, fallos: 1 } }));
+    expect(caida).toContain('Tu héroe está inconsciente');
+    expect(caida).toContain('Éxitos: 2 de 3');
+    expect(caida).toContain('Fallos: 1 de 3');
+    expect(caida).not.toContain('Atacar');
+    // Fuera de combate y sin tiradas todavía, no hay nada que contar.
+    expect(barra(conEstado({ pv: 0 }))).not.toContain('Éxitos');
+    expect(barra(conEstado({ pv: 0 }))).toContain('el DM no lo espera');
+    expect(barra(conEstado({ pv: 0, condiciones: ['inconsciente', 'estable'] }))).toContain('a salvo');
+    expect(barra(conEstado({ pv: 0, condiciones: ['muerto'] }))).toContain('Tu héroe murió');
+    expect(barra(conEstado({ pv: 5 }))).toContain('Atacar');
+    const pausa = barra({ ...estado(), pausada: true });
+    expect(pausa).toContain('Partida en pausa');
+    expect(pausa).toContain('Reanudar');
+    expect(pausa).not.toContain('Atacar');
+    expect(pausa).toContain('Platica con la mesa…');
+  });
+
+  it('«Saltar esto» nunca se esconde: «Más» sigue a la mano aunque no haya acciones rápidas', async () => {
+    const { PanelMas } = await import('../src/client/components/acciones/PanelesAccion');
+    const tirada = { id: 't1', personajeId: 'p0', jugadorId: 'j0', nombre: 'Breña', tipo: 'prueba', modo: 'normal', motivo: 'x', etiqueta: 'Tira Percepción', bono: 3, cd: 12 };
+    const votacion = { id: 'v', pregunta: '¿Entramos?', opciones: ['Sí', 'No'], votos: {}, autorId: 'j1', autor: 'Beto' };
+    for (const e of [estado({ tiradasPendientes: [tirada] }), { ...estado(), votacion }, { ...estado(), pausada: true }]) {
+      expect(barra(e)).not.toContain('Atacar');
+      expect(barra(e)).toContain('aria-label="Más"');
+    }
+    expect(barra(estado())).not.toContain('aria-label="Más"'); // ya está entre las acciones rápidas
+    expect(barra(estado({ iniciada: false }))).not.toContain('aria-label="Más"');
+    const mas = (yaFuera: boolean) => renderToString(<PanelMas juego={estado().juego} yo="j0" hayVotacion={false} conPersonaje yaFuera={yaFuera} abrir={nada} />);
+    expect(mas(true)).toContain('Saltar esto');
+    expect(mas(true)).not.toContain('Hablar fuera del juego');
+    expect(mas(false)).toContain('Hablar fuera del juego');
   });
 
   it('votación abierta: opciones con votos y quién falta', () => {
@@ -141,7 +185,9 @@ describe('pantalla de juego', async () => {
 
 describe('imágenes en pantalla', async () => {
   const { Biblioteca } = await import('../src/client/components/Biblioteca');
-  const { Escena } = await import('../src/client/components/Escena');
+  const { EscenarioColumna, EscenarioFranja } = await import('../src/client/components/Escenario');
+  const { BandejaDados } = await import('../src/client/components/Dados');
+  const { ambienteDe } = await import('../src/client/ambiente');
   const { EstadoJuego } = await import('../src/shared/juego');
   type EstadoSala = import('../src/shared/types').EstadoSala;
   const imagenes = [
@@ -156,7 +202,7 @@ describe('imágenes en pantalla', async () => {
     mensajes: [],
     imagenes,
     fichas: { i1: { p0: { x: 0.5, y: 0.5 } } },
-    juego: EstadoJuego.parse({ escena: { lugar: 'El molino', objetivo: '', imagenId }, monstruos: [{ id: 'm1', monstruoId: 'goblin', nombre: 'Goblin', pv: 7, pvMax: 7, ca: 15 }] }),
+    juego: EstadoJuego.parse({ iniciada: true, escena: { lugar: 'El molino', objetivo: '', imagenId }, monstruos: [{ id: 'm1', monstruoId: 'goblin', nombre: 'Goblin', pv: 7, pvMax: 7, ca: 15 }] }),
     pausada: false,
     gasto: { campana: 0, mes: 0, tope: 3 },
     votacion: null,
@@ -165,33 +211,45 @@ describe('imágenes en pantalla', async () => {
 
   it('biblioteca: secretas marcadas y aviso mientras la IA describe', () => {
     const h = limpio(renderToString(<Biblioteca campanaId="c" imagenes={imagenes} yo="j0" esAnfitrion />));
-    expect(h).toContain('🔒 Daga');
+    expect(h).toContain('Daga');
+    expect(h.match(/ Secreta</g)).toHaveLength(1);
     expect(h).toContain('la IA la está viendo');
     expect(h).toContain('/api/imagenes/i1?mini=1');
   });
 
-  it('escena: mapa con fichas de personajes y monstruos, imagen normal o nada', () => {
-    const mapa = limpio(renderToString(<Escena estado={base('i1')} moverFicha={() => {}} />));
+  const columna = (e: EstadoSala, amplio = false) =>
+    limpio(renderToString(<EscenarioColumna estado={e} ambiente={ambienteDe(e.juego)} moverFicha={() => {}} amplio={amplio} ampliar={() => {}} enlace={null} tocarEnemigo={() => {}} />));
+
+  it('escenario: el mapa se abre con las fichas de personajes y monstruos', () => {
+    expect(columna(base('i1'))).toContain('Abrir mapa');
+    const mapa = columna(base('i1'), true);
     expect(mapa).toContain('Ficha de Breña Altamira');
     expect(mapa).toContain('Ficha de Goblin');
     expect(mapa).toContain('left:50%');
-    expect(limpio(renderToString(<Escena estado={base('i2')} moverFicha={() => {}} />))).toContain('/api/imagenes/i2');
-    const sin = limpio(renderToString(<Escena estado={base()} moverFicha={() => {}} />));
-    expect(sin).toContain('El molino');
-    expect(sin).not.toContain('<img');
+    expect(mapa).toContain('Reducir');
   });
 
-  it('vista escena: imagen grande, miniaturas para hojear, subir y dados rápidos', async () => {
-    const { VistaEscena, DadosRapidos } = await import('../src/client/components/VistaEscena');
-    const conImagen = limpio(renderToString(<VistaEscena campanaId="c" estado={base('i2')} moverFicha={() => {}} />));
-    expect(conImagen).toContain('src="/api/imagenes/i2"');
-    expect(conImagen).toContain('la ven todos');
-    expect(conImagen).toContain('Ver Mapa del molino');
-    expect(conImagen).toContain('Subir imagen');
-    const vacia = limpio(renderToString(<VistaEscena campanaId="c" estado={base()} moverFicha={() => {}} />));
-    expect(vacia).toContain('Aún no hay imagen en la escena');
-    const dados = limpio(renderToString(<DadosRapidos tirar={async () => ({ ok: true })} />));
-    for (const d of ['d4', 'd6', 'd20', 'd100']) expect(dados).toContain(`>${d}<`);
+  it('escenario: la imagen de la escena, o un paisaje dibujado si no hay', () => {
+    const conImagen = columna(base('i2'));
+    expect(conImagen).toContain('/api/imagenes/i2');
+    expect(conImagen).toContain('Ampliar');
+    const sin = columna(base());
+    expect(sin).toContain('El molino');
+    expect(sin).toContain('<svg');
+    expect(sin).not.toContain('<img');
+    expect(sin).not.toContain('Ampliar');
+  });
+
+  it('escenario en el celular: el lugar, el grupo y los enemigos en una franja', () => {
+    const e = base();
+    const h = limpio(renderToString(<EscenarioFranja estado={e} ambiente={ambienteDe(e.juego)} moverFicha={() => {}} compacta={false} plegada={false} plegar={() => {}} abrirMenu={() => {}} tocarEnemigo={() => {}} />));
+    for (const t of ['El molino', 'Breña', 'Goblin', 'Menú', 'Ocultar el escenario']) expect(h).toContain(t);
+  });
+
+  it('la bandeja tiene todos los dados, y explica que son tiros libres', () => {
+    const dados = limpio(renderToString(<BandejaDados tirar={async () => ({ ok: true })} />));
+    for (const d of ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100']) expect(dados).toContain(`Tirar un ${d}"`);
+    expect(dados).toContain('Son tiros libres');
   });
 });
 

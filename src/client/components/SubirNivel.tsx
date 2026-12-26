@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { ArrowRight, Dumbbell, Gem, GraduationCap, Heart, Music, Sparkles, Star, Swords } from 'lucide-react';
 import { CARS, HABILIDADES, NOMBRE_CAR, clasePorId, type Car } from '../../shared/contenido';
 import {
   NIVEL_ESTILO,
@@ -13,24 +14,19 @@ import {
   type Personaje,
 } from '../../shared/personaje';
 import { api } from '../api';
-import { Boton } from '../ui';
+import { AvisoError, Boton, Ventana } from '../ui';
 import { ESTILOS, ListaConjuros } from '../pages/asistente/Pasos4a7';
 import { Casilla, Contador, alternar } from '../pages/asistente/comun';
 import { Termino } from './Termino';
 
 /** Diálogo para subir un nivel: muestra lo nuevo y pide solo lo que hay que elegir. */
 export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Personaje; cerrar: () => void }) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const clase = clasePorId.get(p.clase)!;
   const n = p.nivel + 1;
   const [nuevo, setNuevo] = useState<Personaje>({ ...p, nivel: n });
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const cambiar = (c: Partial<Personaje>) => setNuevo((x) => ({ ...x, ...c }));
-
-  useEffect(() => {
-    dialogo.current?.showModal();
-  }, []);
 
   const antes = calcular(p);
   const despues = calcular(nuevo);
@@ -63,63 +59,72 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
   if (m && trucosPropios.length < maxTrucos) faltan.push('Te faltan trucos');
   if (m && nuevo.conjuros.filter((s) => !m.siempre.includes(s)).length < maxConjuros) faltan.push('Te faltan conjuros');
 
-  async function guardar() {
+  async function guardar(salir: () => void) {
     setGuardando(true);
     setError(null);
     try {
       await api(`/api/campanas/${campanaId}/personaje`, { personaje: { ...nuevo, conjuros: [...new Set([...(m?.siempre ?? []), ...nuevo.conjuros])] } }, 'PUT');
-      dialogo.current?.close();
+      salir();
     } catch (e) {
       setError((e as Error).message);
       setGuardando(false);
     }
   }
 
-  return (
-    <dialog ref={dialogo} onClose={cerrar} className="m-auto w-[min(46rem,calc(100vw-1rem))] rounded-2xl border border-amber-700 bg-stone-950 p-0 text-stone-100 backdrop:bg-black/70">
-      <div className="max-h-[90vh] space-y-5 overflow-y-auto p-5">
-        <header className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl text-amber-300">
-            ⭐ {p.nombre} sube a nivel {n}
-          </h2>
-          <Boton variante="fantasma" onClick={() => dialogo.current?.close()} aria-label="Cerrar">
-            ✕
-          </Boton>
-        </header>
+  const cambio = (Icono: typeof Heart, familia: string, titulo: React.ReactNode, de: React.ReactNode, a: React.ReactNode) => (
+    <div className={`carta fam-${familia} flex flex-col items-center gap-1 px-1.5 py-3 text-center`}>
+      <Icono className="size-6!" style={{ color: 'var(--f)' }} aria-hidden />
+      <span className="flex items-center gap-1 text-xl leading-none font-extrabold tabular-nums">
+        {de !== null && de !== a && (
+          <>
+            <span className="text-base text-tinta-3">{de}</span> <ArrowRight className="size-3.5! text-tinta-3" aria-label="pasa a" />
+          </>
+        )}
+        {a}
+      </span>
+      <span className="text-xs font-bold text-tinta-3">{titulo}</span>
+    </div>
+  );
+  const titulo = (Icono: typeof Heart, familia: string, texto: React.ReactNode) => (
+    <h3 className={`fam-${familia} flex items-center gap-2.5`} style={{ color: 'var(--f-tinta)' }}>
+      <span className="insignia" aria-hidden>
+        <Icono />
+      </span>
+      <span className="titulo lanza flex-1 text-[1.35rem]">{texto}</span>
+    </h3>
+  );
 
-        <section className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-stone-900 p-2">
-            <div className="text-xs text-stone-400">
-              <Termino id="pg">PG máximos</Termino>
-            </div>
-            <div className="text-xl font-bold">
-              {antes.pvMax} → {despues.pvMax}
-            </div>
-          </div>
-          <div className="rounded-xl bg-stone-900 p-2">
-            <div className="text-xs text-stone-400">
-              <Termino id="competencia">Competencia</Termino>
-            </div>
-            <div className="text-xl font-bold">
-              +{antes.competencia} → +{despues.competencia}
-            </div>
-          </div>
-          <div className="rounded-xl bg-stone-900 p-2">
-            <div className="text-xs text-stone-400">
-              <Termino id="espacio-conjuro">Espacios</Termino>
-            </div>
-            <div className="text-xl font-bold">{despues.magia?.espacios.filter(Boolean).join(' / ') || '—'}</div>
-          </div>
+  return (
+    <Ventana
+      titulo={`${p.nombre} sube a nivel ${n}`}
+      Icono={Star}
+      familia="oro"
+      ancho="46rem"
+      cerrar={cerrar}
+      pie={(salir) => (
+        <>
+          {faltan[0] && <span className="min-w-0 flex-1 font-bold text-brasa-tinta">{faltan[0]}</span>}
+          <Boton className={faltan[0] ? '' : 'destello w-full'} disabled={guardando || faltan.length > 0 || errores.length > 0} onClick={() => void guardar(salir)}>
+            <Star className="fill-current" /> Subir a nivel {n}
+          </Boton>
+        </>
+      )}
+    >
+      <div className="space-y-5">
+        <section className="grid grid-cols-3 gap-2">
+          {cambio(Heart, 'rubi', <Termino id="pg">Vida máxima</Termino>, antes.pvMax, despues.pvMax)}
+          {cambio(GraduationCap, 'violeta', <Termino id="competencia">Competencia</Termino>, `+${antes.competencia}`, `+${despues.competencia}`)}
+          {cambio(Gem, 'cielo', <Termino id="espacio-conjuro">Espacios</Termino>, null, despues.magia?.espacios.filter(Boolean).join(' / ') || '—')}
         </section>
 
         {(rasgos.length > 0 || conSubclase) && (
-          <section className="space-y-1">
-            <h3 className="font-serif text-lg text-amber-200">Lo nuevo</h3>
-            {conSubclase && <p className="text-sm text-amber-100">Tu camino: {clase.subclase.nombre}.</p>}
-            <ul className="space-y-1 text-sm">
+          <section className="space-y-2">
+            {titulo(Sparkles, 'oro', 'Lo nuevo')}
+            {conSubclase && <p className="font-bold text-oro-tinta">Tu camino: {clase.subclase.nombre}.</p>}
+            <ul className="space-y-2">
               {rasgos.map((r) => (
-                <li key={r.nombre}>
-                  <strong>{r.nombre}.</strong> <span className="text-stone-300">{r.texto}</span>
+                <li key={r.nombre} className="aviso fam-oro px-3 py-2 text-[0.95rem]">
+                  <strong>{r.nombre}.</strong> {r.texto}
                 </li>
               ))}
             </ul>
@@ -128,11 +133,9 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
 
         {mejoras > 0 && (
           <section className="space-y-2">
-            <h3 className="font-serif text-lg text-amber-200">
-              <Termino id="mejora-caracteristica">Mejora de característica</Termino>
-            </h3>
-            <p className="text-sm text-stone-300">Elige dos veces (puede ser la misma característica para +2).</p>
-            <div className="flex flex-wrap gap-3">
+            {titulo(Dumbbell, 'brasa', <Termino id="mejora-caracteristica">Mejora de característica</Termino>)}
+            <p className="text-sm text-tinta-2">Elige dos veces (puede ser la misma característica para +2).</p>
+            <div className="grid gap-3 sm:grid-cols-2">
               {[0, 1].map((i) => (
                 <select
                   key={i}
@@ -143,7 +146,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
                     xs[p.mejoras.length + i] = e.target.value as Car;
                     cambiar({ mejoras: xs.filter(Boolean) });
                   }}
-                  className="rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2"
+                  className="campo"
                 >
                   <option value="">+1 a…</option>
                   {CARS.map((c) => (
@@ -159,12 +162,12 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
 
         {pideEstilo && (
           <fieldset className="space-y-2">
-            <legend className="font-serif text-lg text-amber-200">Estilo de combate</legend>
+            <legend className="w-full">{titulo(Swords, 'rubi', 'Estilo de combate')}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {ESTILOS.filter(([id]) => p.clase !== 'paladin' || id !== 'tiro-con-arco').map(([id, nombre, texto]) => (
-                <label key={id} className={`cursor-pointer rounded-xl border p-2 text-sm ${nuevo.estiloCombate === id ? 'border-amber-400' : 'border-stone-700'}`}>
-                  <input type="radio" name="estilo-nivel" className="mr-2 accent-amber-400" checked={nuevo.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
-                  <strong>{nombre}</strong> <span className="text-stone-300">{texto}</span>
+                <label key={id} className="carta-tocable p-3 text-[0.95rem]">
+                  <input type="radio" name="estilo-nivel" className="mr-2" checked={nuevo.estiloCombate === id} onChange={() => cambiar({ estiloCombate: id })} />
+                  <strong>{nombre}</strong> <span className="text-tinta-2">{texto}</span>
                 </label>
               ))}
             </div>
@@ -173,7 +176,7 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
 
         {bardo3 && (
           <section className="space-y-2">
-            <h3 className="font-serif text-lg text-amber-200">Colegio del Conocimiento</h3>
+            {titulo(Music, 'rosa', 'Colegio del Conocimiento')}
             <Contador actual={extraHabilidades} total={3} texto="Habilidades nuevas" />
             <div className="grid gap-x-4 sm:grid-cols-2">
               {HABILIDADES.filter((h) => !fijas.includes(h.id) && !p.habilidades.includes(h.id)).map((h) => {
@@ -228,18 +231,8 @@ export function SubirNivel({ campanaId, p, cerrar }: { campanaId: string; p: Per
           />
         )}
 
-        {(error || (faltan.length === 0 && errores.length > 0)) && (
-          <p role="alert" className="rounded-xl border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
-            {error ?? errores.join('. ')}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <Boton disabled={guardando || faltan.length > 0 || errores.length > 0} onClick={guardar}>
-            ⭐ Subir a nivel {n}
-          </Boton>
-          {faltan[0] && <span className="text-sm text-amber-200">{faltan[0]}</span>}
-        </div>
+        <AvisoError texto={error ?? (faltan.length === 0 && errores.length ? errores.join('. ') : null)} />
       </div>
-    </dialog>
+    </Ventana>
   );
 }

@@ -1,120 +1,156 @@
+import type { CSSProperties } from 'react';
+import { Brain, Crown, Heart, Skull, Sparkles, Swords, WifiOff } from 'lucide-react';
 import { clasePorId, conjuroPorId } from '../../shared/contenido';
-import { calcular } from '../../shared/personaje';
 import type { EstadoSala } from '../../shared/types';
-import { BarraVida, Retrato } from './Hoja';
+import { actoresDe, type Actor } from '../actores';
+import { ICONO_CONDICION } from '../iconos';
+import { BarraVida, Medalla, Retrato } from './Medalla';
 import { Termino } from './Termino';
-import { EMOJI_CONDICION } from '../../shared/condiciones';
 
-export function Grupo({ estado }: { estado: EstadoSala }) {
-  const c = estado.juego.combate;
-  const actual = c?.orden[c.turno];
+/** La armadura, en un escudo: el número que hay que igualar para pegarle. */
+function EscudoCA({ valor, tam = 38 }: { valor: number; tam?: number }) {
   return (
-    <div className="space-y-4">
-      <section>
-        <h2 className="mb-2 font-serif text-lg text-amber-200">El grupo</h2>
-        <ul className="flex flex-wrap gap-2 md:flex-col md:flex-nowrap">
-          {estado.jugadores.map((j) => {
-            const fila = estado.personajes.find((x) => x.jugadorId === j.id);
-            const pj = fila?.personaje;
-            const hoja = pj ? calcular(pj) : null;
-            const enTurno = actual?.tipo === 'pj' && actual.id === fila?.id;
-            return (
-              <li
-                key={j.id}
-                className={`min-w-52 flex-1 rounded-xl px-3 py-2 md:min-w-0 md:flex-none ${enTurno ? 'bg-amber-950/60 ring-2 ring-amber-400' : 'bg-stone-900'} ${j.ausente ? 'opacity-50' : ''}`}
-              >
-                <div className="flex items-center gap-2">
-                  <Retrato nombre={pj?.nombre ?? j.nombre} color={j.color} tam="sm" imagen={pj?.identidad.imagen} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${j.conectado ? 'bg-green-400' : 'bg-stone-600'}`} title={j.conectado ? 'conectado' : 'desconectado'} />
-                      <span className="truncate font-semibold" style={{ color: j.color }} title={pj?.nombre ?? j.nombre}>
-                        {pj?.nombre ?? j.nombre}
-                      </span>
-                      {pj?.estado?.inspirado && (
-                        <span className="flex-none" title="Tiene inspiración: puede tirar con ventaja una vez" aria-label="Tiene inspiración">
-                          ✨
-                        </span>
-                      )}
-                      {pj?.estado?.concentracion && (
-                        <span className="flex-none" title={`Concentrado en ${conjuroPorId.get(pj.estado.concentracion)?.nombre ?? pj.estado.concentracion}: si le pegan, tira para no perderlo`} aria-label="Concentrado">
-                          🧠
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-xs text-stone-400" title={`${pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}${j.nombre}${j.anfitrion ? ' · anfitrión' : ''}`}>
-                      {pj ? `${clasePorId.get(pj.clase)?.nombre} ${pj.nivel} · ` : ''}
-                      {j.nombre}
-                      {j.anfitrion ? ' · anfitrión' : ''}
-                      {j.id === estado.yo ? ' (tú)' : ''}
-                      {j.ausente ? ' · ausente' : ''}
-                    </div>
-                  </div>
-                  {hoja && (
-                    <span className="rounded border border-stone-600 px-1.5 text-center text-xs" title="Clase de Armadura">
-                      <Termino id="ca">CA</Termino>
-                      <span className="block text-base font-bold">{hoja.ca}</span>
-                    </span>
-                  )}
-                </div>
-                {pj && hoja && (
-                  <div className="mt-1.5">
-                    <BarraVida pv={pj.estado?.pv ?? hoja.pvMax} max={hoja.pvMax} temp={pj.estado?.pvTemp} />
-                    {!!pj.estado?.condiciones.length && <div className="mt-1 text-xs text-red-300">{pj.estado.condiciones.map((c) => <Termino key={c} id={c}>{`${EMOJI_CONDICION[c] ?? ''} ${c}`.trim()}</Termino>).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ', ', x] : [x]), [])}</div>}
-                    {pj.estado?.pv === 0 && !pj.estado.condiciones.includes('estable') && !pj.estado.condiciones.includes('muerto') && (
-                      <div className="mt-1 text-xs text-stone-300" aria-label={`Salvaciones de muerte: ${pj.estado.salvacionesMuerte.exitos} éxitos, ${pj.estado.salvacionesMuerte.fallos} fallos`}>
-                        <Termino id="salvacion-muerte">💀 Muerte</Termino>: ✔ {'●'.repeat(pj.estado.salvacionesMuerte.exitos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.exitos)} ✘ {'●'.repeat(pj.estado.salvacionesMuerte.fallos)}{'○'.repeat(3 - pj.estado.salvacionesMuerte.fallos)}
-                      </div>
-                    )}
-                  </div>
-                )}
-                {!pj && <div className="mt-1 text-xs italic text-stone-400">Sin personaje todavía</div>}
-              </li>
-            );
-          })}
+    <span className="relative inline-flex flex-none items-center justify-center" style={{ width: tam, height: tam * 1.12 }} title={`Clase de Armadura ${valor}: lo que hay que igualar para pegarle`}>
+      <svg viewBox="0 0 50 56" className="absolute inset-0 size-full" aria-hidden>
+        <path d="M25 2 47 9v20c0 13-10 21-22 25C13 50 3 42 3 29V9z" fill="#e6eefa" stroke="#7f9cc4" strokeWidth="3" />
+        <path d="M25 2 47 9v20c0 13-10 21-22 25z" fill="#d2e0f5" />
+      </svg>
+      <span className="relative -mt-1 leading-none font-extrabold text-cielo-tinta tabular-nums" style={{ fontSize: tam * 0.42 }}>
+        <span className="sr-only">CA </span>
+        {valor}
+      </span>
+    </span>
+  );
+}
+
+export function Condicion({ id }: { id: string }) {
+  const Icono = ICONO_CONDICION[id];
+  return (
+    <span className={`pastilla ${id === 'estable' ? 'fam-bosque' : id === 'muerto' || id === 'inconsciente' ? 'fam-rubi' : 'fam-brasa'}`}>
+      {Icono && <Icono className="size-3.5!" />}
+      <Termino id={id}>{id}</Termino>
+    </span>
+  );
+}
+
+function Fila({ a, atacar }: { a: Actor; atacar?: (a: Actor) => void }) {
+  const fuera = a.pv <= 0;
+  const muriendo = a.tipo === 'pj' && fuera && !a.condiciones.includes('estable') && !a.condiciones.includes('muerto');
+  const hero = a.tipo === 'pj';
+  return (
+    <li
+      aria-current={a.enTurno ? 'step' : undefined}
+      className={`carta relative p-2.5 pr-3 transition-[border-color,box-shadow,opacity] duration-300 ${a.enTurno ? 'border-oro! shadow-[0_0_0_3px_var(--color-oro-claro)]' : hero ? '' : 'border-[#f0c3cb]! bg-[#fff8f8]!'} ${a.jugador?.ausente || (!hero && fuera) ? 'opacity-60' : ''}`}
+      style={{ ['--jugador' as string]: a.color } as CSSProperties}
+    >
+      <div className="flex items-center gap-3">
+        <Medalla a={a} tam={52} nombre={false} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <strong className={`truncate leading-tight ${hero ? 'tinta-jugador' : 'text-rubi-tinta'}`} title={a.nombre}>
+              {a.nombre}
+            </strong>
+            {a.jugador?.anfitrion && <Crown className="size-4! text-[#c98a12]" aria-label="Anfitrión" />}
+            {a.jugador && !a.jugador.conectado && <WifiOff className="size-3.5! text-tinta-3" aria-label="Desconectado" />}
+          </div>
+          <p className="truncate text-[0.8rem] leading-snug text-tinta-3">
+            {hero ? `${clasePorId.get(a.clase ?? '')?.nombre ?? ''} ${a.nivel ?? ''} · ${a.jugador?.nombre ?? '?'}${a.soyYo ? ' (tú)' : ''}${a.jugador?.ausente ? ' · ausente' : ''}` : fuera ? 'Fuera de combate' : (a.criatura ?? 'Enemigo').replace(/^./, (x) => x.toUpperCase())}
+          </p>
+          <div className="mt-1">
+            <BarraVida pv={a.pv} max={a.pvMax} temp={a.temp} />
+          </div>
+        </div>
+        <EscudoCA valor={a.ca} />
+      </div>
+      {a.iniciativa !== undefined && (
+        <span className={`absolute -top-2 -left-1.5 rounded-full border-2 border-white px-1.5 text-xs font-extrabold tabular-nums ${a.enTurno ? 'bg-oro text-oro-tinta' : 'bg-piedra text-white'}`} title="Iniciativa">
+          {a.iniciativa}
+        </span>
+      )}
+      {(a.enTurno || a.condiciones.some((c) => c !== 'muerto') || a.inspirado || a.concentracion) && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {a.enTurno && <span className="pastilla fam-oro font-extrabold">{a.soyYo ? '¡Es tu turno!' : 'Su turno'}</span>}
+          {a.inspirado && (
+            <span className="pastilla fam-oro" title="Puede tirar con ventaja una vez">
+              <Sparkles className="size-3.5!" /> Inspiración
+            </span>
+          )}
+          {a.concentracion && (
+            <span className="pastilla fam-violeta" title="Si le pegan, tira para no perder el conjuro">
+              <Brain className="size-3.5!" /> {conjuroPorId.get(a.concentracion)?.nombre ?? a.concentracion}
+            </span>
+          )}
+          {a.condiciones.map((c) => (
+            <Condicion key={c} id={c} />
+          ))}
+        </div>
+      )}
+      {muriendo && a.muerte && (
+        <div className="aviso fam-rubi mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-bold" aria-label={`Salvaciones de muerte: ${a.muerte.exitos} éxitos, ${a.muerte.fallos} fallos`}>
+          <Termino id="salvacion-muerte">Entre la vida y la muerte</Termino>
+          <span className="flex flex-none gap-2" aria-hidden>
+            <span className="flex gap-0.5">
+              {[0, 1, 2].map((i) => (
+                <Heart key={i} className={`size-4! ${i < a.muerte!.exitos ? 'fill-bosque text-bosque' : 'text-[#d9a5ae]'}`} />
+              ))}
+            </span>
+            <span className="flex gap-0.5">
+              {[0, 1, 2].map((i) => (
+                <Skull key={i} className={`size-4! ${i < a.muerte!.fallos ? 'text-rubi' : 'text-[#d9a5ae]'}`} />
+              ))}
+            </span>
+          </span>
+        </div>
+      )}
+      {atacar && !hero && !fuera && (
+        <button type="button" onClick={() => atacar(a)} className="boton boton-chico boton-secundario mt-2 w-full text-rubi-tinta">
+          <Swords className="text-rubi" /> Atacar a {a.corto}
+        </button>
+      )}
+    </li>
+  );
+}
+
+/** Quiénes están y cómo van. En combate, en el orden en que les toca. */
+export function Grupo({ estado, tocarEnemigo, sinTitulo }: { estado: EstadoSala; tocarEnemigo?: (a: Actor) => void; sinTitulo?: boolean }) {
+  const { grupo, enemigos, orden } = actoresDe(estado);
+  const c = estado.juego.combate;
+  const sinPersonaje = estado.jugadores.filter((j) => !estado.personajes.some((p) => p.jugadorId === j.id));
+  return (
+    <div className="@container space-y-4">
+      <section className="space-y-2.5">
+        {!sinTitulo && (
+          <h2 className={`titulo lanza text-[1.45rem] ${c ? 'text-rubi-tinta' : 'text-amb-tinta'}`}>
+            {c ? (
+              <span>
+                <Termino id="iniciativa">Turnos</Termino> · ronda {c.ronda}
+              </span>
+            ) : (
+              'El grupo'
+            )}
+          </h2>
+        )}
+        <ul className="grid items-start gap-2.5 @xl:grid-cols-2">
+          {(orden ?? grupo).map((a) => (
+            <Fila key={a.id} a={a} atacar={tocarEnemigo} />
+          ))}
+          {sinPersonaje.map((j) => (
+            <li key={j.id} className="carta flex items-center gap-3 p-2.5">
+              <Retrato nombre={j.nombre} color={j.color} />
+              <div className="min-w-0 flex-1">
+                <strong className="block truncate">{j.nombre}</strong>
+                <span className="text-[0.8rem] text-tinta-3">Sin personaje todavía{j.conectado ? '' : ' · desconectado'}</span>
+              </div>
+            </li>
+          ))}
         </ul>
       </section>
-
-      {c && (
-        <section>
-          <h2 className="mb-2 font-serif text-lg text-amber-200">
-            <Termino id="iniciativa">Iniciativa</Termino> · ronda {c.ronda}
-          </h2>
-          <ol className="space-y-1 text-sm">
-            {c.orden.map((x, i) => {
-              const m = x.tipo === 'monstruo' ? estado.juego.monstruos.find((y) => y.id === x.id) : undefined;
-              const fuera = m && m.pv <= 0;
-              return (
-                <li
-                  key={x.id}
-                  aria-current={i === c.turno ? 'step' : undefined}
-                  className={`flex items-center gap-2 rounded px-2 py-1 ${i === c.turno ? 'bg-amber-400 font-semibold text-stone-950' : 'bg-stone-900'} ${fuera ? 'line-through opacity-50' : ''}`}
-                >
-                  <span className="w-6 text-right tabular-nums">{x.iniciativa}</span>
-                  <span className="flex-1 truncate">
-                    {x.tipo === 'monstruo' ? '👹 ' : ''}
-                    {x.nombre}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
-
-      {estado.juego.monstruos.length > 0 && (
-        <section>
-          <h2 className="mb-2 font-serif text-lg text-amber-200">Enemigos</h2>
-          <ul className="space-y-2">
-            {estado.juego.monstruos.map((m) => (
-              <li key={m.id} className={`rounded-xl bg-stone-900 px-3 py-2 ${m.pv <= 0 ? 'opacity-50' : ''}`}>
-                <div className="flex justify-between text-sm">
-                  <span className="font-semibold text-red-200">{m.nombre}</span>
-                  <span className="text-stone-400">CA {m.ca}</span>
-                </div>
-                <BarraVida pv={m.pv} max={m.pvMax} />
-                {m.condiciones.length > 0 && <div className="text-xs text-red-300">{m.condiciones.join(', ')}</div>}
-              </li>
+      {!orden && enemigos.length > 0 && (
+        <section className="space-y-2.5">
+          <h2 className="titulo lanza text-[1.45rem] text-rubi-tinta">Enemigos</h2>
+          <ul className="grid items-start gap-2.5 @xl:grid-cols-2">
+            {enemigos.map((a) => (
+              <Fila key={a.id} a={a} atacar={tocarEnemigo} />
             ))}
           </ul>
         </section>

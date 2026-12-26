@@ -7,11 +7,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ### Agregado
 - 🧙 Mis personajes: una sección fuera de las partidas para crear y guardar personajes. Creación rápida tipo tutorial (¿cómo te gusta jugar?, ¿qué tipo de ser eres?, tu nombre) que arma lo demás sola, o paso a paso para elegir cada detalle. Se guardan en el dispositivo y se pasan a otro con Exportar/Importar.
 - Al crear una partida o unirte con una invitación eliges con qué personaje juegas; si entras a una mesa sin personaje, se te pregunta ahí.
-- En «Mi hoja», botón para guardar en Mis personajes el personaje con el que ya juegas.
+- En «Hoja», botón para guardar en Mis personajes el personaje con el que ya juegas.
+- 🏞️ Un paisaje ilustrado para cada lugar (bosque, cripta, puerto, taberna… 16 en total, con versión de noche, de atardecer y de combate) cuando nadie muestra una imagen.
+- ⚔️ Acciones rápidas siempre a la vista: Atacar, Magia, Objeto, Hablar, Buscar, Acampar y Más. Eliges a quién y con qué, y la frase se escribe sola.
+- 🎯 Antes de tirar ves qué número necesitas en el dado y qué tan probable es.
+- 🎲 Dados con volumen que ruedan y caen en la cara que tocó, y una bandeja con todos los dados.
+- 💀 Si tu héroe cae, la mesa te dice qué pasa y cuántos éxitos y fallos llevas, en vez de ofrecerte acciones que no puedes hacer.
+- ⭐ La pestaña «Hoja» avisa cuando ya puedes subir de nivel.
+- El anfitrión puede reanudar la partida desde el mismo aviso de pausa, y descargar la campaña completa en un `.zip` desde su menú.
+- «Dejar de mostrar»: quita la imagen de la escena y vuelve el paisaje.
 
 ### Cambiado
-- Interfaz más cálida y amable, con la misma estructura: paleta «taberna a la luz de las velas» (madera y dorado miel en vez de gris frío), letras Nunito y Fraunces incluidas en el proyecto, botones y tarjetas más redondos con relieve suave y respuesta al tocarlos, narración del DM como pergamino, mensajes de jugadores como globos con su color y avisos del sistema como etiquetas discretas.
-- La hoja de personaje se acomoda al espacio que tiene (ya no se aprieta en el panel lateral) y sus botones secundarios son más pequeños.
+- **Interfaz nueva de punta a punta**, clara y a color, para celular y computadora. La mesa toma los colores del lugar donde está el grupo y se pone roja en combate. Cada cosa se reconoce por su forma y su color: el pergamino es la voz del DM; los globos, los jugadores; los círculos, los héroes; los hexágonos, los enemigos; y un mismo color siempre significa lo mismo.
+- En el celular hay cinco secciones con un toque (Aventura, Hoja, Mochila, Magia y Diario) y el grupo va en la escena, con la vida de cada quien alrededor de su ficha. En la computadora se ve todo a la vez, con las pestañas tipo carpeta a la derecha.
+- Iconos en lugar de emojis en botones y avisos, y letras Texturina, Alegreya y Nunito, incluidas en el proyecto.
+- Animaciones breves (cambios de vida, turnos, dados, ventanas) que respetan la opción «reducir movimiento» del dispositivo.
+- La hoja de personaje se acomoda al espacio que tiene (ya no se aprieta en el panel lateral).
+- La página carga más rápido con datos móviles: su código llega comprimido (la cuarta parte de lo que pesaba) y lo que no cambia se queda guardado en el navegador.
+- Con la partida en pausa, lo que escribes va a la plática de la mesa y no a la historia.
+
+### Corregido
+- Con ratón, los botones para acercar, alejar y centrar el mapa no respondían.
+- Fuera de combate, el DM se quedaba esperando a quien tenía a su héroe inconsciente.
+- Un descanso largo devolvía la vida a los personajes muertos.
 
 ## [1.1.0] - 2026-12-25
 

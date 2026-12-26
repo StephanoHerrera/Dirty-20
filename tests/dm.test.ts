@@ -298,6 +298,29 @@ describe('mesa con amigos: esperas, votaciones y fondo', () => {
     expect(m.srv.proveedor.llamadas).toBe(antes + 2);
   });
 
+  it('fuera de combate, el DM no espera a un héroe inconsciente (si cayeron todos, sí)', async () => {
+    const m = await mesa();
+    await m.emitir(0, 'anfitrion', { accion: 'iniciar' });
+    await m.listo();
+    const vida = (i: number, pv: number) => {
+      const { jugadorId, personaje } = m.pj(i);
+      personaje.estado!.pv = pv;
+      repo.guardarPersonaje(m.srv.db, m.id, jugadorId, personaje);
+    };
+    vida(2, 0);
+    const antes = m.srv.proveedor.llamadas;
+    await m.emitir(0, 'accion', { texto: 'Cargo a Caro' });
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes); // falta Beto
+    await m.emitir(1, 'accion', { texto: 'Vigilo la puerta' });
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes + 1);
+    for (const i of [0, 1, 2]) vida(i, 0);
+    await m.emitir(0, 'accion', { texto: 'Sueño con el molino' });
+    await m.listo();
+    expect(m.srv.proveedor.llamadas).toBe(antes + 1);
+  });
+
   it('votación: se abre, todos votan, se cierra sola y lo que ganó va al DM como acción del grupo', async () => {
     let entrada = '';
     const m = await mesa((p) => {

@@ -176,6 +176,14 @@ describe('biblioteca de imágenes', () => {
     const deBeto = await m.subir(m.beto);
     expect((await m.beto.pedir(`/api/campanas/${m.id}/imagenes/${deBeto.id}/escena`, {})).status).toBe(200);
     expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBe(deBeto.id);
+    // Cualquiera puede dejar de mostrarla (vuelve el paisaje); la imagen sigue en la biblioteca. Alguien de fuera, no.
+    const fuera = new m.srv.Cliente();
+    await fuera.pedir('/api/acceso', { password: 'secreto' });
+    expect((await fuera.pedir(`/api/campanas/${m.id}/escena`, undefined, 'DELETE')).status).toBe(401);
+    expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBe(deBeto.id);
+    expect((await m.beto.pedir(`/api/campanas/${m.id}/escena`, undefined, 'DELETE')).status).toBe(200);
+    expect(repo.leerEstado(m.srv.db, m.id).escena.imagenId).toBeUndefined();
+    expect((await m.beto.pedir(`/api/imagenes/${deBeto.id}`)).status).toBe(200);
     expect((await m.ana.pedir(`/api/campanas/${m.id}/imagenes/${x.id}/escena`, {})).status).toBe(200);
     expect((await m.ana.pedir(`/api/campanas/${m.id}/imagenes/${x.id}`, undefined, 'DELETE')).status).toBe(200);
     expect(existsSync(rutaImagen(m.srv.dataDir, m.id, x.id))).toBe(false);

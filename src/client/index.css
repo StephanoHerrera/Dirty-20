@@ -1,139 +1,147 @@
 @import "tailwindcss";
 /* Letras incluidas en el proyecto (licencia OFL): no se descargan de internet. */
 @import "@fontsource-variable/nunito";
-@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/alegreya";
+@import "@fontsource-variable/alegreya/wght-italic.css";
+@import "./estilos/piezas.css" layer(components);
+@import "./estilos/paisaje.css";
+@import "./estilos/animaciones.css";
+
+/* Celular acostado: hay ancho de sobra y casi nada de alto. */
+@custom-variant acostado (@media (max-height: 520px) and (min-width: 600px));
+
+/* Texturina para los títulos: letra de manuscrito que se lee sin tropiezos. Un poco más chica de lo suyo, para que quepa en el celular. */
+@font-face { font-family: "Texturina Mesa"; font-weight: 100 900; font-display: swap; size-adjust: 89%; src: url("@fontsource-variable/texturina/files/texturina-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "Texturina Mesa"; font-weight: 100 900; font-display: swap; size-adjust: 89%; src: url("@fontsource-variable/texturina/files/texturina-latin-ext-opsz-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
 
 /*
- * Tema «taberna a la luz de las velas»: neutros cálidos (madera y tinta) en vez de gris frío,
- * y un dorado miel. Se redefinen las escalas stone y amber para que todo el juego cambie de golpe
- * sin tocar la estructura de cada pantalla.
+ * Colores con significado. Cada familia tiene tres tonos: el pleno (iconos y botones), el claro
+ * (fondo) y la tinta (texto sobre el claro). Un mismo tipo de cosa siempre lleva el mismo color:
+ *   rubi = daño y combate · oro = botín y premios · bosque = curar y ayudar · cielo = votar e información
+ *   violeta = magia y dados · turquesa = pistas y diario · brasa = peligro y tiempo · rosa = cuidar a la mesa
  */
 @theme {
   --font-sans: "Nunito Variable", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-titulo: "Texturina Mesa", "Alegreya Variable", Georgia, serif;
+  --font-libro: "Alegreya Variable", "Alegreya", Georgia, serif;
 
-  --color-stone-50: #fbf7f1;
-  --color-stone-100: #f4ede3;
-  --color-stone-200: #e7ddcf;
-  --color-stone-300: #d3c5b2;
-  --color-stone-400: #ad9a85;
-  --color-stone-500: #8a7662;
-  --color-stone-600: #6a5745;
-  --color-stone-700: #4e3f32;
-  --color-stone-800: #372c23;
-  --color-stone-900: #271f19;
-  --color-stone-950: #1a1410;
+  --color-tinta: #2c2536;
+  --color-tinta-2: #554d61;
+  --color-tinta-3: #716981;
+  --color-papel: #ffffff;
 
-  --color-amber-50: #fff8ec;
-  --color-amber-100: #ffeecb;
-  --color-amber-200: #fedd98;
-  --color-amber-300: #fac863;
-  --color-amber-400: #f3b03e;
-  --color-amber-500: #e39727;
-  --color-amber-600: #c3781c;
-  --color-amber-700: #9a5b19;
-  --color-amber-800: #7a471a;
-  --color-amber-900: #5e3818;
-  --color-amber-950: #361e0a;
+  --color-pergamino: #fdf1d3;
+  --color-pergamino-2: #f6e2b3;
+  --color-pergamino-tinta: #3c2a17;
 
-  --color-tinta: #1a1410;
-  --color-panel: #271f19;
-  --color-borde: #4e3f32;
-  --color-oro: #f3b03e;
+  --color-rubi: #b4233a;
+  --color-rubi-claro: #fde7ea;
+  --color-rubi-tinta: #7f1427;
+  --color-oro: #f3b431;
+  --color-oro-claro: #fff2cf;
+  --color-oro-tinta: #6b4704;
+  --color-bosque: #2a7d50;
+  --color-bosque-claro: #dff5e6;
+  --color-bosque-tinta: #15502d;
+  --color-cielo: #2669ae;
+  --color-cielo-claro: #e1effc;
+  --color-cielo-tinta: #144470;
+  --color-violeta: #6d45bd;
+  --color-violeta-claro: #efe9fc;
+  --color-violeta-tinta: #46298a;
+  --color-turquesa: #0d7a7e;
+  --color-turquesa-claro: #d9f4f1;
+  --color-turquesa-tinta: #074e52;
+  --color-brasa: #c44f12;
+  --color-brasa-claro: #ffeadb;
+  --color-brasa-tinta: #7c3107;
+  --color-rosa: #b93878;
+  --color-rosa-claro: #fde7f1;
+  --color-rosa-tinta: #7a1f4e;
+  --color-piedra: #6a6277;
+  --color-piedra-claro: #f1eef5;
+  --color-piedra-tinta: #443c52;
 
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.9rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 }
 
-html, body, #root { height: 100%; }
-/* En el celular, 100dvh es lo que de verdad se ve (sin la barra del navegador). */
-@supports (height: 100dvh) { #root { height: 100dvh; } }
-body {
-  /* Un brillo cálido arriba, como una vela, sobre la madera oscura. */
-  background:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgb(243 176 62 / 0.09), transparent 60%),
-    radial-gradient(ellipse 80% 50% at 100% 110%, rgb(154 91 25 / 0.08), transparent 60%),
-    var(--color-tinta);
-  background-attachment: fixed;
-  color: var(--color-stone-100);
-  font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-h1, h2, h3, .font-serif { font-optical-sizing: auto; letter-spacing: 0.005em; }
-/* Fraunces a tamaño de lectura se ve pesada: la narración va un poco más ligera y suave. */
-.narracion { font-weight: 360; font-variation-settings: "SOFT" 100, "WONK" 0; }
-::selection { background: rgb(243 176 62 / 0.35); color: #fff; }
-
-/* Barras de desplazamiento finas y cálidas. */
-* { scrollbar-width: thin; scrollbar-color: var(--color-stone-700) transparent; }
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: var(--color-stone-700); border-radius: 99px; }
-*::-webkit-scrollbar-track { background: transparent; }
-
-/* Los botones responden al toque: se hunden un poquito. */
-button { -webkit-tap-highlight-color: transparent; }
-@media (prefers-reduced-motion: no-preference) {
-  button:not(:disabled) { transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
-  button:not(:disabled):active { transform: scale(0.97); }
+/* El color de la mesa: sale del matiz (--h) y el croma (--c) del lugar donde está el grupo. */
+@theme inline {
+  --color-amb: var(--amb);
+  --color-amb-2: var(--amb-2);
+  --color-amb-claro: var(--amb-claro);
+  --color-amb-tinta: var(--amb-tinta);
+  --color-fondo: var(--fondo);
+  --color-linea: var(--linea);
+  --color-linea-2: var(--linea-2);
 }
 
-/* Superficies: tarjetas con relieve suave, como cuero o madera pulida. */
-.superficie {
-  background: linear-gradient(180deg, rgb(55 44 35 / 0.75), rgb(39 31 25 / 0.85));
-  border: 1px solid rgb(78 63 50 / 0.8);
-  box-shadow: 0 1px 0 rgb(255 240 220 / 0.05) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
-}
-/* La narración del DM: un pergamino oscuro con borde de tinta dorada. */
-.pergamino {
-  background: linear-gradient(180deg, rgb(58 44 30 / 0.92), rgb(43 33 24 / 0.92));
-  border: 1px solid rgb(154 91 25 / 0.45);
-  box-shadow: 0 1px 0 rgb(255 230 190 / 0.06) inset, 0 8px 24px -14px rgb(0 0 0 / 0.7);
+:root {
+  color-scheme: light;
+  --h: 262;
+  --c: 0.105;
+  --amb: oklch(0.44 var(--c) var(--h));
+  --amb-2: oklch(0.55 calc(var(--c) * 1.2) var(--h));
+  --amb-hondo: oklch(0.35 calc(var(--c) * 0.95) var(--h));
+  --amb-claro: oklch(0.935 calc(var(--c) * 0.38) var(--h));
+  --amb-tinta: oklch(0.36 calc(var(--c) * 0.95) var(--h));
+  --fondo: oklch(0.962 calc(var(--c) * 0.2) var(--h));
+  --linea: oklch(0.89 calc(var(--c) * 0.24) var(--h));
+  --linea-2: oklch(0.8 calc(var(--c) * 0.34) var(--h));
+  /* Hexágonos muy tenues, como una mesa de batalla. */
+  --hexagonos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 55 16.500v31L28 63 1 47.500v-31zM28 63v33M1 16.500V1M55 16.500V1' fill='none' stroke='%232c2536' stroke-opacity='.055' stroke-width='1.500'/%3E%3C/svg%3E");
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --suave: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
-:focus-visible { outline: 3px solid var(--color-oro); outline-offset: 2px; }
+@layer base {
+  html, body, #root { height: 100%; }
+  /* En el celular, 100dvh es lo que de verdad se ve (sin la barra del navegador). */
+  @supports (height: 100dvh) { #root { height: 100dvh; } }
 
-@keyframes rodar {
-  0% { transform: rotate(-12deg) scale(0.6); opacity: 0; }
-  60% { transform: rotate(6deg) scale(1.08); opacity: 1; }
-  100% { transform: rotate(0) scale(1); }
+  body {
+    background: var(--fondo) var(--hexagonos);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    transition: background-color 0.9s ease;
+  }
+
+  /* Una rejilla sin columnas definidas nunca se ensancha más que su caja. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* Los iconos crecen con el texto que acompañan. */
+  .lucide { width: 1.25em; height: 1.25em; stroke-width: 2.25; flex: none; }
+
+  ::selection { background: color-mix(in oklab, var(--color-oro) 45%, transparent); }
+  :focus-visible { outline: 3px solid var(--amb-2); outline-offset: 2px; border-radius: 6px; }
+
+  * { scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb { background: var(--linea-2); border-radius: 99px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+
+  button, summary, label, select, a { -webkit-tap-highlight-color: transparent; }
+  button, summary { touch-action: manipulation; }
+  /* Con 16 px o más, el iPhone no hace zoom al escribir. */
+  input, select, textarea { font-size: max(16px, 1em); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--amb); }
 }
-@keyframes brillo {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
-  50% { box-shadow: 0 0 24px 4px rgba(251, 191, 36, 0.55); }
-}
-@keyframes temblor {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(5px); }
-}
-@keyframes girar {
-  0% { transform: translateY(-40vh) rotate(-540deg) scale(0.4); opacity: 0; }
-  70% { transform: translateY(0) rotate(20deg) scale(1.1); opacity: 1; }
-  85% { transform: rotate(-8deg) scale(0.95); }
-  100% { transform: rotate(0) scale(1); }
-}
-@keyframes brillo-dado {
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
-  50% { filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.9)); }
-}
-@keyframes capitulo {
-  0% { opacity: 0; transform: translateY(12px) scale(0.97); letter-spacing: 0.02em; }
-  15%, 80% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-8px); }
-}
-@keyframes ken-burns {
-  from { transform: scale(1) translate(0, 0); }
-  to { transform: scale(1.08) translate(-1.5%, -1%); }
-}
-.anim-capitulo { animation: capitulo 3.4s ease-in-out forwards; }
-@media (prefers-reduced-motion: no-preference) {
-  .anim-girar { animation: girar 0.75s cubic-bezier(0.2, 0.8, 0.3, 1); }
-  .anim-brillo-dado { animation: brillo-dado 1.1s ease-in-out 2; }
-  .anim-ken-burns { animation: ken-burns 24s ease-in-out infinite alternate; }
-  .anim-rodar { animation: rodar 0.45s ease-out; }
-  .anim-brillo { animation: brillo 1.2s ease-in-out 2; }
-  .anim-temblor { animation: temblor 0.4s ease-in-out 1; }
+
+/* Una fila que se desliza con el dedo, sin barra. */
+@utility deslizable {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.75rem;
+  &::-webkit-scrollbar { display: none; }
+  & > * { scroll-snap-align: start; }
 }

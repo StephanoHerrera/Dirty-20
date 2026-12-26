@@ -157,7 +157,7 @@ export class Salas {
     const empatadas = cuenta.flatMap((n, i) => (n === max ? [i] : []));
     const ganadora = empatadas[this.azar(empatadas.length) - 1];
     const texto = v.opciones[ganadora];
-    this.sistema(campanaId, `🗳️ El grupo decidió: «${texto}» (${max} de ${total} ${total === 1 ? 'voto' : 'votos'})${empatadas.length > 1 ? ' · hubo empate y lo decidieron los dados 🎲' : ''}.`);
+    this.sistema(campanaId, `🗳️ El grupo decidió: «${texto}» (${max} de ${total} ${total === 1 ? 'voto' : 'votos'})${empatadas.length > 1 ? ' · hubo empate y lo decidieron los dados' : ''}.`);
     this.motor.decisionGrupo(campanaId, texto);
   }
 

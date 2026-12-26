@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft, Backpack, Check, ChevronLeft, ChevronRight, Dumbbell, Feather, GraduationCap, PawPrint, Save, ScrollText, Shield, Sparkles, Swords } from 'lucide-react';
 import { clasePorId, razaPorId, trasfondoPorId } from '../../../shared/contenido';
 import {
   Personaje,
@@ -15,7 +16,8 @@ import {
 } from '../../../shared/personaje';
 import type { TiradaCaracteristica } from '../../../shared/types';
 import { api, navegar } from '../../api';
-import { AvisoError, Boton } from '../../ui';
+import { AvisoError, Boton, Cargando, Ventana } from '../../ui';
+import type { Icono } from '../../iconos';
 import { Hoja } from '../../components/Hoja';
 import { equipoRecomendado, personajeSorpresa } from '../../generadores';
 import { guardarPersonaje, personajeGuardado } from '../../biblioteca';
@@ -23,7 +25,15 @@ import { PasoCaracteristicas, PasoClase, PasoRaza } from './Pasos1a3';
 import { PasoEquipo, PasoIdentidad, PasoResumen, PasoTrasfondo } from './Pasos4a7';
 import type { Cambiar } from './comun';
 
-const PASOS = ['Raza', 'Clase', 'Características', 'Trasfondo y habilidades', 'Equipo y conjuros', 'Identidad', 'Resumen'];
+const PASOS: { nombre: string; corto: string; Icono: Icono }[] = [
+  { nombre: 'Elige tu raza', corto: 'Raza', Icono: PawPrint },
+  { nombre: 'Elige tu clase', corto: 'Clase', Icono: Shield },
+  { nombre: 'Tus características', corto: 'Características', Icono: Dumbbell },
+  { nombre: 'Trasfondo y habilidades', corto: 'Trasfondo', Icono: GraduationCap },
+  { nombre: 'Equipo y conjuros', corto: 'Equipo', Icono: Backpack },
+  { nombre: 'Quién es', corto: 'Identidad', Icono: Feather },
+  { nombre: 'Así quedó', corto: 'Resumen', Icono: ScrollText },
+];
 
 const VACIO: TPersonaje = {
   version: 1,
@@ -129,7 +139,17 @@ export function Asistente({ campanaId, bibliotecaId = 'nuevo' }: { campanaId?: s
       .catch((e) => setError(e.message));
   }, [campanaId, bibliotecaId]);
 
-  if (!p) return <main className="p-6 text-stone-400">{error ?? 'Cargando…'}</main>;
+  if (!p)
+    return (
+      <main className="mx-auto max-w-lg p-6">
+        {error ? <AvisoError texto={error} /> : <Cargando />}
+        {error && (
+          <Boton variante="secundario" className="mt-4" onClick={() => navegar(volver)}>
+            <ArrowLeft /> Volver
+          </Boton>
+        )}
+      </main>
+    );
 
   const cambiar: Cambiar = (c) => setP((x) => (x ? { ...x, ...(typeof c === 'function' ? c(x) : c) } : x));
   const falta = pendientes(p, paso);
@@ -155,84 +175,98 @@ export function Asistente({ campanaId, bibliotecaId = 'nuevo' }: { campanaId?: s
     }
   }
 
+  const Paso = PASOS[paso];
   return (
-    <div className="mx-auto max-w-7xl px-4 py-4">
-      <header className="mb-4 flex flex-wrap items-center gap-3">
-        <button onClick={() => navegar(volver)} className="text-stone-300 hover:text-stone-100">
-          ← {campanaId ? 'Volver a la mesa' : 'Mis personajes'}
-        </button>
-        <h1 className="flex-1 font-serif text-2xl text-amber-300">{editando ? 'Editar personaje' : 'Crea tu personaje'}</h1>
-        <Boton
-          variante="secundario"
-          onClick={() => {
-            setP(personajeSorpresa());
-            setTiradas(null);
-            setAlcanzado(6);
-            setPaso(6);
-          }}
-        >
-          🎁 Sorpréndeme
-        </Boton>
+    <div className="flex min-h-full flex-col">
+      <header className="barra-mesa sticky top-0 z-30 shadow-[0_6px_18px_-10px_rgb(44_37_54/0.7)]">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:px-4">
+          <button type="button" onClick={() => navegar(volver)} className="redondo hover:bg-white/20" aria-label={campanaId ? 'Volver a la mesa' : 'Mis personajes'} title={campanaId ? 'Volver a la mesa' : 'Mis personajes'}>
+            <ArrowLeft />
+          </button>
+          <h1 className="titulo min-w-0 flex-1 truncate text-[1.6rem]">
+            {editando ? 'Editar' : 'Crea'}
+            <span className="hidden sm:inline"> {editando ? 'personaje' : 'tu personaje'}</span>
+            <span className="sm:hidden"> tu héroe</span>
+          </h1>
+          <Boton
+            tam="chico"
+            onClick={() => {
+              setP(personajeSorpresa());
+              setTiradas(null);
+              setAlcanzado(6);
+              setPaso(6);
+            }}
+          >
+            <Sparkles /> Sorpréndeme
+          </Boton>
+        </div>
+        <nav aria-label="Pasos" className="mx-auto max-w-7xl px-2 pb-2 sm:px-3">
+          <ol className="flex">
+            {PASOS.map((x, i) => (
+              <li key={x.nombre} className="flex min-w-0 flex-1 items-center">
+                <button
+                  type="button"
+                  onClick={() => ir(i)}
+                  disabled={i > alcanzado}
+                  aria-current={paso === i ? 'step' : undefined}
+                  aria-label={`Paso ${i + 1}: ${x.nombre}`}
+                  className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-0.5 py-1 text-xs font-bold transition-opacity ${i > alcanzado ? 'opacity-50' : 'hover:bg-white/15'}`}
+                >
+                  <span className={`flex size-8 items-center justify-center rounded-full transition-colors ${paso === i ? 'bg-oro text-oro-tinta' : i < alcanzado ? 'bg-white text-amb-tinta' : 'bg-white/25'}`}>
+                    {i < alcanzado && i !== paso ? <Check className="stroke-[3.5]" /> : <x.Icono />}
+                  </span>
+                  <span className={`hidden max-w-full truncate md:block ${paso === i ? 'text-[#ffd873]' : ''}`}>{x.corto}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </header>
 
-      <nav aria-label="Pasos" className="mb-4 overflow-x-auto">
-        <ol className="flex min-w-max gap-1">
-          {PASOS.map((nombre, i) => (
-            <li key={nombre}>
-              <button
-                type="button"
-                onClick={() => ir(i)}
-                disabled={i > alcanzado}
-                aria-current={paso === i ? 'step' : undefined}
-                className={`rounded-full px-3 py-1 text-sm ${
-                  paso === i ? 'bg-amber-400 font-semibold text-stone-950' : i <= alcanzado ? 'bg-stone-800 text-stone-200 hover:bg-stone-700' : 'bg-stone-900 text-stone-400'
-                }`}
-              >
-                {i + 1}. {nombre}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <main className="min-w-0 space-y-6">
-          <h2 className="font-serif text-3xl">{PASOS[paso]}</h2>
-          {paso === 0 && <PasoRaza p={p} cambiar={cambiar} />}
-          {paso === 1 && <PasoClase p={p} cambiar={cambiar} />}
-          {paso === 2 && <PasoCaracteristicas p={p} cambiar={cambiar} tiradas={tiradas} setTiradas={setTiradas} />}
-          {paso === 3 && <PasoTrasfondo p={p} cambiar={cambiar} />}
-          {paso === 4 && <PasoEquipo p={p} cambiar={cambiar} />}
-          {paso === 5 && <PasoIdentidad p={p} cambiar={cambiar} campanaId={campanaId} />}
-          {paso === 6 && <PasoResumen p={p} />}
-
-          <AvisoError texto={error} />
-          <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-stone-800 bg-stone-950/95 py-3">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pt-5 lg:grid-cols-[1fr_390px] lg:pb-5">
+        <main className="flex min-w-0 flex-col">
+          <div key={paso} className="anim-subir flex-1 space-y-5 pb-6">
+            <h2 className="titulo text-[2.1rem] text-amb-tinta">{Paso.nombre}</h2>
+            {paso === 0 && <PasoRaza p={p} cambiar={cambiar} />}
+            {paso === 1 && <PasoClase p={p} cambiar={cambiar} />}
+            {paso === 2 && <PasoCaracteristicas p={p} cambiar={cambiar} tiradas={tiradas} setTiradas={setTiradas} />}
+            {paso === 3 && <PasoTrasfondo p={p} cambiar={cambiar} />}
+            {paso === 4 && <PasoEquipo p={p} cambiar={cambiar} />}
+            {paso === 5 && <PasoIdentidad p={p} cambiar={cambiar} campanaId={campanaId} />}
+            {paso === 6 && <PasoResumen p={p} />}
+            <AvisoError texto={error} />
+          </div>
+          <div className="sticky bottom-0 z-20 -mx-4 flex items-center gap-2.5 border-t-2 border-linea bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:mx-0 lg:rounded-t-2xl lg:border-x-2">
             <Boton variante="secundario" disabled={paso === 0} onClick={() => ir(paso - 1)}>
-              ← Anterior
+              <ChevronLeft /> <span className="sr-only sm:not-sr-only">Anterior</span>
             </Boton>
+            <Boton variante="fantasma" className="flex-col gap-0.5 px-2.5 text-xs sm:flex-row sm:gap-2 sm:text-base lg:hidden" onClick={() => setVerHoja(true)}>
+              <ScrollText /> <span>Ver hoja</span>
+            </Boton>
+            <span className="min-w-0 flex-1 text-right text-[0.92rem] leading-tight font-bold text-brasa-tinta">{paso < 6 && falta[0]}</span>
             {paso < 6 ? (
               <Boton disabled={falta.length > 0} onClick={() => ir(paso + 1)}>
-                Siguiente →
+                Siguiente <ChevronRight />
               </Boton>
             ) : (
-              <Boton disabled={falta.length > 0 || guardando} onClick={terminar}>
-                {editando ? 'Guardar cambios' : campanaId ? '⚔️ Listo para la aventura' : '💾 Guardar en Mis personajes'}
+              <Boton className={falta.length ? '' : 'destello'} disabled={falta.length > 0 || guardando} onClick={terminar}>
+                {campanaId && !editando ? <Swords /> : <Save />} {editando ? 'Guardar cambios' : campanaId ? 'Listo para la aventura' : 'Guardar personaje'}
               </Boton>
             )}
-            {paso < 6 && falta.length > 0 && <span className="text-sm text-amber-200">{falta[0]}</span>}
-            <Boton variante="fantasma" className="ml-auto lg:hidden" onClick={() => setVerHoja(!verHoja)} aria-expanded={verHoja}>
-              {verHoja ? 'Ocultar hoja' : 'Ver hoja'}
-            </Boton>
           </div>
         </main>
 
-        <aside className={`${verHoja ? 'block' : 'hidden'} lg:block`} aria-label="Hoja en vivo">
-          <div className="rounded-2xl border border-stone-700 bg-stone-900/70 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+        <aside className="hidden lg:block" aria-label="Hoja en vivo">
+          <div className="carta sticky top-32 max-h-[calc(100dvh-9.5rem)] overflow-y-auto p-4">
             <Hoja p={p} compacta />
           </div>
         </aside>
       </div>
+      {verHoja && (
+        <Ventana titulo="Tu hoja" Icono={ScrollText} familia="cielo" cerrar={() => setVerHoja(false)}>
+          <Hoja p={p} compacta />
+        </Ventana>
+      )}
     </div>
   );
 }

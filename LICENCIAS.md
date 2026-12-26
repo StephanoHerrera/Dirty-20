@@ -47,4 +47,6 @@ Las imágenes que suben los jugadores y lo que escriben en el chat son de quien 
 
 Las bibliotecas de terceros (Fastify, Socket.IO, React, Tailwind, Zod, sharp y otras, ver `package.json`) se instalan con `npm` y conservan sus propias licencias, casi todas MIT o Apache-2.0. `sharp` usa libvips (LGPL-3.0), que se descarga como biblioteca dinámica al instalar y no se distribuye con este repositorio.
 
-Las letras **Nunito** y **Fraunces** (paquetes `@fontsource-variable/nunito` y `@fontsource-variable/fraunces`) tienen licencia [SIL Open Font License 1.1](https://openfontlicense.org). Se incluyen en la página que se construye, así que no se descargan de internet al jugar.
+Las letras **Texturina**, **Alegreya** y **Nunito** (paquetes `@fontsource-variable/…`) tienen licencia [SIL Open Font License 1.1](https://openfontlicense.org), y los iconos son de [Lucide](https://lucide.dev), con licencia ISC. Se incluyen en la página que se construye, así que no se descargan de internet al jugar.
+
+Los paisajes, los dados y el logotipo están dibujados en código para este proyecto (`src/client/components/Paisaje.tsx`, `src/client/dados3d.ts`) y tienen la misma licencia MIT que el resto.

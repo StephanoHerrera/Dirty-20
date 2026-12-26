@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Coins, Compass, Crown, Download, Flag, Pause, Play, RefreshCw, Undo2, UserCog, UsersRound } from 'lucide-react';
 import { CONDICIONES } from '../../shared/juego';
 import { calcular, type ObjetoInventario } from '../../shared/personaje';
 import type { EstadoSala } from '../../shared/types';
-import { Boton } from '../ui';
+import { ICONO_CONDICION } from '../iconos';
+import { Aviso, Boton, Interruptor, Ventana } from '../ui';
 import type { Respuesta } from '../useSala';
 import { SesionCeroPanel } from './Espectaculo';
+import { Plegable } from './Hoja';
 
 /** Menú del anfitrión: pausa, deshacer, rehacer, fin de sesión, acuerdos de la mesa, ausentes, corregir hojas y gasto. */
 export function Anfitrion({
@@ -19,8 +22,7 @@ export function Anfitrion({
   cerrar: () => void;
 }) {
   const [confirmarFin, setConfirmarFin] = useState(false);
-  const dialogo = useRef<HTMLDialogElement>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<{ texto: string; error?: boolean } | null>(null);
   const [pjId, setPjId] = useState(estado.personajes[0]?.id ?? '');
   const fila = estado.personajes.find((p) => p.id === pjId);
   const [pv, setPv] = useState(0);
@@ -28,9 +30,6 @@ export function Anfitrion({
   const [condiciones, setCondiciones] = useState<string[]>([]);
   const [equipo, setEquipo] = useState<ObjetoInventario[]>([]);
 
-  useEffect(() => {
-    dialogo.current?.showModal();
-  }, []);
   useEffect(() => {
     if (!fila) return;
     setPv(fila.personaje.estado?.pv ?? calcular(fila.personaje).pvMax);
@@ -41,150 +40,136 @@ export function Anfitrion({
 
   async function hacer(d: Record<string, unknown>, ok: string) {
     const r = await anfitrion(d);
-    setMensaje(r.ok ? ok : r.error);
+    setMensaje(r.ok ? { texto: ok } : { texto: r.error, error: true });
   }
 
   const ocupado = estado.juego.dm === 'pensando';
+  const pvMax = fila ? calcular(fila.personaje).pvMax : 0;
 
   return (
-    <dialog ref={dialogo} onClose={cerrar} className="m-auto w-[min(42rem,calc(100vw-2rem))] rounded-2xl border border-stone-700 bg-stone-950 p-0 text-stone-100 backdrop:bg-black/70">
-      <div className="max-h-[85vh] space-y-5 overflow-y-auto p-5">
-        <header className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl text-amber-300">Menú del anfitrión</h2>
-          <Boton variante="fantasma" onClick={() => dialogo.current?.close()} aria-label="Cerrar">
-            ✕
-          </Boton>
-        </header>
+    <Ventana titulo="Menú del anfitrión" Icono={Crown} familia="oro" ancho="44rem" cerrar={cerrar}>
+      <div className="space-y-4">
         {mensaje && (
-          <p role="status" className="rounded-xl bg-stone-800 px-3 py-2 text-sm">
-            {mensaje}
-          </p>
+          <Aviso familia={mensaje.error ? 'rubi' : 'bosque'} className="anim-subir sticky top-0 z-10 font-bold">
+            {mensaje.texto}
+          </Aviso>
         )}
 
-        <section className="space-y-2">
-          <h3 className="font-serif text-lg text-amber-200">Partida</h3>
-          <div className="flex flex-wrap gap-2">
-            <Boton variante="secundario" onClick={() => hacer({ accion: 'pausar', valor: !estado.pausada }, estado.pausada ? 'Partida reanudada' : 'Partida en pausa')}>
-              {estado.pausada ? '▶️ Reanudar' : '⏸️ Pausar'}
-            </Boton>
-            <Boton variante="secundario" disabled={ocupado} onClick={() => hacer({ accion: 'deshacer' }, 'Se deshizo el último turno del DM; las acciones quedan pendientes.')}>
-              ↩️ Deshacer último turno
-            </Boton>
-            <Boton variante="secundario" disabled={ocupado} onClick={() => hacer({ accion: 'rehacer' }, 'El DM rehace su narración.')}>
-              🔁 Pedir al DM que rehaga la narración
-            </Boton>
-          </div>
-          {estado.juego.iniciada && (
-            <div className="rounded-xl border border-stone-700 p-2">
-              {confirmarFin ? (
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1">¿Terminar la sesión {estado.juego.sesion.numero}? Sale la tarjeta para compartir y se renuevan el giro del destino y «ya lo tenía preparado».</span>
-                  <Boton
-                    disabled={ocupado}
-                    onClick={async () => {
-                      setConfirmarFin(false);
-                      await hacer({ accion: 'terminar_sesion' }, '🏁 Sesión terminada: el resumen aparece en el chat en unos segundos.');
-                    }}
-                  >
-                    🏁 Sí, terminar
-                  </Boton>
-                  <button className="text-stone-400 underline" onClick={() => setConfirmarFin(false)}>
-                    Seguir jugando
-                  </button>
-                </div>
-              ) : (
-                <Boton variante="secundario" disabled={ocupado} onClick={() => setConfirmarFin(true)}>
-                  🏁 Terminar la sesión {estado.juego.sesion.numero}
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Boton variante={estado.pausada ? 'primario' : 'secundario'} onClick={() => hacer({ accion: 'pausar', valor: !estado.pausada }, estado.pausada ? 'Partida reanudada' : 'Partida en pausa')}>
+            {estado.pausada ? <Play /> : <Pause />} {estado.pausada ? 'Reanudar' : 'Pausar'}
+          </Boton>
+          <Boton variante="secundario" disabled={ocupado} onClick={() => hacer({ accion: 'deshacer' }, 'Se deshizo el último turno del DM; las acciones quedan pendientes.')}>
+            <Undo2 /> Deshacer último turno
+          </Boton>
+          <Boton variante="secundario" disabled={ocupado} onClick={() => hacer({ accion: 'rehacer' }, 'El DM rehace su narración.')}>
+            <RefreshCw /> Que lo narre distinto
+          </Boton>
+        </div>
+
+        {estado.juego.iniciada &&
+          (confirmarFin ? (
+            <div className="aviso fam-oro anim-subir space-y-2.5 p-3">
+              <p className="font-semibold">¿Terminar la sesión {estado.juego.sesion.numero}? Sale la tarjeta para compartir y se renuevan el giro del destino y «ya lo tenía preparado».</p>
+              <div className="flex flex-wrap gap-2">
+                <Boton
+                  disabled={ocupado}
+                  onClick={async () => {
+                    setConfirmarFin(false);
+                    await hacer({ accion: 'terminar_sesion' }, 'Sesión terminada: el resumen aparece en la historia en unos segundos.');
+                  }}
+                >
+                  <Flag /> Sí, terminar
                 </Boton>
-              )}
+                <Boton variante="fantasma" onClick={() => setConfirmarFin(false)}>
+                  Seguir jugando
+                </Boton>
+              </div>
             </div>
-          )}
-          <p className="text-sm text-stone-400">
-            Gasto de IA: esta campaña US${estado.gasto.campana.toFixed(3)} · este mes US${estado.gasto.mes.toFixed(3)} de US${estado.gasto.tope}
-          </p>
-        </section>
+          ) : (
+            <Boton variante="secundario" className="w-full" disabled={ocupado} onClick={() => setConfirmarFin(true)}>
+              <Flag className="text-[#c98a12]" /> Terminar la sesión {estado.juego.sesion.numero}
+            </Boton>
+          ))}
 
         {ajustarSesion && (
-          <section className="space-y-1">
-            <h3 className="font-serif text-lg text-amber-200">Acuerdos de la mesa</h3>
-            <p className="text-sm text-stone-400">Se pueden cambiar a mitad de la partida: el DM los toma en cuenta desde su siguiente turno.</p>
+          <Plegable titulo="Acuerdos de la mesa" Icono={Compass} familia="turquesa" nota={{ tranquila: 'Tranquila', heroica: 'Heroica', letal: 'Letal' }[estado.juego.sesionCero.dificultad]}>
+            <p className="mb-3 text-sm text-tinta-3">Se pueden cambiar a mitad de la partida: el DM los toma en cuenta desde su siguiente turno.</p>
             <SesionCeroPanel estado={estado} ajustar={ajustarSesion} titulo={null} />
-          </section>
+          </Plegable>
         )}
 
-        <section className="space-y-2">
-          <h3 className="font-serif text-lg text-amber-200">Jugadores ausentes</h3>
-          <p className="text-sm text-stone-400">Un personaje ausente queda en segundo plano y el DM no lo espera.</p>
-          <ul className="space-y-1">
-            {estado.jugadores.map((j) => (
-              <li key={j.id}>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="accent-amber-400" checked={j.ausente} onChange={(e) => hacer({ accion: 'ausente', jugadorId: j.id, valor: e.target.checked }, 'Listo')} />
-                  {j.nombre} {j.conectado ? '' : <span className="text-xs text-stone-400">(desconectado)</span>}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Plegable titulo="Quién está jugando" Icono={UsersRound} familia="cielo" nota={`${estado.jugadores.filter((j) => !j.ausente).length} de ${estado.jugadores.length}`}>
+          <p className="mb-1 text-sm text-tinta-3">Apaga a quien no vino: su personaje queda en segundo plano y el DM no lo espera.</p>
+          {estado.jugadores.map((j) => (
+            <Interruptor key={j.id} activo={!j.ausente} cambiar={() => hacer({ accion: 'ausente', jugadorId: j.id, valor: !j.ausente }, j.ausente ? `${j.nombre} vuelve a la mesa` : `${j.nombre} queda ausente`)} ayuda={j.conectado ? undefined : 'Desconectado'}>
+              {j.nombre}
+            </Interruptor>
+          ))}
+        </Plegable>
 
         {fila && (
-          <section className="space-y-3">
-            <h3 className="font-serif text-lg text-amber-200">Corregir una hoja</h3>
-            <select value={pjId} onChange={(e) => setPjId(e.target.value)} className="w-full rounded-xl border border-stone-600 bg-stone-950/60 focus:border-amber-400 px-3 py-2" aria-label="Personaje">
-              {estado.personajes.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.personaje.nombre}
-                </option>
-              ))}
-            </select>
-            <div className="flex flex-wrap gap-4">
-              <label className="text-sm">
-                PV (máx. {calcular(fila.personaje).pvMax})
-                <input type="number" min={0} max={calcular(fila.personaje).pvMax} value={pv} onChange={(e) => setPv(Number(e.target.value))} className="ml-2 w-20 rounded border border-stone-600 bg-stone-900 px-2 py-1" />
-              </label>
-              <label className="text-sm">
-                Oro
-                <input type="number" min={0} value={oro} onChange={(e) => setOro(Number(e.target.value))} className="ml-2 w-24 rounded border border-stone-600 bg-stone-900 px-2 py-1" />
-              </label>
-            </div>
-            <fieldset>
-              <legend className="mb-1 text-sm text-stone-300">Condiciones</legend>
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                {CONDICIONES.map((c) => (
-                  <label key={c} className="flex items-center gap-1">
-                    <input type="checkbox" className="accent-amber-400" checked={condiciones.includes(c)} onChange={(e) => setCondiciones(e.target.checked ? [...condiciones, c] : condiciones.filter((x) => x !== c))} />
-                    {c}
-                  </label>
+          <Plegable titulo="Corregir una hoja" Icono={UserCog} familia="violeta" nota="Vida, oro, objetos">
+            <div className="space-y-4">
+              <select value={pjId} onChange={(e) => setPjId(e.target.value)} className="campo" aria-label="Personaje">
+                {estado.personajes.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.personaje.nombre}
+                  </option>
                 ))}
+              </select>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block text-sm font-bold text-tinta-2">
+                  Vida (máx. {pvMax})
+                  <input type="number" inputMode="numeric" min={0} max={pvMax} value={pv} onChange={(e) => setPv(Number(e.target.value))} className="campo mt-1" />
+                </label>
+                <label className="block text-sm font-bold text-tinta-2">
+                  Oro
+                  <input type="number" inputMode="numeric" min={0} value={oro} onChange={(e) => setOro(Number(e.target.value))} className="campo mt-1" />
+                </label>
               </div>
-            </fieldset>
-            <fieldset>
-              <legend className="mb-1 text-sm text-stone-300">Inventario</legend>
-              <ul className="space-y-1">
-                {equipo.map((o, i) => (
-                  <li key={`${o.id}-${i}`} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="number"
-                      min={0}
-                      aria-label={`Cantidad de ${o.nombre}`}
-                      value={o.cantidad}
-                      onChange={(e) => setEquipo(equipo.map((x, j) => (j === i ? { ...x, cantidad: Number(e.target.value) } : x)))}
-                      className="w-16 rounded border border-stone-600 bg-stone-900 px-2 py-0.5"
-                    />
-                    <span className="flex-1">{o.nombre}</span>
-                  </li>
-                ))}
-              </ul>
-            </fieldset>
-            <Boton
-              disabled={ocupado}
-              onClick={() => hacer({ accion: 'corregir', personajeId: pjId, pv, oro, condiciones, equipo: equipo.filter((o) => o.cantidad > 0) }, `Hoja de ${fila.personaje.nombre} corregida`)}
-            >
-              Guardar corrección
-            </Boton>
-          </section>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-bold text-tinta-2">Condiciones</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {CONDICIONES.map((c) => {
+                    const si = condiciones.includes(c);
+                    const Icono = ICONO_CONDICION[c];
+                    return (
+                      <button key={c} type="button" aria-pressed={si} onClick={() => setCondiciones(si ? condiciones.filter((x) => x !== c) : [...condiciones, c])} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-bold ${si ? 'border-brasa bg-brasa text-white' : 'border-linea-2 bg-white text-tinta-2'}`}>
+                        {Icono && <Icono className="size-4!" />} {c}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-bold text-tinta-2">Mochila (pon 0 para quitar)</legend>
+                <ul className="space-y-1.5">
+                  {equipo.map((o, i) => (
+                    <li key={`${o.id}-${i}`} className="flex items-center gap-2.5">
+                      <input type="number" inputMode="numeric" min={0} aria-label={`Cantidad de ${o.nombre}`} value={o.cantidad} onChange={(e) => setEquipo(equipo.map((x, j) => (j === i ? { ...x, cantidad: Number(e.target.value) } : x)))} className="campo min-h-10 w-20 py-1" />
+                      <span className="flex-1 font-semibold">{o.nombre}</span>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+              <Boton className="w-full" disabled={ocupado} onClick={() => hacer({ accion: 'corregir', personajeId: pjId, pv, oro, condiciones, equipo: equipo.filter((o) => o.cantidad > 0) }, `Hoja de ${fila.personaje.nombre} corregida`)}>
+                Guardar corrección
+              </Boton>
+            </div>
+          </Plegable>
         )}
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1">
+          <p className="flex min-w-56 flex-1 items-center gap-2 text-sm text-tinta-3">
+            <Coins /> Gasto de IA: esta campaña US${estado.gasto.campana.toFixed(3)} · este mes US${estado.gasto.mes.toFixed(3)} de US${estado.gasto.tope}
+          </p>
+          <a href={`/api/campanas/${estado.campana.id}/exportar`} download className="boton boton-secundario boton-chico" title="Un .zip con la historia, los personajes y las imágenes">
+            <Download /> Descargar la campaña
+          </a>
+        </div>
       </div>
-    </dialog>
+    </Ventana>
   );
 }
+

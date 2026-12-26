@@ -375,6 +375,9 @@ export function habilidadesLibres(p: Pick<Personaje, 'clase' | 'raza' | 'nivel'>
 
 export const nivelPorXp = (xp: number) => XP_POR_NIVEL.filter((x) => xp >= x).length;
 
+/** Ya juntó la experiencia para el siguiente nivel (el juego llega a nivel 5). */
+export const puedeSubir = (p: Pick<Personaje, 'nivel' | 'xp'>) => p.nivel < 5 && nivelPorXp(p.xp) > p.nivel;
+
 /** Puntos de mejora de característica disponibles (nivel 4: +2 a una o +1 a dos). */
 export const mejorasDisponibles = (nivel: number) => (nivel >= 4 ? 2 : 0);
 

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { DoorOpen } from 'lucide-react';
 import { api } from '../api';
 import { AvisoError, Boton, Campo } from '../ui';
 import { ElegirHeroe, heroeElegido, heroePorDefecto } from '../components/ElegirHeroe';
@@ -36,8 +37,8 @@ export function FormEntrar({
 
   return (
     <form onSubmit={enviar} className="space-y-4">
-      <p className="text-stone-300">{texto}</p>
-      <Campo etiqueta="Tu nombre" autoFocus value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={24} />
+      <p className="text-tinta-2">{texto}</p>
+      <Campo etiqueta="Tu nombre" autoComplete="nickname" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={24} />
       <Campo
         etiqueta="Tu PIN"
         ayuda="De 4 a 8 números."
@@ -48,8 +49,8 @@ export function FormEntrar({
       />
       <ElegirHeroe valor={heroe} cambiar={setHeroe} otraOpcion="Elegir o crear uno en la mesa" />
       <AvisoError texto={error} />
-      <Boton type="submit" disabled={enviando || !nombre || pin.length < 4} className="w-full">
-        Entrar a la mesa
+      <Boton type="submit" tam="grande" disabled={enviando || !nombre || pin.length < 4} className="w-full">
+        <DoorOpen /> Entrar a la mesa
       </Boton>
     </form>
   );

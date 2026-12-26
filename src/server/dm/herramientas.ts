@@ -1047,7 +1047,7 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         else if (b.length < 20) b.push({ nombre: o.nombre, cantidad: o.cantidad, ...(o.descripcion ? { descripcion: o.descripcion } : {}) });
       }
       const texto = a.objetos.map((o) => `${o.cantidad > 1 ? `${o.cantidad} × ` : ''}${o.nombre}`).join(', ');
-      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💰 Botín para repartir: ${texto}. Tomen lo que quieran desde «💰 Botín».` });
+      ctx.publicar({ tipo: 'sistema', autor: 'DM', texto: `💰 Botín para repartir: ${texto}. Tomen lo que quieran desde «Botín».` });
       return `Botín listo para repartir: ${texto}.`;
     },
   }),
@@ -1116,13 +1116,14 @@ export const HERRAMIENTAS: Herramienta<z.ZodType>[] = [
         const p = pj.personaje;
         const e = estadoPJ(p);
         const hoja = calcular(p);
+        if (e.condiciones.includes('muerto')) continue; // Descansar no revive a nadie.
         if (a.tipo === 'largo') {
           e.pv = hoja.pvMax;
           e.pvTemp = 0;
           e.espaciosUsados = [];
           e.recursos = {};
           e.dadosGolpeUsados = Math.max(0, e.dadosGolpeUsados - Math.max(1, Math.floor(p.nivel / 2)));
-          e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente');
+          e.condiciones = e.condiciones.filter((c) => c !== 'inconsciente' && c !== 'estable');
           e.salvacionesMuerte = { exitos: 0, fallos: 0 };
           e.concentracion = undefined;
           lineas.push(`${p.nombre}: PV ${e.pv}/${hoja.pvMax}`);

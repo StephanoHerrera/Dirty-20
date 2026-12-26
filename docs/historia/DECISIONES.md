@@ -151,3 +151,19 @@ Ambigüedades resueltas eligiendo lo más simple.
 - **Letras incluidas** con `@fontsource-variable` (Nunito para leer, Fraunces para títulos y narración), con licencia OFL. No se usan Google Fonts para no mandar la IP de los jugadores a terceros y para que funcione sin internet. Se fijó la versión 5.3.0 (de julio de 2026) en vez de la recién publicada.
 - La narración usa Fraunces un poco más ligera (peso 360, eje SOFT): a tamaño de lectura la normal se ve pesada.
 - La hoja de personaje usa *container queries* (`@container`): se acomoda al panel donde está y no al tamaño de la pantalla.
+
+## Interfaz nueva (pedido del dueño)
+
+Pidió una interfaz «muy intuitiva», que funcione igual de bien en celular y computadora, donde cada elemento se distinga, que no predomine el negro, con mucho ambiente de fantasía, animaciones, modernidad y, sobre todo, practicidad y fluidez. Se rehízo toda la parte visual; las reglas y el servidor quedaron casi iguales.
+
+- **«La interfaz viaja con el grupo»**: en vez de una paleta fija, el nombre del lugar elige un paisaje y un color, y toda la mesa se tiñe de él. Es la forma más barata de que cada escena se sienta distinta: no usa IA ni imágenes que descargar, y el DM no tiene que hacer nada especial. Si no reconoce el lugar, usa un camino al aire libre.
+- **Un significado por color y por forma.** Pergamino solo para la voz del DM, tarjetas blancas para lo que se usa, dorado para la acción principal. Héroes en círculo y enemigos en hexágono, para que se distingan también sin ver los colores. Lo que tiene canto abajo se puede tocar.
+- **Las acciones rápidas escriben, no ejecutan**: arman la frase en la caja de texto y el jugador la manda (o la cambia). Así quien empieza sabe qué puede hacer y quien ya sabe no pierde libertad. El servidor no cambia.
+- **Probabilidad a la vista** antes de tirar: enseña cómo funciona el juego sin explicar fórmulas. Usa la misma función de ventaja que el servidor.
+- **Dados en `<canvas>` sin biblioteca 3D**: el resultado lo decide el servidor antes; la animación solo termina en esa cara. El chat no muestra el resultado hasta que el dado cae.
+- **Se quitó «Volver a la vista anterior»** y la sección Grupo del celular: el grupo ya va en el escenario, con su vida alrededor de cada ficha; al tocarla se ve el detalle.
+- **Iconos en lugar de emojis**: cada sistema dibuja los emojis distinto y no toman el color de su familia. El servidor sigue mandando los avisos con emoji (se guardan así en la historia) y la pantalla los cambia por su icono.
+- **Letras**: Texturina (títulos, con aire de libro antiguo), Alegreya (narración, hecha para leer mucho) y Nunito (botones y datos). Reemplazan a Fraunces.
+- **Contraste revisado con números** en las 19 paletas, las 9 familias y los 12 colores de jugador: texto de 4.5 o más e iconos de 3 o más (WCAG AA).
+- **Fluidez medida**: con 300 mensajes en la historia y nada pasando, el hilo principal del navegador trabaja menos del 1 % del tiempo. Con el procesador limitado a la cuarta parte, cada tecla responde en unos 40 ms (mediana).
+- **Archivos comprimidos al construir** (`.br` y `.gz`) en lugar de comprimir en cada petición: la PC del anfitrión no trabaja de más y no hace falta otra dependencia.

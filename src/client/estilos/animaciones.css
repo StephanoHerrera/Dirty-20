@@ -1,0 +1,82 @@
+/*
+ * Movimiento. Solo se animan «transform» y «opacity» (los resuelve la tarjeta gráfica, sin trabar el
+ * celular). Con «reducir movimiento» activado, todo aparece en su lugar sin animarse.
+ */
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } }
+@keyframes bajar { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes de-izquierda { from { opacity: 0; transform: translateX(-22px) scale(0.96); } }
+@keyframes de-derecha { from { opacity: 0; transform: translateX(22px) scale(0.96); } }
+@keyframes desplegar { from { opacity: 0; transform: translateY(14px) scaleY(0.9); } }
+@keyframes caer { 0% { opacity: 0; transform: translateY(-22px) rotate(-5deg) scale(0.88); } 55% { opacity: 1; transform: translateY(4px) rotate(1.5deg) scale(1.03); } 100% { transform: none; } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes brotar { 0% { opacity: 0; transform: scale(0.6); } 100% { transform: none; } }
+@keyframes latir { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes brincar { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px); } 60% { transform: translateY(-7px); } }
+@keyframes sacudir { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px) rotate(-2deg); } 40%, 80% { transform: translateX(6px) rotate(2deg); } }
+@keyframes flotar-numero { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.6); } 18% { opacity: 1; transform: translate(-50%, -8px) scale(1.25); } 100% { opacity: 0; transform: translate(-50%, -46px) scale(1); } }
+@keyframes halo { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes nube { from { transform: translateX(-40%); } to { transform: translateX(140%); } }
+@keyframes ondear { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-2.2%); } }
+@keyframes mecer { 0%, 100% { transform: rotate(-1.4deg) translateY(0); } 50% { transform: rotate(1.4deg) translateY(-3px); } }
+@keyframes titilar { 0%, 100% { opacity: 1; transform: scaleY(1); } 30% { opacity: 0.82; transform: scaleY(0.93); } 65% { opacity: 0.95; transform: scaleY(1.05); } }
+@keyframes luciernaga { 0%, 100% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 1; } 50% { opacity: 0.35; transform: translate(14px, -20px); } 75% { opacity: 1; } 90% { transform: translate(-8px, -30px); } }
+@keyframes ascua { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, -150px) scale(0.3); } }
+@keyframes copo { 0% { opacity: 0; transform: translate(0, -20px); } 10%, 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-24px, 220px); } }
+@keyframes punto { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-5px); opacity: 1; } }
+@keyframes pluma { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 25% { transform: translate(5px, 1px) rotate(4deg); } 50% { transform: translate(10px, -1px) rotate(-6deg); } 75% { transform: translate(5px, 1px) rotate(6deg); } }
+@keyframes brillo-pasa { 0%, 55% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes capitulo { 0% { opacity: 0; transform: translateY(18px) scale(0.94); } 14%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes espada-izq { 0% { opacity: 0; transform: translateX(-120px) rotate(-80deg); } 45% { opacity: 1; transform: translateX(10px) rotate(8deg); } 60%, 100% { opacity: 1; transform: none; } }
+@keyframes espada-der { 0% { opacity: 0; transform: translateX(120px) rotate(80deg); } 45% { opacity: 1; transform: translateX(-10px) rotate(-8deg); } 60%, 100% { opacity: 1; transform: none; } }
+@keyframes viaje { from { transform: translateX(var(--viaje, 6%)) scale(1.08); } }
+@keyframes ken-burns { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1.5%, -1.5%); } }
+@keyframes hoja-sube { from { transform: translateY(100%); } }
+@keyframes hoja-baja { to { transform: translateY(100%); } }
+@keyframes ventana-entra { from { opacity: 0; transform: translateY(18px) scale(0.95); } }
+@keyframes ventana-sale { to { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes telon-entra { from { opacity: 0; } }
+@keyframes telon-sale { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-subir { animation: subir 0.34s var(--suave) both; }
+  .anim-bajar { animation: bajar 0.3s var(--suave) both; }
+  .anim-izquierda { animation: de-izquierda 0.34s var(--rebote) both; }
+  .anim-derecha { animation: de-derecha 0.34s var(--rebote) both; }
+  .anim-desplegar { animation: desplegar 0.45s var(--suave) both; transform-origin: top; }
+  .anim-caer { animation: caer 0.5s var(--suave) both; }
+  .anim-aparecer { animation: aparecer 0.25s ease both; }
+  .anim-brotar { animation: brotar 0.32s var(--rebote) both; }
+  .anim-latir { animation: latir 1.5s ease-in-out infinite; }
+  .anim-brincar { animation: brincar 1.25s ease-in-out infinite; }
+  .anim-sacudir { animation: sacudir 0.45s ease-in-out 1; }
+  .anim-girar { animation: girar 1s linear infinite; }
+  .anim-flotar { animation: flotar 3.2s ease-in-out infinite; }
+  .anim-pluma { animation: pluma 1.5s ease-in-out infinite; }
+  .anim-punto { animation: punto 1.2s ease-in-out infinite; }
+  .anim-numero { animation: flotar-numero 1.6s ease-out forwards; }
+  .anim-capitulo { animation: capitulo 3.4s ease-in-out forwards; }
+  .anim-ken-burns { animation: ken-burns 26s ease-in-out infinite alternate; }
+  .anim-espada-izq { animation: espada-izq 0.75s var(--suave) both; }
+  .anim-espada-der { animation: espada-der 0.75s var(--suave) both; }
+  /* Un destello que cruza lo que pide atención. */
+  .destello { position: relative; overflow: hidden; }
+  .destello::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); animation: brillo-pasa 3.2s ease-in-out infinite; pointer-events: none; }
+  /* Aro que se expande alrededor de quien tiene el turno. */
+  .halo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--color-oro); animation: halo 1.5s ease-out infinite; pointer-events: none; }
+
+  .ventana[open] { animation: hoja-sube 0.34s var(--suave); }
+  .ventana[open]::backdrop { animation: telon-entra 0.25s ease; }
+  .ventana[data-sale] { animation: hoja-baja 0.2s ease-in forwards; }
+  .ventana[data-sale]::backdrop { animation: telon-sale 0.2s ease forwards; }
+  @media (min-width: 640px) {
+    .ventana[open] { animation-name: ventana-entra; }
+    .ventana[data-sale] { animation-name: ventana-sale; }
+  }
+}
+/* Sin movimiento, los números que flotan y el título de capítulo se ven quietos. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-numero { transform: translate(-50%, -20px); }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

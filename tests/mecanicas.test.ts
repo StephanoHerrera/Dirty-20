@@ -144,8 +144,7 @@ describe('16 · sesión cero', () => {
       await beto.pedir(`/api/campanas/${datos.id}/entrar`, { nombre: 'Beto', pin: '2222', invitacion: datos.invitacion });
       const sa = ana.sala(datos.id);
       const sb = beto.sala(datos.id);
-      await esperar(sa, 'estado');
-      await esperar(sb, 'estado');
+      await Promise.all([esperar(sa, 'estado'), esperar(sb, 'estado')]);
       expect((await sb.emitWithAck('sesion_cero', { dificultad: 'letal' })).error).toMatch(/anfitrión/);
       const cambio = esperar<{ juego: EstadoSala['juego'] }>(sa, 'juego', (j) => j.juego.sesionCero.evitar.length > 0);
       expect(await sb.emitWithAck('sesion_cero', { agregarEvitar: 'Arañas' })).toEqual({ ok: true });

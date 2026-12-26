@@ -6,6 +6,10 @@
 
 ![Mesa en computadora](docs/capturas/mesa.png)
 
+*La mesa toma los colores del lugar donde está el grupo. Al empezar un combate, se pone roja:*
+
+![Combate en computadora](docs/capturas/combate.png)
+
 ## Qué tiene
 
 - **Solo una PC monta la mesa** (la del anfitrión). Los demás entran desde el navegador de su PC o celular, sin instalar nada.
@@ -14,8 +18,9 @@
 - **Mis personajes**: crea a tu héroe antes de jugar con un tutorial de tres preguntas (o paso a paso) y elige con cuál juegas al entrar a cada partida.
 - **Listo para jugar**: 3 aventuras, 6 personajes listos, las 12 clases del SRD más el **Inventor** (clase original), creación de personajes paso a paso y subida de nivel hasta el 5.
 - **Reglas que se aplican solas y libertad para jugar**: riesgo anunciado antes de tirar, ventaja por condiciones, concentración, monstruos que atacan sin esperar a la IA, botín que se reparte con un toque, ayudar a otro, inspiración, giro del destino, «ya lo tenía preparado», relojes de amenaza, sesión cero, «saltar esto» anónimo y tarjeta de fin de sesión para compartir.
-- **Para la mesa**: el DM puede hablar en voz alta, aviso de «te toca», tiradas tocando la hoja, dados que ruedan en pantalla, votaciones del grupo, sala de espera con código QR, imágenes de la escena y de fondo, mapas con fichas, combate por turnos y diario de pistas.
-- **Pensado para el celular**: todo cabe en la pantalla y cada quien ve su hoja con un toque.
+- **Para la mesa**: el DM puede hablar en voz alta, aviso de «te toca», tiradas tocando la hoja, dados que ruedan en pantalla, votaciones del grupo, sala de espera con código QR, paisajes ilustrados para cada lugar, imágenes propias en la escena y de fondo, mapas con fichas, combate por turnos y diario de pistas.
+- **Fácil de entender**: acciones rápidas que escriben la frase por ti, qué número necesitas antes de tirar y una explicación al tocar cualquier palabra técnica.
+- **Pensado para el celular**: todo cabe en la pantalla y cada quien ve su hoja con un toque. En la computadora se ve todo a la vez.
 
 | Celular | Hoja de personaje |
 |---|---|
